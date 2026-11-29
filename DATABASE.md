@@ -71,6 +71,24 @@ organizations ─┬─< units ─────────────┐
 - **bank_statement_lines** — extratos importados (hash único, status, pagamento conciliado).
 - **v_financial_entries** (view, `security_invoker`) — status de exibição, atraso, valor atualizado, data da venda, totais pagos, anexos.
 
+### Compras (v0.3.0) — migração `20261129001200_purchasing.sql`
+| Tabela | Conteúdo |
+|---|---|
+| `suppliers` (colunas novas) | razão social, WhatsApp, site, cidade/UF, condições comerciais, `payment_days smallint[]`, pedido mínimo, exclusividade regional |
+| `supplier_brands`, `supplier_reps` | vínculos N:N fornecedor ↔ marca / representante |
+| `sales_reps` | representantes comerciais |
+| `collections`, `collection_brand_budgets` | coleções (estação, ano, janela de compra, lançamento, fim, orçamento) e verba por marca |
+| `purchase_budgets` | orçamento de compras por mês e marca (`brand_id` nulo = teto geral); único por org/mês/marca |
+| `purchase_orders` | pedido (código PC-0001, status, subtotal, desconto, frete, total gerado, prazos, base do prazo `pedido`/`entrega`, aprovação, cancelamento) |
+| `purchase_order_items` | itens com tamanho, cor, SKU, custo, desconto %, custo líquido e total gerados, quantidade recebida, preço de venda |
+| `deliveries`, `delivery_items` | recebimentos com NF, valor da nota, valor recebido e status de conferência |
+| `negotiations` | negociações (tipo, status, economia, próximo passo) |
+| `financial_entries.purchase_order_id` | vínculo título ↔ pedido; índice único `(purchase_order_id, installment_number)` para títulos não cancelados |
+
+`organizations` ganhou `otb_coverage_months` (padrão 2) e `otb_default_cmv_pct` (padrão 50). O trigger `tg_po_guard` bloqueia alteração de pedido aprovado e de seus itens fora das RPCs do sistema.
+
+RPCs de compras: `save_purchase_order`, `submit_purchase_order`, `approve_purchase_order` (definer, exige `compras.aprovacao`), `cancel_purchase_order`, `register_delivery` (definer), `set_otb_params`, `get_supplier_metrics`, `get_open_to_buy`.
+
 ## Funções de autorização
 
 | Função | Uso |

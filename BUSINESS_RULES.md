@@ -186,3 +186,56 @@ Sem dados suficientes, o alerta não é emitido.
 ## 16. Simuladores
 
 Precificação (preço = custo ÷ (1 − Σ%)), markup × margem, margem de contribuição, promoções (resultado com desconto, preço mínimo e desconto máximo para a margem desejada, volume necessário), ponto de equilíbrio, meta de faturamento, empréstimos (Price/SAC, CET pela TIR incluindo tarifas), antecipação (desconto pro rata e custo efetivo), capital de giro (ciclo financeiro e NCG), investimentos (payback, VPL, TIR) e contratação (CLT; Simples sem INSS patronal, Presumido/Real com 27,8%; percentuais são premissas editáveis).
+
+# Compras e Fornecedores (v0.3.0)
+
+## 17. Pedido de compra
+- Fluxo: rascunho → aguardando aprovação → aprovado → parcialmente recebido → recebido; cancelado a qualquer momento antes de entregas ou pagamentos.
+- Total = Σ(quantidade × custo × (1 − desconto%)) − desconto do pedido + frete.
+- Aprovação é sempre manual e exige a permissão `compras.aprovacao` (edição). Nenhuma automação, regra ou IA aprova pedidos.
+- Pedido aprovado não pode ser editado; para mudar, cancele (se não houver entrega nem pagamento) e emita outro.
+
+## 18. Pedido → Financeiro (sem duplicidade)
+- Na aprovação são criadas N parcelas em contas a pagar, uma por prazo (`payment_days`), com valor total ÷ N (centavos de arredondamento na última), categoria "custo de mercadoria", fornecedor e vínculo ao pedido.
+- Vencimento = data-base + prazo. Data-base = data do pedido ou previsão de entrega. Com base "entrega", o primeiro recebimento redata as parcelas ainda não pagas pela data real.
+- Um índice único (pedido, parcela) e a verificação na RPC impedem gerar parcelas duas vezes. Cancelar o pedido cancela as parcelas pendentes.
+- Compra de mercadoria é saída de caixa, não CMV: o custo entra no DRE quando a peça é vendida.
+- Compras não registra pagamentos; a baixa é feita no Financeiro.
+
+## 19. Entregas
+- Quantidade recebida não pode passar da pedida. Itens vinculados a produto entram no estoque (menos avariados).
+- Divergência de nota: diferença entre valor da NF e valor recebido maior que 1% ou R$ 1,00.
+
+## 20. Indicadores por fornecedor
+Vendas do fornecedor = vendas concluídas das marcas vinculadas a ele, com desconto da venda rateado.
+| Indicador | Fórmula | Indisponível quando |
+|---|---|---|
+| Total comprado | Σ pedidos aprovados/recebidos no período | — |
+| Total vendido | Σ vendas das marcas | sem marcas vinculadas ou sem permissão em Comercial |
+| Margem de contribuição | vendas − CMV − taxas de cartão rateadas − deduções (impostos) rateadas pelo faturamento | custo informado em menos de 80% das vendas |
+| Participação no faturamento | vendas do fornecedor ÷ faturamento total | idem vendas |
+| Capital investido | estoque das marcas a custo | estoque não cadastrado |
+| Giro | CMV ÷ estoque a custo, anualizado | sem estoque ou custo |
+| Cobertura (dias) | estoque ÷ CMV diário | sem estoque ou custo |
+| Rentabilidade | MC ÷ capital investido, anualizada | sem estoque ou MC |
+| Prazo médio de pagamento | média dos dias entre emissão e vencimento ponderada pelo valor | sem permissão no Financeiro |
+| Em aberto / vencido | saldo dos títulos pendentes do fornecedor | sem permissão no Financeiro |
+Indicador sem base aparece como "Indisponível" com o motivo, nunca como zero.
+
+## 21. Open to Buy
+- Vendas previstas por mês = meta do mês; sem meta, média dos 3 últimos meses fechados.
+- CMV % = histórico dos 3 meses (se o custo cobrir ≥ 80% das vendas); senão, o parâmetro (padrão 50%).
+- Estoque final desejado = custo mensal previsto × meses de cobertura (padrão 2).
+- OTB mercadoria = vendas previstas a custo + estoque final desejado − estoque atual a custo − pedidos aprovados não recebidos com entrega no horizonte.
+- Capacidade financeira = saldo projetado no fim do horizonte − reserva de 1 mês de despesas fixas (média de 3 meses).
+- OTB final = menor entre os dois, nunca negativo. Sem meta e sem histórico, o OTB é "indisponível".
+
+## 22. Sugestões de compra (critérios)
+| Sugestão | Critério |
+|---|---|
+| Reposição | cobertura < 30 dias e MC ≥ 25% |
+| Redução | cobertura > 150 dias ou giro < 2x/ano |
+| Renegociação | valor vencido > 0; ou MC < 15%; ou prazo médio abaixo da cobertura e menor que 60 dias |
+| Redistribuição | diferença de rentabilidade entre marcas ≥ 50 p.p. |
+| Caixa | OTB zerado ou limitado pelo caixa |
+A IA recebe esses sinais e os indicadores, pode explicá-los e priorizá-los, mas não aprova pedidos, não paga e não altera dados.

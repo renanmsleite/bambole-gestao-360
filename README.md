@@ -32,6 +32,8 @@ Plataforma de gestão da Bambolê, loja de moda infantil.
    - **Redirect URLs:** adicione `SUA_URL/auth/callback`
 4. Em *Authentication › Emails*, configure um SMTP próprio (Resend, Brevo, SES…). O SMTP padrão do Supabase tem limite baixo de envios e **os convites de usuários dependem dele**.
 
+> **Atualização v0.3.0:** em bancos já criados, rode também `supabase/migrations/20261129001200_purchasing.sql` no SQL Editor.
+
 ## 3. Variáveis de ambiente
 
 Copie `.env.example` para `.env.local` e preencha (em *Project Settings › API*):

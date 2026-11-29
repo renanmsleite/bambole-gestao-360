@@ -5,11 +5,15 @@ import { createClient } from "@/lib/supabase/server";
 import { ORG_COOKIE } from "@/lib/session";
 import { AI_SYSTEM_PROMPT, buildAiContext } from "@/lib/ai-context";
 import type { CommandCenterData } from "@/types/command-center";
+import { buildPurchasingAiContext, PURCHASING_AI_RULES } from "@/lib/purchasing/ai-context";
+import { buildPurchaseInsights } from "@/lib/purchasing/insights";
+import type { OpenToBuy, SupplierMetricsResult } from "@/lib/purchasing/types";
 
 export const runtime = "nodejs";
 
 const bodySchema = z.object({
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(4000) })).min(1).max(20),
+  topic: z.enum(["geral", "compras"]).default("geral"),
 });
 
 /** Proxy seguro para a Claude API: a chave fica só no servidor. */
@@ -35,7 +39,25 @@ export async function POST(req: NextRequest) {
   const { data: cc, error } = await supabase.rpc("get_command_center", { p_org: m.org_id });
   if (error) return NextResponse.json({ error: "Não foi possível montar o contexto de dados." }, { status: 500 });
   const orgName = ((Array.isArray(m.organizations) ? m.organizations[0] : m.organizations) as { name: string } | null)?.name ?? "Bambolê";
-  const context = buildAiContext(orgName, cc as CommandCenterData);
+  let context = buildAiContext(orgName, cc as CommandCenterData);
+  let rules = "";
+  if (parsed.data.topic === "compras") {
+    const { data: canBuy } = await supabase.rpc("has_perm", { p_org: m.org_id, p_key: "compras", p_action: "view" });
+    if (!canBuy) return NextResponse.json({ error: "Você não tem acesso a Compras." }, { status: 403 });
+    const today = (cc as CommandCenterData).reference.today;
+    const from = new Date(Date.parse(today + "T12:00:00Z") - 365 * 864e5).toISOString().slice(0, 10);
+    const [met, otb, pos] = await Promise.all([
+      supabase.rpc("get_supplier_metrics", { p_org: m.org_id, p_from: from, p_to: today, p_supplier: null }),
+      supabase.rpc("get_open_to_buy", { p_org: m.org_id, p_month: null, p_months: 3 }),
+      supabase.from("purchase_orders").select("code, status, total, expected_delivery_date, suppliers(name)").eq("org_id", m.org_id)
+        .in("status", ["rascunho", "aguardando_aprovacao", "aprovado", "parcialmente_recebido"]).order("expected_delivery_date").limit(30),
+    ]);
+    const metrics = (met.data as SupplierMetricsResult | null) ?? null, o = (otb.data as OpenToBuy | null) ?? null;
+    context += "\n\n" + buildPurchasingAiContext({ metrics, otb: o, insights: buildPurchaseInsights(metrics?.suppliers ?? [], o),
+      pending: (pos.data ?? []).map((p) => ({ code: p.code, status: p.status, total: Number(p.total), expected: p.expected_delivery_date,
+        supplier: ((Array.isArray(p.suppliers) ? p.suppliers[0] : p.suppliers) as { name: string } | null)?.name ?? "—" })) });
+    rules = PURCHASING_AI_RULES;
+  }
 
   try {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
@@ -44,7 +66,7 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify({
         model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
         max_tokens: 1500,
-        system: `${AI_SYSTEM_PROMPT}\n\nDADOS ATUAIS DA PLATAFORMA (somente o que este usuário pode ver):\n${context}`,
+        system: `${AI_SYSTEM_PROMPT}${rules}\n\nDADOS ATUAIS DA PLATAFORMA (somente o que este usuário pode ver):\n${context}`,
         messages: parsed.data.messages,
       }),
       signal: AbortSignal.timeout(60000),

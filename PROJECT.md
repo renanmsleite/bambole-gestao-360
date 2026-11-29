@@ -70,6 +70,12 @@ Navegador ──► Next.js (Vercel)
 - **Sem dupla contagem.** Renegociação mantém a despesa original e lança só os juros; dívida separa principal (amortização) de juros; compra de estoque não é CMV.
 - **Alertas explicáveis.** Cada alerta mostra o critério; sem dados, não há alerta.
 
+## Compras: decisões de modelagem
+- O pedido aprovado é a única origem dos compromissos com fornecedor; o vínculo `purchase_order_id` + índice único evita parcelas duplicadas mesmo com cliques repetidos.
+- Aprovação e recebimento são RPCs `security definer` com checagem explícita de permissão, pois tocam financeiro e estoque, que o comprador não edita diretamente.
+- Indicadores devolvem `null` com motivo em `indisponivel` em vez de zero, para a tela e a IA não tirarem conclusões de dados ausentes.
+- Fornecedor ↔ vendas passa pelas marcas: enquanto produtos não tiverem fornecedor próprio, a marca é a ponte.
+
 ## Limitações conhecidas (fase 1)
 
 - **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.

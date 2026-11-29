@@ -171,37 +171,7 @@ export async function settleEntry(id: string): Promise<ActionResult> {
   return { ok: true, message: "Baixa registrada." };
 }
 
-// ------------------------------------------------------------------ Anexos (documento / comprovante)
-export async function registerAttachment(input: { entry_id: string; storage_path: string; file_name: string; mime_type: string; size_bytes: number; category: "documento" | "comprovante" }): Promise<ActionResult> {
-  const s = await getSession();
-  if (!input.storage_path.startsWith(`${s.org.id}/financial_entry/${input.entry_id}/`)) return { ok: false, error: "Caminho de arquivo inválido." };
-  const supabase = await createClient();
-  const { error } = await supabase.from("attachments").insert({ org_id: s.org.id, entity_type: "financial_entry", entity_id: input.entry_id,
-    storage_path: input.storage_path, file_name: input.file_name.slice(0, 200), mime_type: input.mime_type, size_bytes: input.size_bytes, category: input.category });
-  if (error) return fromDbError(error);
-  refresh();
-  return { ok: true, message: "Arquivo anexado." };
-}
-export async function listAttachments(entryId: string) {
-  const supabase = await createClient();
-  const { data } = await supabase.from("attachments").select("id, file_name, category, storage_path, created_at, size_bytes")
-    .eq("entity_type", "financial_entry").eq("entity_id", entryId).order("created_at");
-  return data ?? [];
-}
-export async function attachmentUrl(path: string): Promise<string | null> {
-  const supabase = await createClient();
-  const { data } = await supabase.storage.from("attachments").createSignedUrl(path, 120);
-  return data?.signedUrl ?? null;
-}
-export async function deleteAttachment(id: string, path: string): Promise<ActionResult> {
-  const supabase = await createClient();
-  const { error, count } = await supabase.from("attachments").delete({ count: "exact" }).eq("id", id);
-  if (error) return fromDbError(error);
-  if (!count) return { ok: false, error: "Sem permissão para remover este anexo." };
-  await supabase.storage.from("attachments").remove([path]);
-  refresh();
-  return { ok: true, message: "Anexo removido." };
-}
+// Anexos: ver src/modules/shared/attachments.ts
 
 // ------------------------------------------------------------------ Renegociação e dívidas
 export async function renegotiate(input: { entry_ids: string[]; creditor: string; new_total: string; installments: number; first_due_date: string; notes?: string }): Promise<ActionResult> {

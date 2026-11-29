@@ -6,13 +6,18 @@ import { Textarea } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 type Msg = { role: "user" | "assistant"; content: string };
+const COMPRAS_SUGGESTIONS = [
+  "Quais marcas devo repor agora e quanto cabe no Open to Buy?",
+  "Com quais fornecedores vale renegociar prazo ou preço?",
+  "Onde estou com capital parado e devo reduzir compras?",
+];
 const SUGGESTIONS = [
   "Como está o ritmo da meta deste mês e o que fazer para bater?",
   "Quais riscos de caixa existem para os próximos dias?",
   "Quais marcas e canais estão puxando o faturamento?",
 ];
 
-export function AiPanel({ compact }: { compact?: boolean }) {
+export function AiPanel({ compact, topic = "geral" }: { compact?: boolean; topic?: "geral" | "compras" }) {
   const [messages, setMessages] = React.useState<Msg[]>([]);
   const [input, setInput] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -30,7 +35,7 @@ export function AiPanel({ compact }: { compact?: boolean }) {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: next.slice(-12) }) });
+      const res = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: next.slice(-12), topic }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Erro ao consultar a IA.");
       setMessages([...next, { role: "assistant", content: json.text }]);
@@ -49,7 +54,7 @@ export function AiPanel({ compact }: { compact?: boolean }) {
             <div className="flex items-center gap-2 text-sm font-medium"><Sparkles className="size-4 text-mustard" />Pergunte sobre a operação</div>
             <p className="text-[13px] text-muted">As respostas usam apenas os indicadores reais da Central que você tem permissão para ver. Sem dados lançados, a IA dirá o que falta registrar.</p>
             <div className="grid gap-2">
-              {SUGGESTIONS.map((s) => (
+              {(topic === "compras" ? COMPRAS_SUGGESTIONS : SUGGESTIONS).map((s) => (
                 <button key={s} onClick={() => send(s)} className="rounded-md border border-border px-3 py-2 text-left text-[13px] hover:bg-surface-2">{s}</button>
               ))}
             </div>

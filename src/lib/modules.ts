@@ -42,7 +42,7 @@ export const MODULES: AppModule[] = [
   { slug: "estoque", href: "/estoque", label: "Estoque", permission: "estoque", icon: Package, status: "planejado", phase: 3,
     summary: "Produtos, grade de tamanhos, posição por unidade e giro.",
     planned: ["Cadastro com grade (tamanho e cor)", "Importação por planilha", "Estoque por unidade", "Curva ABC e giro por marca"] },
-  { slug: "compras", href: "/compras", label: "Compras e Fornecedores", permission: "compras", icon: Truck, status: "planejado", phase: 3,
+  { slug: "compras", href: "/compras", label: "Compras e Fornecedores", permission: "compras", icon: Truck, status: "ativo", phase: 3,
     summary: "Fornecedores, pedidos de coleção e prazos de pagamento.",
     planned: ["Cadastro de fornecedores/marcas", "Pedidos de compra por coleção", "Integração com contas a pagar", "Open-to-buy"] },
   { slug: "ecommerce", href: "/ecommerce", label: "E-commerce", permission: "ecommerce", icon: Globe, status: "planejado", phase: 5,

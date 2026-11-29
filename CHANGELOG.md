@@ -2,6 +2,24 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.3.0] — 29/11/2026 — Compras e Fornecedores
+
+### Adicionado
+- Departamento Compras e Fornecedores com 11 ambientes: dashboard, fornecedores, representantes, marcas, pedidos de compra, coleções e calendário, entregas, negociações, obrigações financeiras, orçamento e Open to Buy, relatórios.
+- Cadastro completo de fornecedor (razão social, nome comercial, CNPJ, marcas, representantes, contatos e WhatsApp, condições comerciais, prazos, pedido mínimo, exclusividade regional, documentos) e ficha com histórico, pedidos em andamento, valores pagos/a vencer/vencidos e negociações.
+- Pedidos de compra com itens, grade de tamanhos, cores, custo, desconto, frete, previsão de entrega e prazos; fluxo rascunho → aguardando aprovação → aprovado → recebido; aprovação sempre manual, com a permissão `compras.aprovacao`.
+- Pedido aprovado gera as parcelas em contas a pagar (categoria custo de mercadoria), com índice único por pedido e parcela que impede duplicidade. Com prazo contado da entrega, as parcelas são redatadas pela data real do primeiro recebimento.
+- Recebimento de entregas (parcial ou total), conferência da nota com sinalização de divergência e entrada no estoque para itens vinculados a produto.
+- Calendário de compras e lançamentos (lançamentos, janelas de compra, pedidos, entregas previstas, pagamentos).
+- Open to Buy com a composição linha a linha, limitado pela capacidade de caixa; orçamento de compras por mês e marca contra o comprometido.
+- Indicadores por fornecedor (comprado, vendido, margem de contribuição, giro, cobertura, prazo médio de pagamento, em aberto, participação, capital investido, rentabilidade) com indisponibilidade explícita e motivo quando faltam dados.
+- Sugestões por regra (reposição, redução, renegociação, redistribuição entre marcas, caixa) e tema "Compras e fornecedores" na Inteligência Bambolê. A IA nunca aprova pedidos nem paga.
+- Relatórios Excel/CSV: pedidos, itens por tamanho, indicadores por fornecedor, entregas, obrigações.
+
+### Alterado
+- Anexos passaram a ser genéricos (`src/modules/shared/attachments.ts`) para títulos, fornecedores e pedidos.
+- Busca global inclui pedidos de compra e representantes.
+
 ## [0.2.0] — 29/11/2026 — Financeiro
 
 ### Adicionado

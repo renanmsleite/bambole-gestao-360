@@ -15,13 +15,17 @@
 - 14 submenus: visão, fluxo de caixa (projeções e calendário), contas a pagar/receber com pagamentos parciais e anexos, recebíveis de cartão (operadoras, taxas, divergências), contas bancárias, despesas, endividamento, renegociações, DRE competência/caixa, conciliação de extrato, planejamento (orçamento), 11 simuladores, relatórios Excel/CSV
 - Importação CSV/XLSX com prévia e deduplicação; inteligência financeira com critérios verificáveis
 
+## Fase 2c — Compras e Fornecedores ✅ (v0.3.0)
+Fornecedores, representantes, marcas, pedidos com aprovação manual e integração às contas a pagar, entregas, coleções e calendário, negociações, orçamento e Open to Buy, indicadores por fornecedor, sugestões e IA de compras.
+Pendências: importação de pedido por planilha do fornecedor; vínculo item ↔ produto automático (depende do módulo Estoque).
+
 ## Fase 2b — Comercial e Agenda
 - Pendências do Financeiro: despesas recorrentes automáticas, feriados nos dias úteis, OFX no extrato, antecipação de recebíveis registrada (hoje só simulada), conciliação de cartão em lote via arquivo da operadora
 - Comercial: lista de vendas, edição/cancelamento, trocas e devoluções, metas e comissões por vendedor, **importação de vendas do PDV/ERP atual**
 - Agenda: quadro de tarefas, agenda compartilhada, recorrências
 - Tipos TypeScript gerados do Supabase; testes E2E (Playwright) contra projeto de homologação
 
-## Fase 3 — Estoque, Compras e CRM
+## Fase 3 — Estoque e CRM
 - Produtos com grade (tamanho/cor), importação por planilha (compatível com o cadastro da Tray), estoque por unidade, curva ABC e giro por marca
 - Fornecedores, pedidos por coleção, integração com contas a pagar, open-to-buy
 - CRM: ficha com histórico, segmentação RFM, aniversários (com consentimento), exportação LGPD
