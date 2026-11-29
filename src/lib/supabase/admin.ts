@@ -7,7 +7,7 @@ import { publicEnv } from "@/lib/env";
  * (convite de usuários) e sempre depois de checar a permissão do solicitante.
  */
 export function createAdminClient() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
   if (!key) return null;
   return createClient(publicEnv.supabaseUrl, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
