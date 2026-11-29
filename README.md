@@ -1,0 +1,95 @@
+# Bambolê - Gestão 360°
+
+> Toda a Bambolê. Em um só lugar.
+
+Plataforma de gestão da Bambolê, loja de moda infantil.
+📍 Complexo Terraço – Av. Clotilde Verri, 423, Nova Jaboticabal - Piso Térreo
+
+**Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · componentes no padrão shadcn/ui (Radix) · Lucide · Recharts · Supabase (PostgreSQL, Auth, Storage, RLS) · Claude API · Vercel.
+
+---
+
+## 1. Pré-requisitos
+
+- Node.js 20 ou superior
+- Uma conta no [Supabase](https://supabase.com) (plano gratuito serve para começar)
+- Uma conta na [Vercel](https://vercel.com) para publicar (opcional no início)
+- Uma chave da [Claude API](https://console.anthropic.com) para a Inteligência Bambolê (opcional)
+
+## 2. Criar o banco no Supabase
+
+1. Crie um projeto em supabase.com. **Região: South America (São Paulo).** Guarde a senha do banco.
+2. Aplique as migrations, **na ordem**, por um destes caminhos:
+   - **Supabase CLI (recomendado):**
+     ```bash
+     npx supabase login
+     npx supabase link --project-ref SEU_PROJECT_REF
+     npx supabase db push
+     ```
+   - **Painel:** abra *SQL Editor* e execute, um por vez e em ordem, os arquivos de `supabase/migrations/`.
+3. Em *Authentication › URL Configuration*:
+   - **Site URL:** a URL da aplicação (ex.: `https://gestao.voudebambole.com.br` ou `http://localhost:3000`)
+   - **Redirect URLs:** adicione `SUA_URL/auth/callback`
+4. Em *Authentication › Emails*, configure um SMTP próprio (Resend, Brevo, SES…). O SMTP padrão do Supabase tem limite baixo de envios e **os convites de usuários dependem dele**.
+
+## 3. Variáveis de ambiente
+
+Copie `.env.example` para `.env.local` e preencha (em *Project Settings › API*):
+
+| Variável | Onde fica | Observação |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | navegador + servidor | URL do projeto |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | navegador + servidor | Pública por design; a proteção é o RLS |
+| `SUPABASE_SERVICE_ROLE_KEY` | **somente servidor** | Usada só para convidar usuários. Nunca expor. |
+| `NEXT_PUBLIC_SITE_URL` | servidor | Base dos links de e-mail |
+| `ANTHROPIC_API_KEY` | **somente servidor** | Inteligência Bambolê |
+| `ANTHROPIC_MODEL` | servidor | Padrão `claude-sonnet-5-5` |
+
+## 4. Rodar localmente
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
+
+Primeiro acesso:
+1. Acesse `/cadastro`, crie a conta do proprietário e confirme o e-mail.
+2. Na tela de configuração inicial, crie a empresa e a primeira unidade.
+3. **Depois disso, desative o cadastro aberto** em *Authentication › Providers › Email › Allow new users to sign up*. Os demais usuários entram por convite (Configurações › Usuários).
+4. Em Configurações: informe saldos iniciais das contas, taxas de cartão, dias de funcionamento e a meta do mês.
+
+## 5. Publicar na Vercel
+
+1. Suba o repositório para o GitHub (privado).
+2. Na Vercel: *Add New › Project*, importe o repositório.
+3. Cadastre as variáveis de ambiente da seção 3 (Production e Preview).
+4. Deploy. Atualize *Site URL* e *Redirect URLs* no Supabase com o domínio final.
+
+## 6. Scripts
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm run typecheck` | Checagem de tipos |
+| `npm run lint` | ESLint |
+| `npm test` | Todos os testes |
+| `npm run test:db` | Testes de banco: aplica as migrations reais num PostgreSQL em memória (PGlite) e valida RLS, permissões, auditoria e cálculos |
+| `npm run test:unit` | Regras de negócio (metas, períodos, alertas, validações, formatação) |
+
+## 7. Estrutura
+
+```
+supabase/migrations/   Banco: tabelas, RLS, auditoria e funções (fonte da verdade)
+src/app/               Rotas (App Router)
+  (auth)/              Login, cadastro, recuperação de senha
+  (app)/               Área autenticada: Central, módulos, configurações
+  api/ai/              Proxy seguro para a Claude API
+src/components/        UI (design system), layout, formulários, IA
+src/modules/           Lógica por departamento (server actions + componentes)
+src/lib/               Regras de negócio puras, formatação, sessão, Supabase
+tests/                 db/ (PGlite) e unit/
+docs/DESIGN_SYSTEM.md  Tokens, paleta e regras visuais
+```
+
+Documentação: [PROJECT.md](PROJECT.md) · [DATABASE.md](DATABASE.md) · [BUSINESS_RULES.md](BUSINESS_RULES.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md)

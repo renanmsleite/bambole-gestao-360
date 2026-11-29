@@ -1,0 +1,25 @@
+# Configuração mínima para o Supabase CLI (desenvolvimento local)
+project_id = "bambole-gestao-360"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+# Após criar o primeiro proprietário, desative o cadastro aberto:
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[storage]
+enabled = true
+file_size_limit = "20MiB"

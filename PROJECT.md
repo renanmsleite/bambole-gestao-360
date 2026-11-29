@@ -1,0 +1,74 @@
+# PROJECT.md — Bambolê - Gestão 360°
+
+## Visão
+
+Central única para os proprietários administrarem a Bambolê (moda infantil, do prematuro ao 18/20) com indicadores calculados de dados reais. Objetivo estratégico da empresa: R$ 100 mil/mês → R$ 200 mil → R$ 300 mil, com rentabilidade.
+
+📍 Complexo Terraço – Av. Clotilde Verri, 423, Nova Jaboticabal - Piso Térreo
+
+## Princípios de engenharia
+
+1. **O banco é a fonte da verdade e a barreira de segurança.** Toda autorização é aplicada por Row Level Security e funções SQL. A interface só esconde o que o usuário não pode usar; ela nunca é a proteção.
+2. **Nada simulado.** Sem dados demonstrativos no banco de produção e sem botões que fingem funcionar. Módulos ainda não construídos mostram o que já funciona e o que está planejado.
+3. **Indicador sem permissão = `null`, nunca zero.** Zero falso leva a decisão errada.
+4. **Operações críticas são atômicas no banco** (ex.: `register_sale` grava venda, itens e recebíveis numa transação).
+5. **Multiempresa e multiunidade desde o primeiro dia:** toda tabela de negócio tem `org_id` e, quando faz sentido, `unit_id`.
+6. **Segredos só no servidor:** `SUPABASE_SERVICE_ROLE_KEY` e `ANTHROPIC_API_KEY` nunca chegam ao navegador.
+7. **Auditoria imutável** em todas as tabelas de negócio.
+
+## Arquitetura
+
+```
+Navegador ──► Next.js (Vercel)
+               ├─ proxy.ts ............ valida sessão (Supabase Auth) em toda requisição
+               ├─ Server Components ... leem dados com o token do usuário (RLS ativo)
+               ├─ Server Actions ...... validam com Zod e gravam (RLS ativo)
+               └─ /api/ai ............. monta contexto via RPC (RLS) e chama a Claude API
+                        │
+                        ▼
+               Supabase
+               ├─ PostgreSQL: tabelas + RLS + triggers de auditoria + RPCs
+               ├─ Auth: e-mail/senha, convite, redefinição
+               └─ Storage: bucket privado "attachments" ({org_id}/…)
+```
+
+### Como um módulo novo entra (sem reconstruir nada)
+
+1. Migration nova em `supabase/migrations/` (tabelas com `org_id`/`unit_id`, RLS com `has_perm(org_id, '<modulo>', '<acao>')`, trigger `tg_audit`).
+2. Se precisar de funcionalidade nova de permissão, inserir em `permission_catalog` e ajustar `seed_default_permissions`.
+3. Entrada já existe em `src/lib/modules.ts` → mudar `status` para `ativo`.
+4. Criar `src/app/(app)/<slug>/page.tsx` (rota estática tem precedência sobre o placeholder `[module]`).
+5. Server actions em `src/modules/<slug>/actions.ts`, usando `fromZod`/`fromDbError`.
+6. Usar `DataTable`, `ConfirmAction`, `EmptyState`, `Field` do design system.
+7. Testes em `tests/db` (RLS) e `tests/unit` (regras). Atualizar os documentos.
+
+## Decisões técnicas e alternativas
+
+| Pedido | Decisão | Motivo |
+|---|---|---|
+| shadcn/ui | Componentes próprios no padrão shadcn (Radix + CVA + Tailwind) | O CLI do shadcn baixa do registro online; os componentes foram escritos no mesmo padrão e são editáveis igual. |
+| Fonte | Geist (pacote local) | Não depende de Google Fonts no build; estética alinhada a Linear/Vercel. |
+| `middleware.ts` | `proxy.ts` | Convenção do Next.js 16 (middleware foi renomeado). |
+| Tipos do Supabase | Tipos manuais nos pontos críticos | Gerar com `npx supabase gen types typescript` após conectar o projeto (recomendado na fase 2). |
+| Paginação | Cliente em tabelas pequenas (configurações); cursor no servidor na auditoria | Tabelas grandes (vendas, lançamentos) terão paginação no servidor nos seus módulos. |
+| Gráficos | Paleta derivada da marca, saturada | Os pastéis da marca não têm contraste para dados; ver `docs/DESIGN_SYSTEM.md`. |
+
+## Segurança e LGPD
+
+- RLS habilitado em **todas** as tabelas públicas; funções de autorização `SECURITY DEFINER` com `search_path` fixo.
+- `EXECUTE` revogado de `public`/`anon` em todas as funções; liberado apenas para `authenticated`.
+- Regras de governança no banco: só proprietário concede "Proprietário"; empresa nunca fica sem proprietário; ninguém altera o próprio perfil; matriz do proprietário não é editável.
+- Clientes: consentimento de marketing com data (`consent_at`), anonimização (`anonymize_customer`) preservando histórico de vendas. **Dados de crianças não são coletados** nesta fase (LGPD art. 14).
+- Recuperação de senha com resposta idêntica exista ou não o e-mail (evita enumeração).
+- Cabeçalhos de segurança (X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy); `robots: noindex`.
+- IA: recebe só o resumo que o próprio usuário pode ver; não executa ações; chave no servidor.
+
+## Limitações conhecidas (fase 1)
+
+- **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.
+- **A chamada à Claude API não foi executada** aqui (sem acesso de rede à API). O código segue o formato oficial da Messages API; valide com a chave real.
+- Convites exigem `SUPABASE_SERVICE_ROLE_KEY` e SMTP configurado.
+- Recebíveis de cartão ficam pendentes até a baixa manual (conciliação automática é da fase 2).
+- Estoque: tabelas prontas; valores na Central aparecem quando o módulo Estoque cadastrar produtos.
+- Anexos: bucket e tabela prontos com políticas; a interface de upload entra com os módulos que usam anexos.
+- Sem limite de requisições na rota de IA (adicionar antes de abrir para muitos usuários).

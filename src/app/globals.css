@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   Bambolê - Gestão 360° · Design tokens
+   Paleta da marca: manteiga #F4E5AC · off-white #F8F5EF · rosa #DDB9B7
+   aqua #A9CECC · mostarda #D2A748 · marrom #695044
+   Os tons pastel são usados em superfícies e destaques. Para marcas de
+   dados (gráficos), usamos derivados saturados validados para contraste
+   e daltonismo (ver docs/DESIGN_SYSTEM.md).
+   ------------------------------------------------------------------ */
+:root {
+  --background: #F8F5EF;
+  --surface: #FFFDF9;
+  --surface-2: #F3EEE5;
+  --foreground: #2A211C;
+  --muted: #7A6A60;
+  --subtle: #A39488;
+  --border: #E7DFD3;
+  --border-strong: #D8CDBE;
+  --primary: #695044;
+  --primary-foreground: #FFFDF9;
+  --accent: #F4E5AC;
+  --accent-foreground: #4A3830;
+  --mustard: #D2A748;
+  --rose: #DDB9B7;
+  --aqua: #A9CECC;
+  --ring: #D2A748;
+  --success: #2F7D4F;
+  --warning: #A86A00;
+  --danger: #B3261E;
+  --info: #2B6CB0;
+  --chart-1: #A9541F;
+  --chart-2: #00897D;
+  --chart-3: #B07D00;
+  --chart-4: #5B5FC7;
+  --chart-5: #B8506A;
+  --chart-grid: #ECE5DA;
+  --chart-neutral: #CFC4B5;
+}
+
+.dark {
+  --background: #14110E;
+  --surface: #1E1915;
+  --surface-2: #262019;
+  --foreground: #F3EDE4;
+  --muted: #A89B8F;
+  --subtle: #7C7066;
+  --border: #2F2821;
+  --border-strong: #3D342B;
+  --primary: #E3C77A;
+  --primary-foreground: #1E1915;
+  --accent: #3A3021;
+  --accent-foreground: #F4E5AC;
+  --ring: #D2A748;
+  --success: #5DBB82;
+  --warning: #E0A43A;
+  --danger: #F07167;
+  --info: #6CA6E8;
+  --chart-1: #C26E35;
+  --chart-2: #16A090;
+  --chart-3: #C49425;
+  --chart-4: #787CDC;
+  --chart-5: #CC6688;
+  --chart-grid: #2C251F;
+  --chart-neutral: #4A4037;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-mustard: var(--mustard);
+  --color-rose: var(--rose);
+  --color-aqua: var(--aqua);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { background: var(--background); color: var(--foreground); font-feature-settings: "cv11", "ss01"; }
+  ::selection { background: var(--accent); color: var(--accent-foreground); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}

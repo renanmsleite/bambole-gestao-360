@@ -1,0 +1,69 @@
+/**
+ * Registro central dos departamentos. Cada módulo novo entra aqui uma única vez:
+ * menu, permissões, busca e roadmap leem desta lista.
+ */
+import {
+  LayoutDashboard, Wallet, ShoppingBag, Megaphone, Users, MessageCircle, Package, Truck, Globe,
+  UserCog, CalendarCheck, Library, Lock, Sparkles, ChartColumn, Settings, type LucideIcon,
+} from "lucide-react";
+
+export type ModuleStatus = "ativo" | "parcial" | "planejado";
+
+export interface AppModule {
+  slug: string;
+  href: string;
+  label: string;
+  permission: string;
+  icon: LucideIcon;
+  status: ModuleStatus;
+  phase: number;
+  summary: string;
+  planned: string[];
+}
+
+export const MODULES: AppModule[] = [
+  { slug: "central", href: "/", label: "Central de Comando", permission: "central", icon: LayoutDashboard, status: "ativo", phase: 1,
+    summary: "Visão consolidada da operação em tempo real.", planned: [] },
+  { slug: "financeiro", href: "/financeiro", label: "Financeiro", permission: "financeiro", icon: Wallet, status: "planejado", phase: 2,
+    summary: "Contas a pagar e receber, fluxo de caixa, conciliação e DRE.",
+    planned: ["Contas a pagar e a receber com anexos", "Conciliação de recebíveis de cartão", "Fluxo de caixa projetado", "DRE gerencial mensal", "Controle de dívidas e renegociações"] },
+  { slug: "comercial", href: "/comercial", label: "Comercial", permission: "comercial", icon: ShoppingBag, status: "parcial", phase: 2,
+    summary: "Vendas, metas, desempenho de vendedores e comissões.",
+    planned: ["Lista de vendas com filtros e exportação", "Metas por vendedor e comissões", "Trocas e devoluções", "Importação de vendas do PDV/ERP"] },
+  { slug: "marketing", href: "/marketing", label: "Marketing Studio", permission: "marketing", icon: Megaphone, status: "planejado", phase: 4,
+    summary: "Campanhas, calendário editorial, influenciadoras e tráfego pago.",
+    planned: ["Calendário editorial", "Campanhas com orçamento e ROI", "Gestão de influenciadoras", "Produção audiovisual", "Lançamento de coleções"] },
+  { slug: "clientes", href: "/clientes", label: "Clientes e CRM", permission: "crm", icon: Users, status: "planejado", phase: 3,
+    summary: "Base de clientes, histórico de compras, segmentação e LGPD.",
+    planned: ["Ficha do cliente com histórico", "Segmentação RFM", "Aniversários e datas especiais", "Consentimento e anonimização (LGPD)"] },
+  { slug: "whatsapp", href: "/whatsapp", label: "WhatsApp", permission: "whatsapp", icon: MessageCircle, status: "planejado", phase: 4,
+    summary: "Atendimento, Grupo VIP e mensagens com aprovação humana.",
+    planned: ["Integração via WhatsApp Business API (oficial)", "Gestão do Grupo VIP", "Modelos de mensagem", "Sem disparo em massa sem consentimento"] },
+  { slug: "estoque", href: "/estoque", label: "Estoque", permission: "estoque", icon: Package, status: "planejado", phase: 3,
+    summary: "Produtos, grade de tamanhos, posição por unidade e giro.",
+    planned: ["Cadastro com grade (tamanho e cor)", "Importação por planilha", "Estoque por unidade", "Curva ABC e giro por marca"] },
+  { slug: "compras", href: "/compras", label: "Compras e Fornecedores", permission: "compras", icon: Truck, status: "planejado", phase: 3,
+    summary: "Fornecedores, pedidos de coleção e prazos de pagamento.",
+    planned: ["Cadastro de fornecedores/marcas", "Pedidos de compra por coleção", "Integração com contas a pagar", "Open-to-buy"] },
+  { slug: "ecommerce", href: "/ecommerce", label: "E-commerce", permission: "ecommerce", icon: Globe, status: "planejado", phase: 5,
+    summary: "Integração com voudebambole.com.br: pedidos, catálogo e estoque.",
+    planned: ["Sincronização de pedidos", "Catálogo e estoque", "Indicadores de conversão"] },
+  { slug: "equipe", href: "/equipe", label: "Equipe", permission: "equipe", icon: UserCog, status: "planejado", phase: 5,
+    summary: "Colaboradores, escalas, metas individuais e treinamentos.", planned: ["Ficha do colaborador", "Escalas", "Metas e comissões"] },
+  { slug: "agenda", href: "/agenda", label: "Agenda e Tarefas", permission: "agenda", icon: CalendarCheck, status: "parcial", phase: 2,
+    summary: "Tarefas por responsável, prazos e agenda da operação.", planned: ["Quadro de tarefas", "Agenda compartilhada", "Recorrências"] },
+  { slug: "biblioteca", href: "/biblioteca", label: "Biblioteca", permission: "biblioteca", icon: Library, status: "planejado", phase: 5,
+    summary: "Documentos, contratos, manuais e materiais da marca.", planned: ["Pastas com permissão", "Busca em documentos", "Versões"] },
+  { slug: "socios", href: "/socios", label: "Espaço dos Sócios", permission: "socios", icon: Lock, status: "planejado", phase: 5,
+    summary: "Área confidencial: decisões, retiradas e indicadores estratégicos.", planned: ["Atas e decisões", "Retiradas e pró-labore", "Valuation e metas de longo prazo"] },
+  { slug: "inteligencia", href: "/inteligencia", label: "Inteligência Bambolê", permission: "ia", icon: Sparkles, status: "parcial", phase: 1,
+    summary: "Consultor estratégico com IA usando os dados reais da Central.", planned: ["Memória de decisões", "Análises por departamento"] },
+  { slug: "relatorios", href: "/relatorios", label: "Relatórios", permission: "relatorios", icon: ChartColumn, status: "planejado", phase: 5,
+    summary: "Relatórios exportáveis por período, unidade e departamento.", planned: ["Relatórios gerenciais", "Exportação PDF/CSV/Excel"] },
+  { slug: "configuracoes", href: "/configuracoes", label: "Configurações", permission: "configuracoes", icon: Settings, status: "ativo", phase: 1,
+    summary: "Empresa, unidades, metas, usuários, permissões e auditoria.", planned: [] },
+];
+
+export function moduleBySlug(slug: string) {
+  return MODULES.find((m) => m.slug === slug);
+}
