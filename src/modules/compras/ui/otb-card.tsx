@@ -28,12 +28,12 @@ export function OtbCard({ otb, compact }: { otb: OpenToBuy; compact?: boolean })
           <table className="w-full text-sm"><tbody className="divide-y divide-border">
             {lines.map(([l, v, k]) => (
               <tr key={l} className={k === "total" ? "font-semibold" : ""}><td className={cn("py-2", k === "info" && "text-muted")}>{l}</td>
-                <td className={cn("py-2 text-right tabular", k === "minus" && "text-muted")}>{v === null ? "—" : formatBRL(k === "minus" ? -toNumber(v) : v)}</td></tr>
+                <td className={cn("py-2 text-right tabular", k === "minus" && "text-muted")}>{v === null ? "—" : formatBRL(k === "minus" && toNumber(v) !== 0 ? -toNumber(v) : v)}</td></tr>
             ))}
           </tbody></table>
         )}
         {otb.avisos.length > 0 && (
-          <ul className="mt-3 space-y-1">{otb.avisos.map((a) => <li key={a} className="flex gap-1.5 text-[12px] text-warning"><TriangleAlert className="mt-0.5 size-3.5 shrink-0" />{a}</li>)}</ul>
+          <ul className="mt-3 space-y-1">{otb.avisos.map((a) => a.replace(/(\d+)\.(\d+)%/g, "$1,$2%")).map((a) => <li key={a} className="flex gap-1.5 text-[12px] text-warning"><TriangleAlert className="mt-0.5 size-3.5 shrink-0" />{a}</li>)}</ul>
         )}
         {!compact && <p className="mt-3 text-[12px] text-subtle">OTB final = o menor entre o OTB pela mercadoria e a capacidade financeira. Pedidos aprovados já estão nas contas a pagar e, portanto, na projeção de caixa.</p>}
       </CardContent>
