@@ -63,6 +63,13 @@ Navegador ──► Next.js (Vercel)
 - Cabeçalhos de segurança (X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy); `robots: noindex`.
 - IA: recebe só o resumo que o próprio usuário pode ver; não executa ações; chave no servidor.
 
+## Financeiro: decisões de modelagem
+
+- **Título ≠ pagamento.** O título é a obrigação (competência); o pagamento é o caixa. Isso permite parciais, encargos reais, estorno e os dois regimes do DRE sem duplicar dados.
+- **Cálculos no banco.** DRE, fluxo, projeções e endividamento são funções SQL testadas com dados reais (PGlite); a interface só formata.
+- **Sem dupla contagem.** Renegociação mantém a despesa original e lança só os juros; dívida separa principal (amortização) de juros; compra de estoque não é CMV.
+- **Alertas explicáveis.** Cada alerta mostra o critério; sem dados, não há alerta.
+
 ## Limitações conhecidas (fase 1)
 
 - **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.
@@ -72,3 +79,4 @@ Navegador ──► Next.js (Vercel)
 - Estoque: tabelas prontas; valores na Central aparecem quando o módulo Estoque cadastrar produtos.
 - Anexos: bucket e tabela prontos com políticas; a interface de upload entra com os módulos que usam anexos.
 - Sem limite de requisições na rota de IA (adicionar antes de abrir para muitos usuários).
+- Financeiro: despesas recorrentes não são geradas automaticamente; extrato só em CSV/XLSX (OFX pendente); antecipação de recebíveis é simulada, não registrada; feriados não descontados dos dias úteis; telas autenticadas não foram inspecionadas visualmente neste ambiente (sem Supabase real) — a lógica foi validada por testes de banco e unitários, e a interface por typecheck, lint, build e renderização dos simuladores.

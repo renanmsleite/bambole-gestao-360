@@ -9,6 +9,12 @@ PostgreSQL (Supabase). Migrations em `supabase/migrations/`, aplicadas em ordem:
 | `…0300_audit_and_rls.sql` | Tabela e trigger de auditoria; RLS e políticas de todas as tabelas |
 | `…0400_functions.sql` | RPCs de negócio (onboarding, venda, baixa, Central, busca, LGPD) e grants |
 | `…0500_storage.sql` | Bucket privado `attachments` e políticas |
+| `…0600_finance_enums.sql` | Novos status (`parcial`, `renegociado`) e grupos do DRE |
+| `…0700_finance_tables.sql` | Fornecedores, centros de custo, operadoras e taxas, dívidas, renegociações, pagamentos, transferências, orçamento, extratos; RLS e auditoria |
+| `…0800_finance_functions.sql` | View `v_financial_entries`, parcelamento, pagamentos, cancelamento, renegociação, dívidas, venda v2, transferências, conciliação |
+| `…0900_finance_analytics.sql` | DRE, fluxo de caixa, endividamento, visão para inteligência, Central v2, busca |
+| `…1000_finance_recalc_on_edit.sql` | Recalcular status ao alterar valor |
+| `…1100_account_balances.sql` | Saldo por conta |
 
 ## Diagrama (simplificado)
 
@@ -53,6 +59,18 @@ organizations ─┬─< units ─────────────┐
 ### Governança
 - **audit_logs** — `table_name`, `record_id`, `action`, `actor_id`, `old_data`, `new_data`, `changed[]`. Inserção só por trigger; sem políticas de update/delete.
 
+### Financeiro (v0.2.0)
+- **suppliers**, **cost_centers** — fornecedores e centros de custo.
+- **card_acquirers**, **card_fee_rules** — operadoras (prazos, antecipação, conta de depósito) e taxas por bandeira/parcelas.
+- **financial_entries** (novos campos) — fornecedor, centro de custo, emissão, multa %/juros % ao mês, código de barras, documento, grupo de parcelas, renegociação de origem/destino, dívida, principal/juros da parcela, operadora/bandeira, `import_hash` (único).
+- **financial_payments** — pagamentos integrais/parciais: abatido, juros, multa, desconto, `total_paid` gerado, divergência, conta. Triggers validam o saldo e recalculam o título.
+- **account_transfers** — transferências entre contas próprias.
+- **debts** — empréstimos, financiamentos, cartões, fornecedores, tributos (Price/SAC/sem juros, crítica).
+- **renegotiations** — acordos (saldo original, novo total, parcelas).
+- **financial_budgets** — orçamento mensal por categoria.
+- **bank_statement_lines** — extratos importados (hash único, status, pagamento conciliado).
+- **v_financial_entries** (view, `security_invoker`) — status de exibição, atraso, valor atualizado, data da venda, totais pagos, anexos.
+
 ## Funções de autorização
 
 | Função | Uso |
@@ -76,6 +94,19 @@ organizations ─┬─< units ─────────────┐
 | `get_command_center(org, unit, today, from, to)` | invoker | Todos os indicadores da Central em JSON |
 | `global_search(org, query, limit)` | invoker | Busca respeitando RLS |
 | `mark_all_notifications_read(org)` | invoker | — |
+| `create_financial_entries(jsonb)` | invoker | Títulos com parcelamento e importação (hash) |
+| `register_payment(...)` | invoker | Pagamento integral/parcial, encargos, divergência |
+| `cancel_entry(id, motivo)` | invoker | Só sem pagamentos |
+| `renegotiate_entries(jsonb)` | invoker + checagem | Títulos → acordo com juros rateados |
+| `create_debt(jsonb)` | invoker | Dívida + cronograma + captação opcional |
+| `transfer_between_accounts(...)` | invoker | — |
+| `card_fee_for(...)` | definer | Taxa aplicável |
+| `reconciliation_suggestions(org, conta)` / `reconcile_line(...)` | invoker | Conciliação |
+| `dre_period(...)` / `get_dre(...)` | invoker + `financeiro.dre` | DRE competência/caixa |
+| `get_cash_flow(...)` | invoker + `financeiro` | Realizado, projeções, diário |
+| `get_debt_overview(org, hoje)` | invoker | Saldo devedor, evolução, cronograma, obrigações |
+| `get_finance_overview(org, unidade, hoje)` | invoker | Dados para os alertas |
+| `account_balances(org)` | invoker | Saldo por conta |
 
 ## Políticas (resumo)
 

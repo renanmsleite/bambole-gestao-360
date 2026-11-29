@@ -11,8 +11,12 @@
 - Configurações: empresa, parâmetros, unidades, metas, canais, marcas, contas, usuários, permissões, auditoria
 - Inteligência Bambolê (consultor com IA sobre os dados da Central)
 
-## Fase 2 — Financeiro, Comercial e Agenda
-- Financeiro: listas de contas com filtros/paginação no servidor/exportação, anexos (boletos, NFs), conciliação de recebíveis de cartão em lote, fluxo de caixa projetado, DRE mensal, dívidas e renegociações, feriados no cálculo de dias úteis
+## Fase 2a — Financeiro ✅ (v0.2.0)
+- 14 submenus: visão, fluxo de caixa (projeções e calendário), contas a pagar/receber com pagamentos parciais e anexos, recebíveis de cartão (operadoras, taxas, divergências), contas bancárias, despesas, endividamento, renegociações, DRE competência/caixa, conciliação de extrato, planejamento (orçamento), 11 simuladores, relatórios Excel/CSV
+- Importação CSV/XLSX com prévia e deduplicação; inteligência financeira com critérios verificáveis
+
+## Fase 2b — Comercial e Agenda
+- Pendências do Financeiro: despesas recorrentes automáticas, feriados nos dias úteis, OFX no extrato, antecipação de recebíveis registrada (hoje só simulada), conciliação de cartão em lote via arquivo da operadora
 - Comercial: lista de vendas, edição/cancelamento, trocas e devoluções, metas e comissões por vendedor, **importação de vendas do PDV/ERP atual**
 - Agenda: quadro de tarefas, agenda compartilhada, recorrências
 - Tipos TypeScript gerados do Supabase; testes E2E (Playwright) contra projeto de homologação

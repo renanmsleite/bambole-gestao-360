@@ -24,7 +24,7 @@ export interface AppModule {
 export const MODULES: AppModule[] = [
   { slug: "central", href: "/", label: "Central de Comando", permission: "central", icon: LayoutDashboard, status: "ativo", phase: 1,
     summary: "Visão consolidada da operação em tempo real.", planned: [] },
-  { slug: "financeiro", href: "/financeiro", label: "Financeiro", permission: "financeiro", icon: Wallet, status: "planejado", phase: 2,
+  { slug: "financeiro", href: "/financeiro", label: "Financeiro", permission: "financeiro", icon: Wallet, status: "ativo", phase: 2,
     summary: "Contas a pagar e receber, fluxo de caixa, conciliação e DRE.",
     planned: ["Contas a pagar e a receber com anexos", "Conciliação de recebíveis de cartão", "Fluxo de caixa projetado", "DRE gerencial mensal", "Controle de dívidas e renegociações"] },
   { slug: "comercial", href: "/comercial", label: "Comercial", permission: "comercial", icon: ShoppingBag, status: "parcial", phase: 2,

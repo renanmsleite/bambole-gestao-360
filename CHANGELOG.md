@@ -2,6 +2,29 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.2.0] — 29/11/2026 — Financeiro
+
+### Adicionado
+- Departamento Financeiro com 14 submenus e permissões por funcionalidade (`financeiro.dre`, `financeiro.endividamento`, `financeiro.conciliacao`, `financeiro.importacao`).
+- Pagamentos integrais e parciais com juros, multa, desconto, estorno; status automáticos (a vencer, vence hoje, vencida, parcialmente paga, paga, renegociada, cancelada); valor atualizado por multa e juros de mora.
+- Contas a pagar com fornecedor, emissão, parcelas, código de barras, documento, comprovante (anexos no Storage), centro de custo, competência.
+- Recebíveis de cartão por operadora, bandeira e parcelas; valor bruto/taxa/líquido/data prevista/recebido; divergências.
+- Fluxo de caixa: saldos inicial/final/disponível/comprometido/projetado, projeções de 7 a 180 dias, gráfico realizado x projetado, calendário financeiro.
+- Contas bancárias com saldo por conta e transferências.
+- Endividamento: dívidas Price/SAC/sem juros com cronograma, saldo devedor, evolução, juros a pagar e ranking de prioridades; renegociações com custo e taxa implícita.
+- DRE gerencial mensal/anual em competência e caixa, com movimentos fora do resultado e alerta de cobertura de custo.
+- Conciliação de extrato (importação, sugestões, conciliação automática de correspondências exatas).
+- Planejamento: orçamento por categoria, resultado esperado e ponto de equilíbrio.
+- 11 simuladores com dados reais como padrão.
+- Inteligência financeira com 9 alertas de critério explícito.
+- Importação CSV/XLSX com prévia, validação e prevenção de duplicidades; relatórios Excel/CSV.
+- Venda v2: taxa por operadora/bandeira/parcela e conta de depósito.
+- Testes: 28 novos testes de banco e 29 novos testes unitários (simuladores, alertas, prioridades, importação, renderização). Total: 97.
+
+### Alterado
+- Central de Comando: saldo, contas e fluxo calculados a partir dos pagamentos; resultado operacional igual ao do DRE.
+- Categorias padrão reclassificadas para o DRE (dedução, variável, fixa, amortização, captação).
+
 ## [0.1.0] — 29/11/2026 — Fundação
 
 ### Adicionado

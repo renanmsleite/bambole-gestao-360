@@ -19,7 +19,7 @@ export interface CommandCenterData {
   finance: null | {
     balance: Num; payable_pending: Num; payable_count: number; payable_next7: Num;
     receivable_pending: Num; card_receivables: Num; card_overdue_count: number;
-    overdue_total: Num; overdue_count: number; expenses_month: Num; card_fees_month: Num;
+    overdue_total: Num; overdue_count: number; expenses_month: Num; card_fees_month: Num; operating_result_month?: Num | null;
     cash_flow_6m: { month: string; in: Num; out: Num }[];
     upcoming: { id: string; kind: "pagar" | "receber"; description: string; counterparty: string | null; amount: Num; due_date: string }[];
     has_any: boolean;

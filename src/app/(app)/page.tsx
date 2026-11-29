@@ -56,7 +56,9 @@ export default async function CommandCenterPage({ searchParams }: { searchParams
   const opResult = d.sales && d.finance ? (() => {
     const revenue = toNumber(d.sales.month), cogs = toNumber(d.sales.cogs_month);
     const fees = toNumber(d.finance.card_fees_month), expenses = toNumber(d.finance.expenses_month);
-    return { revenue, cogs, fees, expenses, result: revenue - cogs - fees - expenses };
+    // Preferência: resultado operacional do DRE gerencial (mesma regra da tela de DRE)
+    const fromDre = d.finance.operating_result_month;
+    return { revenue, cogs, fees, expenses, result: fromDre !== null && fromDre !== undefined ? toNumber(fromDre) : revenue - cogs - fees - expenses };
   })() : null;
 
   return (

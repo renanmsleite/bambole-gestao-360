@@ -32,11 +32,21 @@ export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLab
 
 export function Field({ label, htmlFor, error, hint, children, className }:
   { label: string; htmlFor?: string; error?: string; hint?: string; children: React.ReactNode; className?: string }) {
+  const msg = error ? <p className="text-xs text-danger" role="alert">{error}</p> : hint ? <p className="text-xs text-muted">{hint}</p> : null;
+  if (!htmlFor) {
+    // Sem id explícito: o <label> envolve o campo e garante a associação acessível
+    return (
+      <div className={cn("grid gap-1.5", className)}>
+        <label className="grid gap-1.5"><span className={cn("text-[13px] font-medium text-foreground", !label && "sr-only")}>{label}</span>{children}</label>
+        {msg}
+      </div>
+    );
+  }
   return (
     <div className={cn("grid gap-1.5", className)}>
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
-      {error ? <p className="text-xs text-danger" role="alert">{error}</p> : hint ? <p className="text-xs text-muted">{hint}</p> : null}
+      {msg}
     </div>
   );
 }

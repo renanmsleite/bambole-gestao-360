@@ -1,0 +1,16 @@
+export const FIN_NAV = [
+  { href: "/financeiro", label: "Visão financeira", perm: "financeiro" },
+  { href: "/financeiro/fluxo-de-caixa", label: "Fluxo de caixa", perm: "financeiro" },
+  { href: "/financeiro/contas-a-pagar", label: "Contas a pagar", perm: "financeiro" },
+  { href: "/financeiro/contas-a-receber", label: "Contas a receber", perm: "financeiro" },
+  { href: "/financeiro/recebiveis-de-cartao", label: "Recebíveis de cartão", perm: "financeiro" },
+  { href: "/financeiro/contas-bancarias", label: "Contas bancárias", perm: "financeiro" },
+  { href: "/financeiro/despesas", label: "Despesas", perm: "financeiro" },
+  { href: "/financeiro/endividamento", label: "Endividamento", perm: "financeiro.endividamento" },
+  { href: "/financeiro/renegociacoes", label: "Renegociações", perm: "financeiro.endividamento" },
+  { href: "/financeiro/dre", label: "DRE gerencial", perm: "financeiro.dre" },
+  { href: "/financeiro/conciliacao", label: "Conciliação", perm: "financeiro.conciliacao" },
+  { href: "/financeiro/planejamento", label: "Planejamento", perm: "financeiro" },
+  { href: "/financeiro/simuladores", label: "Simuladores", perm: "financeiro" },
+  { href: "/financeiro/relatorios", label: "Relatórios", perm: "financeiro" },
+] as const;

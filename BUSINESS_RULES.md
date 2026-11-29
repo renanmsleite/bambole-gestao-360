@@ -91,3 +91,98 @@ Ao registrar uma venda (`register_sale`), o sistema gera recebíveis na categori
 - Clientes: consentimento explícito para marketing, com data. Anonimização remove dados pessoais e preserva o histórico de vendas.
 - Dados de crianças não são coletados nesta fase.
 - Auditoria registra quem alterou o quê e quando; não pode ser editada nem apagada pela aplicação.
+
+---
+
+# Financeiro (v0.2.0)
+
+## 9. Títulos, pagamentos e status
+
+- **Título** = conta a pagar ou a receber (`financial_entries`). **Pagamento** = movimentação efetiva de caixa (`financial_payments`). Um título pode ter vários pagamentos (parciais).
+- Em cada pagamento: **valor abatido** (reduz o saldo do título), **juros**, **multa** e **desconto**. Valor efetivo = abatido + juros + multa − desconto. Não é possível abater mais que o saldo em aberto.
+- Status calculado automaticamente:
+
+| Status | Regra |
+|---|---|
+| A vencer | sem pagamento, vencimento depois de hoje |
+| Vence hoje | sem pagamento, vencimento hoje |
+| Vencida | sem pagamento, vencimento antes de hoje |
+| Parcialmente paga | pagamentos somam menos que o valor do título |
+| Paga | pagamentos somam o valor do título (data = último pagamento) |
+| Renegociada | substituída por um acordo de renegociação |
+| Cancelada | cancelada com motivo (só sem pagamentos) |
+
+- **Valor atualizado** (estimativa para títulos vencidos) = saldo em aberto + multa (% do título × saldo) + juros de mora (% ao mês × saldo × dias de atraso ÷ 30). Os percentuais vêm do próprio título. O valor real dos encargos é o informado no pagamento.
+- Estornar um pagamento reabre o título. Alterar o valor recalcula o status; não pode ficar abaixo do já pago.
+- **Parcelamento**: o total é dividido em N parcelas, as N−1 primeiras arredondadas e a última absorvendo a diferença. Vencimentos mensais no mesmo dia (ou a cada X dias). Competência: cada parcela no seu mês, ou todas numa data única.
+- Data da venda × data do recebimento: recebíveis de venda guardam a data da venda (competência) e a data efetiva do recebimento (pagamento).
+
+## 10. Recebíveis de cartão
+
+- Operadora: prazos de débito e de crédito (por parcela), taxa de antecipação e conta de depósito.
+- Taxa por **bandeira** e **faixa de parcelas**. Escolha: regra da bandeira > regra "todas"; entre iguais, a faixa mais estreita. Sem operadora na venda, valem as taxas padrão de Configurações.
+- Por parcela: bruto = total ÷ N; taxa = bruto × % (arredondada por parcela); líquido = bruto − taxa; data prevista = data da venda + prazo × n.
+- **Divergência**: na baixa, informa-se o valor efetivamente depositado. Se menor, o título é fechado e a diferença registrada como divergência (despesa financeira no DRE), listada para contestação.
+
+## 11. Fluxo de caixa e projeções
+
+- Saldo disponível = saldos iniciais das contas + recebimentos − pagamentos (efetivos) até hoje. Transferências entre contas não mudam o total.
+- Saldo inicial do período = saldo antes da data inicial; saldo final = inicial + entradas − saídas do período.
+- Saldo comprometido = contas a pagar em aberto vencidas ou vencendo em até 30 dias.
+- Projeção em N dias (7, 15, 30, 60, 90, 180) = disponível + a receber com vencimento até a data − a pagar com vencimento até a data. A pagar vencido entra (é obrigação); **a receber vencido há mais de 30 dias fica fora** (recebimento incerto) e é mostrado à parte.
+- Limitação: despesas recorrentes ainda não lançadas não entram na projeção. Lance-as com antecedência (parcelamento mensal) ou use o orçamento como referência.
+
+## 12. DRE gerencial
+
+Linhas: Receita bruta → (−) descontos e impostos → Receita líquida → (−) CMV → Lucro bruto → (−) despesas variáveis → Margem de contribuição → (−) despesas fixas → Resultado operacional → (+/−) financeiras → Resultado líquido.
+
+| Item | Competência | Caixa |
+|---|---|---|
+| Receita bruta | vendas (subtotal) pela data da venda + outras receitas por competência | recebimentos de vendas (brutos de taxa) + outras receitas recebidas |
+| Descontos | desconto das vendas | — (já líquido) |
+| Impostos sobre vendas | categoria "dedução" por competência | pagos no mês |
+| CMV | **custo dos itens vendidos** (quantidade × custo unitário) | **compras de mercadoria pagas** (rotulado como tal) |
+| Despesas variáveis | taxas de cartão das vendas + categorias variáveis | taxas proporcionais aos recebimentos + variáveis pagas |
+| Despesas fixas | categorias fixas (e sem categoria, sinalizado) | fixas pagas |
+| Receitas financeiras | rendimentos, descontos obtidos, juros recebidos | idem, pela data |
+| Despesas financeiras | juros/multas pagos, juros das parcelas de dívidas e renegociações, descontos concedidos e divergências | idem, pela data |
+
+- **Compra de estoque não é CMV.** Fica em "Fora do resultado" (competência); o CMV vem do custo informado nos itens vendidos. A tela mostra a cobertura de custo e alerta abaixo de 80%.
+- **Principal de empréstimo não é despesa.** Parcelas de dívidas entram apenas pelos juros; o principal aparece em "Fora do resultado" como amortização. A entrada do empréstimo é captação, não receita.
+- **Renegociação**: a despesa original continua na sua competência; as novas parcelas entram no DRE só pela diferença (juros), rateada nas parcelas. No caixa, cada pagamento divide-se proporcionalmente entre principal (categoria original) e juros.
+- Investimentos, retiradas de sócios e aportes ficam fora do resultado.
+
+## 13. Endividamento e prioridades
+
+- Saldo devedor = principal contratado − principal já pago (pagamento × principal da parcela ÷ valor da parcela). Price: parcela fixa; SAC: amortização constante; sem juros: principal ÷ N.
+- Dívida quitada automaticamente quando todas as parcelas estão pagas.
+- Evolução: saldo devedor de empréstimos, financiamentos, cartões, tributos e renegociações no fim de cada mês. Contas operacionais de fornecedores aparecem à parte (ciclo normal de compras).
+- **Prioridade de pagamento** (0–100): risco operacional até 40 (marcada como crítica 40; folha, aluguel, tributos, energia, pró-labore 35; acordo de renegociação 30; mercadoria 25; demais 10) + vencimento até 30 (atrasado 30; até 7 dias 22; 15 dias 14; 30 dias 8) + custo financeiro até 30 (juros a.m. × 5 + multa × 2 + 10 se acordo atrasado). Apoio à decisão, não regra automática.
+
+## 14. Inteligência financeira (critérios)
+
+| Alerta | Critério |
+|---|---|
+| Risco de falta de caixa | projeção negativa em até 90 dias (crítico se até 30) |
+| Concentração de vencimentos | uma semana ≥ 50% ou um dia ≥ 30% do a pagar dos próximos 30 dias |
+| Crescimento do endividamento | saldo devedor +10% e +R$ 1.000 em 90 dias |
+| Redução de margem | margem bruta do último mês fechado ≥ 3 p.p. abaixo da média dos 2 anteriores, com custo informado em ≥ 80% das vendas |
+| Despesa acima do orçamento | despesa do mês > orçamento + 10% |
+| Despesa acima da média | > média de 3 meses + 30% e diferença ≥ R$ 300 |
+| Divergências de recebimento | recebimentos a menor nos últimos 60 dias; cartões vencidos sem baixa |
+| Necessidade de capital de giro | saldo projetado em 30 dias < reserva mínima (média mensal de despesas fixas dos últimos 3 meses) |
+| Capacidade para novas compras | saldo projetado em 60 dias − reserva mínima |
+
+Sem dados suficientes, o alerta não é emitido.
+
+## 15. Importação de planilhas
+
+- Formatos: CSV (separador detectado; UTF-8 ou Latin-1) e XLSX (primeira aba). Até 5 MB e 2.000 linhas.
+- Contas: colunas `descricao`, `valor`, `vencimento` (obrigatórias), `fornecedor`/`cliente`, `categoria`, `emissao`, `competencia`, `documento`, `codigo_de_barras`, `centro_de_custo`, `observacoes`. Categoria e fornecedor são associados pelo nome.
+- Extrato: `data`, `descricao`, `valor` (com sinal) ou `credito`/`debito`, `documento`.
+- Fluxo: arquivo → prévia (válidas, com erro, duplicadas) → confirmação. Nada é gravado antes da confirmação; o servidor revalida cada linha.
+- Duplicidade: hash (tipo, vencimento, valor, descrição, documento, favorecido) com índice único no banco. No extrato, lançamentos idênticos no mesmo arquivo recebem índice de ocorrência.
+
+## 16. Simuladores
+
+Precificação (preço = custo ÷ (1 − Σ%)), markup × margem, margem de contribuição, promoções (resultado com desconto, preço mínimo e desconto máximo para a margem desejada, volume necessário), ponto de equilíbrio, meta de faturamento, empréstimos (Price/SAC, CET pela TIR incluindo tarifas), antecipação (desconto pro rata e custo efetivo), capital de giro (ciclo financeiro e NCG), investimentos (payback, VPL, TIR) e contratação (CLT; Simples sem INSS patronal, Presumido/Real com 27,8%; percentuais são premissas editáveis).

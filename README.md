@@ -57,6 +57,7 @@ Primeiro acesso:
 2. Na tela de configuração inicial, crie a empresa e a primeira unidade.
 3. **Depois disso, desative o cadastro aberto** em *Authentication › Providers › Email › Allow new users to sign up*. Os demais usuários entram por convite (Configurações › Usuários).
 4. Em Configurações: informe saldos iniciais das contas, taxas de cartão, dias de funcionamento e a meta do mês.
+5. No Financeiro: cadastre operadoras de cartão e taxas (Recebíveis de cartão), fornecedores (Despesas), dívidas existentes (Endividamento) e importe as contas a pagar em aberto (planilha modelo disponível na tela de importação).
 
 ## 5. Publicar na Vercel
 
@@ -75,7 +76,7 @@ Primeiro acesso:
 | `npm run lint` | ESLint |
 | `npm test` | Todos os testes |
 | `npm run test:db` | Testes de banco: aplica as migrations reais num PostgreSQL em memória (PGlite) e valida RLS, permissões, auditoria e cálculos |
-| `npm run test:unit` | Regras de negócio (metas, períodos, alertas, validações, formatação) |
+| `npm run test:unit` | Regras de negócio (metas, períodos, alertas, simuladores, inteligência financeira, importação CSV/XLSX) |
 
 ## 7. Estrutura
 
