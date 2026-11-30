@@ -27,6 +27,10 @@ Pendências: comissões calculadas; vendas com mais de uma forma de pagamento; c
 Planejamento, campanhas (Kanban/lista/calendário), estúdio com IA, headlines PNG, influenciadoras, Grupo VIP, tráfego com margem, concorrência, identidade, biblioteca, radar semanal e relatórios.
 Pendências: geração de imagens (depende de integração com ferramenta de imagem); importação automática de métricas do Meta/Google Ads; agendamento semanal automático das sugestões (cron + chave); publicação via API das redes (sempre com aprovação).
 
+## Fase 3a — CRM ✅ (v0.6.0)
+Cadastro e perfil inteligente, segmentos automáticos e personalizados, RFM, oportunidades cruzadas com estoque, fila diária, pós-venda automático, contato por link do WhatsApp com IA, fidelidade com aprovação dos proprietários, importação com deduplicação e LGPD (consentimento por canal, dados mínimos de crianças, anonimização).
+Pendências: WhatsApp Business API oficial (com modelos aprovados e aprovação humana); integração direta com o e-commerce; vincular resgate de fidelidade ao formulário de venda (hoje registrado no CRM e aplicado como desconto); geração automática diária da fila (exige agendador); exportação dos dados do titular em um clique (portabilidade).
+
 ## Fase 2d — Agenda
 - Pendências do Financeiro: despesas recorrentes automáticas, feriados nos dias úteis, OFX no extrato, antecipação de recebíveis registrada (hoje só simulada), conciliação de cartão em lote via arquivo da operadora
 - Agenda: quadro de tarefas, agenda compartilhada, recorrências
@@ -35,7 +39,6 @@ Pendências: geração de imagens (depende de integração com ferramenta de ima
 ## Fase 3 — Estoque e CRM
 - Produtos com grade (tamanho/cor), importação por planilha (compatível com o cadastro da Tray), estoque por unidade, curva ABC e giro por marca
 - Fornecedores, pedidos por coleção, integração com contas a pagar, open-to-buy
-- CRM: ficha com histórico, segmentação RFM, aniversários (com consentimento), exportação LGPD
 
 ## Fase 4 — WhatsApp
 - Calendário editorial, campanhas com orçamento e retorno, influenciadoras, produção audiovisual, coleções

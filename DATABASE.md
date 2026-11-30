@@ -125,6 +125,20 @@ RPCs: `register_sale` (manual), `create_sale_core` (interna, usada também pela 
 
 Gatilhos: `tg_campaign_stage` (aprovação obrigatória para agendar/iniciar; só aprovador aprova) e `tg_marketing_approval` (peças, posts, mensagens VIP: aprovar exige `marketing.aprovacao`; publicado/enviado só a partir de aprovado). RPCs: `get_marketing_overview`, `get_campaign_results`, `get_marketing_radar`.
 
+### CRM (v0.6.0) — migração `20261130001600_crm.sql`
+| Tabela | Conteúdo |
+|---|---|
+| `customers` (colunas novas) | `registered_on`, `preferred_brand_ids`, `usual_sizes`, `interest_categories`, `preferred_contact`, `phone_digits`/`email_lower` (geradas, para deduplicação), `import_batch_id` |
+| `customer_consents` | consentimento/recusa por canal e finalidade, origem e prova; imutável; sincroniza `customers.marketing_consent` |
+| `customer_children` | dados mínimos da criança com `guardian_consent` obrigatório e finalidade fixa |
+| `customer_interactions` | histórico de atendimento (canal, tipo, resumo, resultado, vendedor, tarefa) |
+| `crm_tasks` | pós-venda, fila do dia e contatos manuais; produtos sugeridos; únicos por venda+tipo e por cliente+tipo+dia na fila |
+| `crm_segments` | segmentos personalizados (regras em JSON) |
+| `loyalty_programs`, `loyalty_coupons`, `loyalty_ledger` | regras, cupons e extrato de pontos/cashback/usos |
+| `organizations` | `crm_new_days`, `crm_vip_min_spent`, `crm_recurrent_min_orders`, `crm_auto_post_sale`, `crm_thanks_days`, `crm_satisfaction_days` |
+
+Permissões novas: `crm.importacao`, `crm.fidelidade`. Gatilhos: `tg_sales_post_sale`, `tg_sales_cancel_tasks`, `tg_sales_loyalty` (acúmulo/estorno), `tg_loyalty_program_guard` e `tg_loyalty_coupon_guard` (ativação só por proprietário), `tg_consents_sync`. RPCs: `crm_customer_stats`, `get_crm_overview`, `get_crm_opportunities`, `generate_crm_queue`, `import_customers`, `find_customer_duplicate`, `customer_consent_status`, `loyalty_balance`, `redeem_loyalty`; `anonymize_customer` passou a apagar crianças, preferências e resumos.
+
 ## Funções de autorização
 
 | Função | Uso |

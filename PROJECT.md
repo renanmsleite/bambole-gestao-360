@@ -90,6 +90,14 @@ Navegador ──► Next.js (Vercel)
 - Imagens não são geradas: o estúdio produz briefing; o PNG de headline é renderização de texto no navegador.
 - Chamadas à Claude API centralizadas em `src/lib/ai/claude.ts` (chave só no servidor).
 
+## CRM: decisões de modelagem
+- Métricas, segmentos, RFM e oportunidades são calculados por função no banco a cada consulta (sem tabelas de cache que envelhecem); o volume de uma loja cabe com folga.
+- Consentimento é um livro de registros, não um campo editável: atende ao ônus da prova da LGPD; `marketing_consent` é só um resumo.
+- Dados de crianças ficam numa tabela separada, opcional, com consentimento verificado por `check` e sem campos que identifiquem a criança.
+- Pós-venda e fidelidade nascem de gatilhos em `sales`, então funcionam para registro manual, importação e futura API sem código duplicado.
+- Ativar benefício financeiro é regra de banco: nenhuma tela ou integração ativa pontos, cashback ou cupons sem um proprietário.
+- WhatsApp por link (wa.me): zero risco de disparo automático e de bloqueio do número; a API oficial fica para quando houver conta Business aprovada.
+
 ## Limitações conhecidas (fase 1)
 
 - **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.

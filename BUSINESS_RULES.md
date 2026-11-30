@@ -309,3 +309,37 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 - Publicar e enviar são marcações manuais (a plataforma não publica em redes nem envia WhatsApp). O banco recusa publicado/enviado sem aprovação prévia.
 - Resultado da campanha: vendas com a campanha marcada no Comercial − devoluções; margem = faturamento − custo − taxas (exige 80% de custo informado); investimento considerado = maior entre o previsto e (tráfego + cachês + permutas).
 - Sugestões semanais por IA são geradas sob demanda e ficam salvas. Execução agendada automática depende de infraestrutura de agendamento ainda não ligada.
+
+## 31. CRM: cadastro e perfil
+- Cliente único por telefone (últimos 11 dígitos, com ou sem 55) ou e-mail. Vendas ligam o cliente pelo telefone (núcleo `create_sale_core`).
+- Total gasto = vendas concluídas − devoluções. Frequência = média de dias entre datas de compra distintas (exige 2+ compras). Canal preferido = canal com mais vendas.
+- Preferências declaradas (cadastro) e observadas (compras) aparecem separadas; segmentos por marca/tamanho/categoria aceitam qualquer uma das duas.
+
+## 32. Segmentos e RFM
+- Novos: primeira compra há até `crm_new_days` (30). VIP: gasto em 12 meses ≥ `crm_vip_min_spent` (R$ 2.000). Recorrentes: ≥ `crm_recurrent_min_orders` (3) compras em 12 meses. Alto valor: quintil 5 de gasto total. Potenciais: sem compra ou 1 compra há até 90 dias. Inativos: 30/60/90/180+ dias desde a última compra.
+- RFM só entre quem comprou: R (recência) invertida em quintis, F por número de compras (desempate por valor), M por valor. Grupos: Campeões (R≥4, F≥4, M≥4), Leais (R≥3, F≥4), Novos/Promissores (R≥4, F≤2), Potenciais leais (R≥3, F 2–3), Não pode perder (R≤2, F≥4), Em risco (R≤2, F≥2), Perdidos (R=1), Hibernando (demais).
+
+## 33. Oportunidades e fila do dia
+- Recompra: 2+ compras e dias sem comprar entre 0,9× e 2× o intervalo médio. Reativação: 60 a 400 dias. Fidelização: 1 compra há 15–60 dias, ou gasto em 12 meses entre 75% e 100% do mínimo VIP. Complementar: compra nos últimos 30 dias.
+- Novidades: produto com estoque das marcas mais compradas, no tamanho do cliente, recebido em entrega de compra ou cadastrado nos últimos 30 dias. Oferta: produto parado (sem venda há `stale_stock_days`) com custo que permite desconto mantendo `marketing_min_margin_pct`; desconto máximo = 1 − custo ÷ (preço × (1 − margem mínima)). Upgrade: maior tamanho comprado há 150+ dias → próximo tamanho da escala PM, RN, P, M, G, GG, 1…20 com estoque.
+- Novidades e oferta só aparecem com produto em estoque; sem estoque registrado, recompra e reativação aparecem sem sugestão de peças.
+- Fila: até 30 tarefas/dia, uma por cliente, prioridade (1 recompra; 1 reativação de VIP; 2 demais), sem duplicar tarefa pendente do mesmo tipo; aniversários do mês de crianças registradas com consentimento.
+
+## 34. Contato, mensagens e consentimento
+- A plataforma nunca envia mensagens: gera link wa.me com texto editável; o envio é da vendedora. Integração com a API oficial do WhatsApp Business ainda não existe e, quando existir, também dependerá de aprovação humana.
+- Tipos que oferecem produto (novidades, reativação, recompra, oferta, complementar, upgrade, fidelização, aniversário) exigem consentimento de marketing no canal. Agradecimento e satisfação de compra feita não exigem, salvo recusa de pesquisa.
+- Recusa ("não quer contato") é registrada como consentimento negado e bloqueia ofertas. Registros de consentimento não são editados nem apagados.
+- IA de abordagem: recebe primeiro nome, histórico agregado, preferências, peças em estoque escolhidas e somente condições de campanhas vigentes; proibida de inventar preço/desconto e de citar dados de crianças.
+
+## 35. Pós-venda
+- Venda concluída com cliente (até 30 dias atrás) cria agradecimento em `crm_thanks_days` (0) e satisfação em `crm_satisfaction_days` (7). Desligável em Regras. Cancelamento cancela as tarefas pendentes da venda.
+- Concluir tarefa registra atendimento (canal, tipo, resultado) no histórico do cliente.
+
+## 36. Fidelidade
+- Programa e cupons nascem em rascunho; só proprietário ativa (gatilho). Alteração de valores por não proprietário em programa ativo volta para "aguardando aprovação".
+- Base do acúmulo = subtotal − desconto − vale-troca usado. Pontos = piso(base × pontos por real); cashback = base × % (se base ≥ compra mínima). Validade por lançamento. Cancelamento lança estorno do que a venda gerou.
+- Saldo = créditos não vencidos + débitos/estornos (nunca negativo). Resgate exige programa ativo, mínimo de pontos e saldo; cupom exige ativo, validade, titular e limite de usos. O desconto é aplicado na venda; o CRM registra o uso.
+
+## 37. Dados de crianças (LGPD art. 14)
+- Opcional; apenas apelido (≤ 30 caracteres), mês/ano de nascimento e tamanho atual. Sem nome completo, documento, foto, escola ou dia de nascimento.
+- Exige consentimento específico do responsável (verificado no banco) e tem finalidade fixa: sugerir tamanho e lembrar o mês de aniversário. Pode ser excluído a qualquer momento e é apagado na anonimização.

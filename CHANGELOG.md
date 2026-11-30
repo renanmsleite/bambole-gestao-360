@@ -2,6 +2,28 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.6.0] — 30/11/2026 — CRM de moda infantil
+
+### Adicionado
+- Departamento **Clientes e CRM** (`/clientes`) com 10 ambientes: painel, fila do dia, clientes, ficha, oportunidades, segmentos e RFM, pós-venda, fidelidade, importação e regras.
+- Cadastro ampliado: responsável, WhatsApp, e-mail, cidade, Instagram, data de cadastro, canal de aquisição, marcas preferidas, tamanhos usuais, categorias de interesse, forma de contato preferida e observações. Deduplicação por telefone (com ou sem 55) e e-mail no cadastro manual e na importação.
+- Perfil inteligente calculado no banco: total gasto (líquido de devoluções), compras, ticket médio, frequência média entre compras, primeira e última compra, dias sem comprar, gasto e compras em 12 meses, marcas, categorias e tamanhos mais comprados (com data da última compra do tamanho) e canal preferido.
+- Segmentos automáticos (novos, VIP, recorrentes, alto valor, potenciais, inativos 30/60/90/180 dias), filtros por marca, tamanho, categoria, cidade e faixa de gasto, segmentos personalizados salvos e análise RFM (quintis, 9 grupos com ação sugerida e matriz R×F).
+- Oportunidades cruzadas com o estoque real: recompra (pelo intervalo médio do cliente), reativação, novidades da marca preferida (recebidas ou cadastradas nos últimos 30 dias), oferta personalizada de estoque parado com desconto máximo que preserva a margem mínima, venda complementar, upgrade de tamanho (tamanho comprado há 5+ meses → próximo tamanho em estoque) e fidelização (segunda compra e quase-VIP).
+- Fila diária de relacionamento: até 30 contatos/dia, um por cliente, com produtos sugeridos em estoque, responsável pela última venda e aniversários do mês (dado opcional da criança).
+- Pós-venda automático: toda venda com cliente cria tarefa de agradecimento e de satisfação (prazos configuráveis); vendas importadas antigas não geram tarefas; cancelamento cancela as pendentes.
+- Contato preparado: texto-base ou sugestão da IA (`/api/crm/approach`, só com dados do cliente, peças em estoque e condições vigentes), edição livre e abertura no WhatsApp da vendedora por link; depois ela registra o resultado, que vira atendimento no histórico.
+- Fidelidade configurável: pontos (por R$, valor do ponto, validade, resgate mínimo), cashback (%, validade, compra mínima), limite de uso por compra, benefícios VIP, regulamento, cupons (percentual, valor, brinde; validade, limite de usos, pessoal ou por segmento) e extrato por cliente. Acúmulo automático na venda e estorno no cancelamento.
+- Importação de clientes por planilha com prévia, validação, deduplicação no arquivo e na base, modo mesclar/ignorar e consentimento só quando explícito.
+- Exportação do público consentido (para Marketing) a partir de qualquer filtro.
+
+### Segurança e LGPD
+- Consentimento por canal e finalidade com registro imutável (prova); o último registro vale; "não quer contato" vira recusa formal.
+- Ofertas só para quem consentiu no canal (regra na interface e na rota da IA); pós-venda de compra feita não depende de consentimento de marketing.
+- Dados de crianças opcionais e mínimos (apelido, mês/ano de nascimento, tamanho), com finalidade declarada e consentimento específico do responsável exigido pelo banco; dia de nascimento é recusado. Anonimização apaga crianças, preferências e resumos de atendimento.
+- Benefícios financeiros só ativam com proprietário (gatilho no banco); alterar valores de programa ativo sem ser proprietário o devolve para aprovação; cupom ativo só é alterado por proprietário.
+- Nenhuma mensagem é enviada pela plataforma.
+
 ## [0.5.0] — 30/11/2026 — Bambolê Marketing Studio
 
 ### Adicionado
