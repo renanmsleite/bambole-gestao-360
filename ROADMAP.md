@@ -27,6 +27,14 @@ Pendências: comissões calculadas; vendas com mais de uma forma de pagamento; c
 Planejamento, campanhas (Kanban/lista/calendário), estúdio com IA, headlines PNG, influenciadoras, Grupo VIP, tráfego com margem, concorrência, identidade, biblioteca, radar semanal e relatórios.
 Pendências: geração de imagens (depende de integração com ferramenta de imagem); importação automática de métricas do Meta/Google Ads; agendamento semanal automático das sugestões (cron + chave); publicação via API das redes (sempre com aprovação).
 
+## Fase 2d — Central de Produtividade ✅ (v0.9.0)
+Meu Dia, caixa de entrada com IA confirmada pelo usuário, agenda integrada a todos os módulos, tarefas completas em lista, Kanban e calendário, projetos com modelos, rotinas, anotações, lembretes, notificações no app e feed ICS para o Google Calendar.
+Pendências:
+- Cadastrar `CRON_SECRET` na Vercel (sem ele, os lembretes só são processados quando alguém navega).
+- Sincronização nos dois sentidos com o Google Calendar (OAuth do Google; a coluna `google_event_id` já existe).
+- Notificações por e-mail (SMTP próprio) e push (Web Push com service worker).
+- Atualização em tempo real do Kanban (Realtime).
+
 ## Fase 4 — Central de WhatsApp ✅ (v0.8.0)
 Caixa de entrada, distribuição, funil com motivos de perda, notas, etiquetas, respostas rápidas, templates, oportunidades, histórico de compras, produtos disponíveis, IA de respostas, campanhas com consentimento, recuperação, painel e Grupo VIP integrado ao Marketing. Integração oficial preparada (webhook assinado, envio com regras no banco, sincronização de templates).
 Pendências:
@@ -46,7 +54,6 @@ Pendências: WhatsApp Business API oficial (com modelos aprovados e aprovação 
 
 ## Fase 2d — Agenda
 - Pendências do Financeiro: despesas recorrentes automáticas, feriados nos dias úteis, OFX no extrato, antecipação de recebíveis registrada (hoje só simulada), conciliação de cartão em lote via arquivo da operadora
-- Agenda: quadro de tarefas, agenda compartilhada, recorrências
 - Tipos TypeScript gerados do Supabase; testes E2E (Playwright) contra projeto de homologação
 
 ## Fase 3 — Estoque e CRM

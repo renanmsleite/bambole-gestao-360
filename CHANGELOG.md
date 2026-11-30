@@ -2,6 +2,28 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.9.0] — 30/11/2026 — Central de Produtividade
+
+### Adicionado
+- **Agenda e Tarefas** (`/agenda`) virou uma central de produtividade com 11 ambientes: Meu Dia, caixa de entrada, agenda, minhas tarefas, tarefas da equipe, projetos, rotinas recorrentes, calendário empresarial, anotações, lembretes e integrações.
+- **Tarefas completas:** título, descrição, departamento, projeto, responsável, criação, prazo (data e hora), prioridade, 7 status (caixa de entrada, a fazer, em andamento, aguardando, em revisão, concluída, cancelada), subtarefas, checklist, anexos, comentários, dependências e recorrência.
+- **Visualizações** em lista, Kanban (arrastar entre status) e calendário (arrastar muda o prazo), com filtros por status, prioridade, departamento, projeto e responsável.
+- **Regras no banco:**
+  - Dependência aberta bloqueia iniciar, revisar ou concluir. Ao liberar, o responsável é avisado.
+  - A tarefa-mãe só conclui com as subtarefas fechadas.
+  - Não há ciclos de dependência.
+  - Ao concluir uma tarefa recorrente, a próxima é criada uma única vez, com o checklist zerado.
+- **Agenda integrada** (`get_agenda`): eventos (com recorrência), tarefas, vencimentos financeiros, início e fim de campanhas, entregas previstas de pedidos de compra, posts do calendário editorial, lembretes e datas comemorativas. Cada fonte respeita a permissão do usuário. Eventos privados só aparecem para o criador e os participantes.
+- **Meu Dia:** compromissos de hoje, tarefas prioritárias, pendências (atrasadas, aguardando, caixa de entrada, WhatsApp sem resposta, contas vencidas), contas que vencem hoje, metas comerciais com valor diário necessário, campanhas em andamento, oportunidades do CRM e decisões pendentes (pedidos, peças, campanhas de WhatsApp, fidelidade, revisões).
+- **Caixa de entrada inteligente:** captura rápida no cabeçalho. A IA (ou regras, sem chave) sugere tipo, título, departamento, prioridade, responsável, projeto e prazo. Nada é criado sem a confirmação do usuário.
+- **Projetos** com 8 modelos (Campanha de Natal, Black Bambolê, Nova coleção, Organização financeira, Reforma, Expansão, E-commerce, Treinamento). Cada modelo cria as tarefas com prazos relativos e dependências.
+- **Rotinas recorrentes** (diária, semanal por dia, mensal, anual, com data final), **anotações** pessoais ou compartilhadas com salvamento automático e **lembretes** pessoais.
+- **Notificações reais no app:** atribuição, comentário, revisão, tarefa liberada, lembretes e resumo diário. Os lembretes vencidos são processados a cada navegação e por um cron diário na Vercel (`/api/cron/daily`, protegido por `CRON_SECRET`).
+- **Google Calendar (leitura):** assinatura de um feed ICS pessoal, com token revogável (só o hash fica no banco).
+
+### Segurança
+- O feed ICS e o resumo diário rodam só com o service role. O cron exige o segredo, compara-o em tempo constante e responde 503 se o segredo não estiver configurado.
+
 ## [0.8.0] — 30/11/2026 — Central de WhatsApp
 
 ### Adicionado

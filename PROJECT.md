@@ -115,6 +115,14 @@ Navegador ──► Next.js (Vercel)
 - **Campanhas sem atalho.** O público é filtrado por consentimento no banco, a aprovação trava o conteúdo e todo envio é iniciado por uma pessoa.
 - **Grupo VIP manual.** Nenhuma suposição sobre API de grupos. O planejamento fica no Marketing e a publicação é manual.
 
+## Produtividade: decisões de modelagem
+- **Status como texto com check**, não enum: permite os 7 status sem migração em transação separada.
+- **Regras no banco.** Dependências, subtarefas e recorrência ficam em gatilhos, valendo para qualquer tela (Kanban, lista, detalhe).
+- **Agenda calculada, não copiada.** `get_agenda` lê as fontes de cada módulo na hora, respeitando permissões; não há tabela de eventos duplicando vencimentos ou campanhas.
+- **IA sugere, pessoa decide.** A rota de classificação só grava a sugestão; nada vira tarefa sem confirmação.
+- **Notificações honestas.** No app são reais; e-mail e push não aparecem como opção enquanto não houver infraestrutura.
+- **Google Calendar em duas etapas.** Agora, feed ICS de leitura com token cujo hash fica no banco; depois, OAuth para escrita.
+
 ## Limitações conhecidas (fase 1)
 
 - **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.

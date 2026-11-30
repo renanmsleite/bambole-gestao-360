@@ -409,3 +409,28 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 
 ## 50. Grupo VIP
 - Planejamento, aprovação, ofertas com validade, calendário, materiais e métricas ficam no Marketing Studio. A publicação no grupo é manual (copiar texto e materiais). Oferta vencida não é oferecida para cópia. A plataforma não presume nem usa API de grupos.
+
+## 51. Tarefas
+- Status: caixa de entrada, a fazer, em andamento, aguardando, em revisão, concluída, cancelada. Abertas = todas menos concluída e cancelada.
+- Quem vê: quem tem `agenda.todos`, o criador e o responsável.
+- Ao ir para "em revisão", o criador é avisado. Comentários avisam o responsável e o criador, nunca o autor.
+- Subtarefas têm um nível só. A mãe não conclui com subtarefa aberta.
+
+## 52. Dependências
+- Mesma organização, sem ciclos. Com dependência aberta, a tarefa não vai para em andamento, em revisão nem concluída. Quando a última dependência fecha, o responsável recebe "Tarefa liberada".
+
+## 53. Recorrência
+- Regras: diária (a cada N dias), semanal (dias da semana, a cada N semanas), mensal (dia do mês, ajustado para o último dia quando o mês é menor), anual, com data final opcional. Exige prazo.
+- A próxima ocorrência nasce ao concluir ou cancelar a atual, com o checklist zerado, e nunca é duplicada dentro da série. Eventos recorrentes são expandidos na agenda sem gravar cópias.
+
+## 54. Agenda integrada
+- Cada fonte só aparece para quem tem a permissão do módulo: financeiro (vencimentos), marketing (campanhas e posts), compras (entregas previstas). Eventos privados: só criador e participantes. Lembretes: só o dono.
+
+## 55. Caixa de entrada inteligente
+- A IA só sugere. Responsável e projeto sugeridos precisam existir na organização. A conversão em tarefa, lembrete, evento ou anotação é sempre um clique do usuário, que pode alterar tudo antes. Sem chave da Anthropic, as sugestões vêm de regras de palavras-chave.
+
+## 56. Notificações
+- No app: atribuição, comentário, revisão, liberação, lembrete e resumo diário (uma por pessoa por dia). E-mail e push ainda não estão configurados; nenhuma tela promete esse envio.
+
+## 57. Google Calendar
+- Feed ICS pessoal e somente leitura, com o que a pessoa já pode ver. O link é secreto, revogável, e só o hash do token fica no banco. A sincronização nos dois sentidos depende de OAuth do Google (ainda não configurado).

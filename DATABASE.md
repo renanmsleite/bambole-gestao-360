@@ -171,6 +171,20 @@ Permissões novas: `estoque.ajuste`, `estoque.importacao`, `estoque.custos`. Fun
 
 Permissões novas: `whatsapp.todos`, `whatsapp.campanhas`, `whatsapp.config`. Funções: `wa_visible`, `wa_can_send`, `wa_record_outbound`, `wa_ingest_webhook` (somente service role), `wa_set_recipients`, `wa_mark_recipient`, `get_wa_dashboard`, `get_wa_recovery`, `wa_template_vars`, `wa_anonymize_customer`; `anonymize_customer` recriada. Gatilhos: `tg_wa_conversation` (cliente, distribuição, histórico), `tg_wa_message` (janela, 1ª resposta, descadastro), `tg_wa_template_guard`, `tg_wa_campaign_guard`.
 
+### Produtividade (v0.9.0) — migração `20261130001900_productivity.sql`
+| Tabela | Conteúdo |
+|---|---|
+| `tasks` | `status` agora é texto com 7 valores; + departamento, projeto, `parent_id` (subtarefa), hora do prazo, `recurrence` (jsonb), `series_id`, origem, etiquetas, posição |
+| `projects` | nome, descrição, departamento, dono, status, datas, cor, modelo, campanha vinculada |
+| `task_checklist_items`, `task_comments`, `task_dependencies` | checklist, comentários e dependências (sem ciclos) |
+| `calendar_events` | tipo, início/fim, dia inteiro, participantes, visibilidade, recorrência, antecedência do lembrete, projeto, fornecedor, `google_event_id` (futuro) |
+| `notes` | anotações privadas ou compartilhadas, fixadas, por projeto |
+| `reminders` | lembretes pessoais (tarefa ou evento opcional) |
+| `inbox_items` | capturas rápidas, sugestão da IA e o que virou |
+| `calendar_feed_tokens` | hash do token do feed ICS |
+
+Funções: `next_occurrence`, `task_visible`, `is_member_of`, `process_due_reminders`, `daily_task_digest` (somente service role), `get_agenda`, `agenda_feed` (somente service role). Gatilhos: `tg_tasks_guard` (dependências, subtarefas), `tg_tasks_after_update` (recorrência, revisão, liberação), `tg_tasks_notify`, guarda de dependências, aviso de comentário, `tg_event_reminders`.
+
 ## Funções de autorização
 
 | Função | Uso |

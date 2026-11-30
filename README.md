@@ -32,6 +32,8 @@ Plataforma de gestão da Bambolê, loja de moda infantil.
    - **Redirect URLs:** adicione `SUA_URL/auth/callback`
 4. Em *Authentication › Emails*, configure um SMTP próprio (Resend, Brevo, SES…). O SMTP padrão do Supabase tem limite baixo de envios e **os convites de usuários dependem dele**.
 
+> **Atualização v0.9.0:** rode também `supabase/migrations/20261130001900_productivity.sql` e cadastre `CRON_SECRET` na Vercel (o cron diário está em `vercel.json`).
+>
 > **Atualização v0.8.0:** rode também `supabase/migrations/20261130001800_whatsapp.sql`. Para ativar a API oficial do WhatsApp, siga `docs/WHATSAPP_ATIVACAO.md`.
 >
 > **Atualização v0.7.0:** rode também `supabase/migrations/20261130001700_stock.sql`.
@@ -56,6 +58,7 @@ Copie `.env.example` para `.env.local` e preencha (em *Project Settings › API*
 | `NEXT_PUBLIC_SITE_URL` | servidor | Base dos links de e-mail |
 | `ANTHROPIC_API_KEY` | **somente servidor** | Inteligência Bambolê |
 | `ANTHROPIC_MODEL` | servidor | Padrão `claude-sonnet-5-5` |
+| `CRON_SECRET` | **somente servidor** | Protege `/api/cron/daily` (lembretes e resumo diário). Gere com `openssl rand -hex 32`. |
 
 ## 4. Rodar localmente
 
