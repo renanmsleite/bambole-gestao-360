@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { getSession } from "@/lib/session";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +18,8 @@ export default async function WaSettingsPage() {
   const [org, set, agents] = await Promise.all([
     supabase.from("organizations").select("wa_assignment_mode, wa_recovery_days, wa_response_target_min").eq("id", s.org.id).single(),
     supabase.from("wa_settings").select("*").eq("org_id", s.org.id).maybeSingle(), loadAgents(s.org.id)]);
+  const h = await headers();
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "SEU-DOMINIO"}`).replace(/\/$/, "");
   const c = waConfig();
   const api = c.ready && c.orgId === s.org.id;
   const canCfg = can(s.permissions, "whatsapp.config", "edit");
@@ -34,7 +37,7 @@ export default async function WaSettingsPage() {
           <ul className="grid gap-1">{steps.map(([l, ok]) => <li key={l} className="flex items-center gap-2"><span className={ok ? "text-success" : "text-muted"}>{ok ? "✓" : "○"}</span>{l}</li>)}</ul>
           {c.missing.length > 0 && <p className="text-[12px] text-muted">Variáveis ausentes no servidor: {c.missing.join(", ")}. Os valores nunca são exibidos aqui.</p>}
           {set.data?.webhook_verified_at && <p className="text-[12px] text-muted">Webhook verificado em {formatDateTime(set.data.webhook_verified_at)}{set.data.last_webhook_at ? ` · último evento ${formatDateTime(set.data.last_webhook_at)}` : ""}.</p>}
-          <p className="text-[12px] text-muted">URL do webhook: <span className="font-mono">{(process.env.NEXT_PUBLIC_SITE_URL ?? "https://SEU-DOMINIO").replace(/\/$/, "")}/api/whatsapp/webhook</span></p>
+          <p className="text-[12px] text-muted">URL do webhook: <span className="font-mono">{base}/api/whatsapp/webhook</span></p>
           <p className="text-[12px]">Passo a passo completo (conta Meta, número, token permanente, webhook, templates e testes): <a className="underline" href="https://github.com/renanmsleite/bambole-gestao-360/blob/main/docs/WHATSAPP_ATIVACAO.md" target="_blank" rel="noopener noreferrer">docs/WHATSAPP_ATIVACAO.md</a></p>
         </CardContent></Card>
       <Card><CardHeader><CardTitle>Distribuição e metas</CardTitle></CardHeader><CardContent className="pt-2">
