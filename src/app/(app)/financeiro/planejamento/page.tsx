@@ -48,7 +48,7 @@ export default async function PlanningPage({ searchParams }: { searchParams: Pro
         <Link href={`?mes=${shift(1)}`} className="underline">Próximo ›</Link>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Meta de faturamento" value={goalAmount ? formatBRL(goalAmount) : "—"} hint={goalAmount ? undefined : "cadastre em Configurações › Metas"} href="/configuracoes/metas" />
+        <Kpi label="Meta de faturamento" value={goalAmount ? formatBRL(goalAmount) : "—"} hint={goalAmount ? undefined : "cadastre em Comercial › Metas"} href="/comercial/metas" />
         <Kpi label="Margem de contribuição (3 meses)" value={mcPct === null ? "—" : `${(mcPct * 100).toFixed(1).replace(".", ",")}%`} hint="sobre a receita bruta, competência" />
         <Kpi label="Despesas fixas orçadas" value={formatBRL(fixedBudget)} />
         <Kpi label="Resultado esperado" value={goalAmount && mcPct !== null ? formatBRL(goalAmount * mcPct - fixedBudget) : "—"}

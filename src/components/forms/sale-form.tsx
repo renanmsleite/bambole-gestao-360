@@ -16,7 +16,7 @@ const newItem = (key: number): ItemRow => ({ key, product_id: "", brand_id: "", 
 const money = (v: number | null) => (v === null ? "" : String(v).replace(".", ","));
 
 /** Registro de venda: gera financeiro e baixa estoque na mesma transação (RPC register_sale). */
-export function SaleForm({ options, onDone, initialCreditId, redirectTo }: { options: QuickOptions; onDone?: () => void; initialCreditId?: string; redirectTo?: (id: string) => string }) {
+export function SaleForm({ options, onDone, initialCreditId, redirectBase }: { options: QuickOptions; onDone?: () => void; initialCreditId?: string; /** Após salvar, abre `${redirectBase}${id}`. */ redirectBase?: string }) {
   const router = useRouter();
   const [items, setItems] = React.useState<ItemRow[]>([newItem(1)]);
   const [method, setMethod] = React.useState("pix");
@@ -61,7 +61,7 @@ export function SaleForm({ options, onDone, initialCreditId, redirectTo }: { opt
     setBusy(false);
     if (!res.ok) { setErrors(res.fieldErrors ?? {}); toast.error(res.error); return; }
     toast.success(res.message);
-    if (redirectTo && res.data) router.push(redirectTo(res.data.id)); else router.refresh();
+    if (redirectBase && res.data) router.push(`${redirectBase}${res.data.id}`); else router.refresh();
     onDone?.();
   }
 

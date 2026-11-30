@@ -31,7 +31,7 @@ export function buildAlerts(d: CommandCenterData, goal: GoalStatus): StrategicAl
   if (d.sales) {
     if (goal.pace === "sem_meta") {
       alerts.push({ id: "no-goal", level: "atencao", title: "Meta do mês não cadastrada",
-        detail: "Sem meta, a Central não calcula ritmo nem meta diária. Cadastre em Configurações › Metas.", href: "/configuracoes/metas" });
+        detail: "Sem meta, a Central não calcula ritmo nem meta diária. Cadastre em Comercial › Metas.", href: "/comercial/metas" });
     } else if (goal.pace === "abaixo" && goal.workingDaysElapsed > 0) {
       alerts.push({ id: "pace", level: "atencao", title: "Faturamento abaixo do ritmo da meta",
         detail: `Atingido ${formatPercent(goal.progress)} contra ${formatPercent(goal.expectedByNow)} esperado até aqui. Necessário ${goal.dailyNeeded !== null ? formatBRL(goal.dailyNeeded) : "—"} por dia útil.` });

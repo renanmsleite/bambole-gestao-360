@@ -15,7 +15,7 @@ export default async function NewSalePage({ searchParams }: { searchParams: Prom
   return (
     <div className="max-w-4xl">
       <h2 className="mb-3 text-base font-semibold">Registrar venda</h2>
-      <Card className="overflow-hidden"><SaleForm options={options} initialCreditId={vale} redirectTo={(id) => `/comercial/vendas/${id}`} /></Card>
+      <Card className="overflow-hidden"><SaleForm options={options} initialCreditId={vale} redirectBase="/comercial/vendas/" /></Card>
     </div>
   );
 }

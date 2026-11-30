@@ -27,13 +27,13 @@ export default async function SimulatorPage() {
     salesPerDay: b.vendas > 0 ? b.vendas / baseDays : elapsed > 0 && o.mes.vendas > 0 ? o.mes.vendas / elapsed : null,
     mcPct: n(b.margem_contribuicao_pct),
     otherVariablePct: varPct !== null && feePct !== null ? Math.max(varPct - feePct, 0) : 0,
-    fixedCosts: n(o.despesas_fixas_media),
+    fixedCosts: n(o.despesas_fixas_media) ? n(o.despesas_fixas_media) : null,
     sources: {
       ticket: b.ticket_medio !== null ? "Média dos últimos 90 dias." : o.mes.ticket_medio !== null ? "Média do mês." : "Sem vendas registradas: informe uma premissa.",
       salesPerDay: b.vendas > 0 ? `${b.vendas} vendas nos últimos 90 dias ÷ ~${baseDays} dias de funcionamento.` : "Sem histórico: informe uma premissa.",
       mcPct: b.margem_contribuicao_pct !== null ? "Últimos 90 dias, após custo, taxas e impostos." : `Indisponível nos dados: ${b.indisponivel.margem ?? "sem vendas"}. Informe uma premissa.`,
       otherVariablePct: varPct !== null ? "Despesas variáveis do DRE (3 meses) sem as taxas de cartão." : "Sem DRE disponível: considere embalagens, comissões etc.",
-      fixedCosts: o.despesas_fixas_media !== null ? "Média mensal dos 3 últimos meses no DRE." : "Sem acesso ao DRE ou sem despesas lançadas: informe uma premissa.",
+      fixedCosts: n(o.despesas_fixas_media) ? "Média mensal dos 3 últimos meses no DRE." : o.despesas_fixas_media === null ? "Sem acesso ao DRE: informe uma premissa." : "Nenhuma despesa fixa lançada nos 3 últimos meses: informe uma premissa.",
       calendar: "dias da semana configurados, menos feriados e mais aberturas especiais do calendário",
     },
   };

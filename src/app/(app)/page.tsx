@@ -143,7 +143,7 @@ export default async function CommandCenterPage({ searchParams }: { searchParams
                 </>
               ) : (
                 <EmptyState compact title="Cadastre a meta do mês" description="Com a meta, a Central calcula percentual atingido, meta diária necessária e ritmo."
-                  action={can(s.permissions, "configuracoes.metas", "create") ? <Link href="/configuracoes/metas" className="text-sm font-medium underline">Cadastrar meta</Link> : undefined} />
+                  action={can(s.permissions, "comercial.metas", "create") ? <Link href="/comercial/metas" className="text-sm font-medium underline">Cadastrar meta</Link> : undefined} />
               )}
             </CardContent>
           </Card>
