@@ -51,7 +51,7 @@ export default async function VipPage({ searchParams }: { searchParams: Promise<
       <div className="mt-2 flex justify-end">{can(s.permissions, "marketing", "create") && <SnapshotButton />}</div>
 
       <SectionTitle>Mensagens</SectionTitle>
-      <VipMessages rows={rows} campaigns={opts(o.campaigns)} today={today} canEdit={can(s.permissions, "marketing", "edit")} canApprove={can(s.permissions, "marketing.aprovacao", "edit")} canCreate={can(s.permissions, "marketing", "create")} />
+      <VipMessages rows={rows} campaigns={opts(o.campaigns)} today={today} canEdit={can(s.permissions, "marketing", "edit")} canApprove={can(s.permissions, "marketing.aprovacao", "edit")} canCreate={can(s.permissions, "marketing", "create")} orgId={s.org.id} />
 
       <SectionTitle>Calendário de ofertas e lançamentos</SectionTitle>
       <Card><CardContent className="pt-5"><MonthGrid month={month} events={events} today={today} prevHref={`?mes=${shift(-1)}`} nextHref={`?mes=${shift(1)}`}

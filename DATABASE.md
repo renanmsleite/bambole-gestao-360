@@ -154,6 +154,23 @@ Permissões novas: `crm.importacao`, `crm.fidelidade`. Gatilhos: `tg_sales_post_
 
 Permissões novas: `estoque.ajuste`, `estoque.importacao`, `estoque.custos`. Funções: `apply_stock` (nova assinatura com custo e nota; a antiga delega), `register_stock_operation`, `open_stock_count`, `count_stock_item`, `close_stock_count`, `stock_product_metrics`, `get_stock_overview`, `get_stock_brands`, `get_stock_intelligence`, `stock_variable_cost_pct`, `import_products`; `register_delivery` recriada para entrar pelo núcleo. Gatilhos: `tg_stock_levels_trace` (alteração direta vira ajuste), `tg_reservation_guard`, `tg_products_delete_guard`.
 
+### WhatsApp (v0.8.0) — migração `20261130001800_whatsapp.sql`
+| Tabela | Conteúdo |
+|---|---|
+| `wa_settings` | dados não secretos da conta (nome, número exibido, Phone Number ID, WABA ID) e datas de verificação e último evento do webhook |
+| `wa_conversations` | atendimento/oportunidade: cliente, telefone, origem (manual/api), etapa do funil, responsável, interesse, produtos, valor, retomada, motivo de perda, venda vinculada, marcos de tempo (janela, 1ª resposta), não lidas |
+| `wa_stage_history` | mudanças de etapa |
+| `wa_messages` | mensagens recebidas e enviadas (origem manual ou API, `wamid` único, status de entrega) |
+| `wa_notes` | notas internas |
+| `wa_labels`, `wa_conversation_labels` | etiquetas |
+| `wa_quick_replies` | respostas rápidas com atalho |
+| `wa_templates` | templates com categoria, variáveis e exemplos, status e ID na Meta |
+| `wa_campaigns`, `wa_campaign_recipients` | campanhas com público filtrado por consentimento e situação de envio por cliente |
+| `organizations` | `wa_assignment_mode`, `wa_recovery_days`, `wa_response_target_min` |
+| `sellers` | + `wa_available` |
+
+Permissões novas: `whatsapp.todos`, `whatsapp.campanhas`, `whatsapp.config`. Funções: `wa_visible`, `wa_can_send`, `wa_record_outbound`, `wa_ingest_webhook` (somente service role), `wa_set_recipients`, `wa_mark_recipient`, `get_wa_dashboard`, `get_wa_recovery`, `wa_template_vars`, `wa_anonymize_customer`; `anonymize_customer` recriada. Gatilhos: `tg_wa_conversation` (cliente, distribuição, histórico), `tg_wa_message` (janela, 1ª resposta, descadastro), `tg_wa_template_guard`, `tg_wa_campaign_guard`.
+
 ## Funções de autorização
 
 | Função | Uso |

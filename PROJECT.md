@@ -106,6 +106,15 @@ Navegador ──► Next.js (Vercel)
 - Desconto nunca é sugerido sem custo e sem custos variáveis conhecidos: a régua é a margem de contribuição mínima compartilhada com o Marketing.
 - Identificação na importação por id externo → código de barras → SKU, com `product_external_refs` único por origem: reprocessar não duplica.
 
+## WhatsApp: decisões de modelagem
+- **Só a API oficial (Cloud API da Meta).** Não há automação de WhatsApp Web, extensões ou disparadores. Sem credenciais, a central funciona em modo manual: o envio é feito pelo WhatsApp da vendedora via link e registrado.
+- **Regras de envio no banco.** Janela de 24h, template aprovado e consentimento de marketing ficam em `wa_can_send`, conferidos de novo em `wa_record_outbound`. Assim, nenhuma tela ou integração futura pula essas regras.
+- **Segredos só no servidor.** Token, App Secret e verify token ficam em variáveis de ambiente. O banco guarda só IDs públicos.
+- **Webhook seguro.** É a única rota pública: valida a assinatura HMAC e o número antes de gravar, e grava com service role por uma função que usuários não podem chamar.
+- **Atendimento é a oportunidade.** O funil fica no atendimento, sem uma segunda entidade duplicando dados. Cada nova conversa depois de encerrada é um novo atendimento, o que mede conversão por atendimento.
+- **Campanhas sem atalho.** O público é filtrado por consentimento no banco, a aprovação trava o conteúdo e todo envio é iniciado por uma pessoa.
+- **Grupo VIP manual.** Nenhuma suposição sobre API de grupos. O planejamento fica no Marketing e a publicação é manual.
+
 ## Limitações conhecidas (fase 1)
 
 - **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.

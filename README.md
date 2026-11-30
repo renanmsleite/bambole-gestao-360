@@ -32,6 +32,8 @@ Plataforma de gestão da Bambolê, loja de moda infantil.
    - **Redirect URLs:** adicione `SUA_URL/auth/callback`
 4. Em *Authentication › Emails*, configure um SMTP próprio (Resend, Brevo, SES…). O SMTP padrão do Supabase tem limite baixo de envios e **os convites de usuários dependem dele**.
 
+> **Atualização v0.8.0:** rode também `supabase/migrations/20261130001800_whatsapp.sql`. Para ativar a API oficial do WhatsApp, siga `docs/WHATSAPP_ATIVACAO.md`.
+>
 > **Atualização v0.7.0:** rode também `supabase/migrations/20261130001700_stock.sql`.
 >
 > **Atualização v0.6.0:** rode também `supabase/migrations/20261130001600_crm.sql`.

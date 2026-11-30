@@ -1,7 +1,9 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { Pencil, Plus, Sparkles } from "lucide-react";
+import { Pencil, Plus, Sparkles, Paperclip } from "lucide-react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { AttachmentsDialog, MEDIA_TYPES } from "@/modules/financeiro/ui/attachments-dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -25,7 +27,7 @@ export const snapshotFields: FieldDef[] = [
 export interface VipRow { id: string; title: string; planned_at: string; kind: string; content: string; campaign_id: string | null; offer_valid_until: string | null; status: string; sent_at: string | null;
   members_at_send: number | null; clicks: number | null; replies: number | null; orders: number | null; revenue: number | null; notes: string | null }
 
-export function VipMessages({ rows, campaigns, canEdit, canApprove, canCreate, today }: { rows: VipRow[]; campaigns: [string, string][]; canEdit: boolean; canApprove: boolean; canCreate: boolean; today: string }) {
+export function VipMessages({ rows, campaigns, canEdit, canApprove, canCreate, today, orgId }: { rows: VipRow[]; campaigns: [string, string][]; canEdit: boolean; canApprove: boolean; canCreate: boolean; today: string; orgId?: string }) {
   const [editing, setEditing] = React.useState<VipRow | "new" | null>(null);
   const [tab, setTab] = React.useState<"plano" | "historico">("plano");
   const list = tab === "plano" ? rows.filter((r) => !["enviado", "cancelado"].includes(r.status)).sort((a, b) => a.planned_at.localeCompare(b.planned_at)) : rows.filter((r) => r.status === "enviado");
@@ -51,6 +53,7 @@ export function VipMessages({ rows, campaigns, canEdit, canApprove, canCreate, t
                   {expired && <Badge variant="danger">Oferta vencida</Badge>}<Badge variant={ST[m.status]?.v}>{ST[m.status]?.l}</Badge>
                   <ApprovalButtons entity="vip_messages" id={m.id} status={m.status} canEdit={canEdit} canApprove={canApprove} finalStatus="enviado" finalLabel="Marcar como enviada" />
                   {canEdit && m.status !== "enviado" && <Button variant="ghost" size="icon" className="size-8" aria-label="Editar" onClick={() => setEditing(m)}><Pencil /></Button>}
+                  {orgId && <VipMaterials orgId={orgId} id={m.id} canEdit={canEdit} />}
                   {canEdit && <DeleteButton entity="vip_messages" id={m.id} label="mensagem" />}
                 </div>
                 <p className="line-clamp-2 whitespace-pre-wrap text-[13px] text-muted">{m.content}</p>
@@ -71,5 +74,16 @@ export function SnapshotButton() {
   return (<>
     <Button size="sm" variant="outline" onClick={() => setOpen(true)}><Plus />Registrar tamanho do grupo</Button>
     <MkFormDialog entity="vip_group_snapshots" title="Tamanho do Grupo VIP" fields={snapshotFields} defaults={{ day: new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }) }} open={open} onOpenChange={setOpen} />
+  </>);
+}
+
+/** Materiais da mensagem do Grupo VIP (artes, vídeos, PDFs) para publicação manual no grupo. */
+export function VipMaterials({ orgId, id, canEdit }: { orgId: string; id: string; canEdit: boolean }) {
+  const [open, setOpen] = React.useState(false);
+  return (<>
+    <Button variant="ghost" size="icon" className="size-8" aria-label="Materiais" title="Materiais" onClick={() => setOpen(true)}><Paperclip /></Button>
+    <Dialog open={open} onOpenChange={setOpen}>{open && <DialogContent title="Materiais da mensagem"><div className="p-5">
+      <AttachmentsDialog orgId={orgId} entryId={id} canEdit={canEdit} entityType="vip_message" extraTypes={MEDIA_TYPES} maxMb={20} categories={[["arte", "Arte"], ["video", "Vídeo"], ["referencia", "Referência"]]} />
+    </div></DialogContent>}</Dialog>
   </>);
 }

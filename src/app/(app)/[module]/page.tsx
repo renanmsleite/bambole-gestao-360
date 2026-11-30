@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 
-const RESERVED = new Set(["central", "configuracoes", "inteligencia", "financeiro", "compras", "comercial", "marketing", "clientes", "estoque"]);
+const RESERVED = new Set(["central", "configuracoes", "inteligencia", "financeiro", "compras", "comercial", "marketing", "clientes", "estoque", "whatsapp"]);
 
 export function generateStaticParams() {
   return MODULES.filter((m) => !RESERVED.has(m.slug)).map((m) => ({ module: m.slug }));

@@ -2,6 +2,49 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.8.0] — 30/11/2026 — Central de WhatsApp
+
+### Adicionado
+- **Central de WhatsApp** (`/whatsapp`) com 9 ambientes: painel, caixa de entrada, atendimento, funil, recuperação, campanhas, Grupo VIP, templates, respostas e etiquetas, integração.
+- **Atendimento:**
+  - Caixa de entrada centralizada com filtros (meus, aguardando resposta, sem responsável, etapa, etiqueta) e pesquisa por nome, telefone, interesse ou texto da conversa.
+  - Distribuição manual ou automática por menor carga entre vendedores disponíveis.
+  - Vendedoras veem só os próprios atendimentos e os não atribuídos.
+- **Funil:** novo contato, em atendimento, identificação, produtos apresentados, aguardando resposta, negociação, venda concluída, venda perdida (motivo obrigatório) e pós-venda. Histórico de etapas.
+- **Dentro do atendimento:**
+  - Timeline de mensagens com notas internas, respostas rápidas por atalho e templates aprovados com variáveis.
+  - Sugestões de resposta por IA, só com produtos em estoque e condições vigentes.
+  - Busca de produtos disponíveis.
+  - Oportunidade com interesse, valor estimado, produtos apresentados e data de retomada.
+  - Histórico de compras, pendências de pós-venda do CRM, vínculo com a venda e consentimento do cliente.
+- **Modo manual** enquanto a API não está ativa: registrar o que o cliente escreveu, abrir a resposta no WhatsApp da vendedora (wa.me) e registrar como enviada.
+- **Integração oficial preparada** (WhatsApp Business Platform, Cloud API):
+  - Webhook com verificação do desafio e da assinatura HMAC (App Secret).
+  - Deduplicação por `wamid`, status de entrega e lida, e registro de "SAIR" como recusa.
+  - Envio pela API conferindo, no banco, a janela de 24h, o template aprovado e o consentimento para marketing.
+  - Sincronização do status dos templates com a Meta.
+  - Credenciais só em variáveis de ambiente do servidor.
+- **Campanhas de reativação, pós-venda e recuperação:**
+  - Público vindo dos segmentos do CRM; o banco mantém só quem tem consentimento atual e telefone válido.
+  - Aprovação obrigatória; texto, template e público travados depois de aprovados.
+  - Envio manual cliente a cliente, registrado no histórico do CRM.
+- **Recuperação de oportunidades:** atendimentos parados em etapas abertas ou com retomada vencida.
+- **Painel:**
+  - Atendimentos por origem.
+  - Tempo médio da primeira resposta e percentual dentro da meta.
+  - Conversão.
+  - Vendas originadas no WhatsApp (canal ou venda vinculada).
+  - Pendentes, sem responsável e valor em negociação.
+  - Funil, motivos de perda e desempenho por vendedor.
+- **Grupo VIP:** materiais (artes, vídeos) nas mensagens do Marketing Studio e uma tela de mensagens aprovadas prontas para publicação manual, com cópia do texto e bloqueio de oferta vencida. Nada administra grupos pela API.
+- **Guia de ativação:** `docs/WHATSAPP_ATIVACAO.md`.
+
+### Segurança e LGPD
+- O webhook é a única rota pública e só aceita corpo assinado. A ingestão roda com service role, que usuários não conseguem chamar.
+- Usuários não registram mensagens como se fossem da API.
+- Template aprovado exige o ID da Meta e não pode ser editado.
+- A anonimização do cliente apaga o conteúdo das conversas, notas e telefone.
+
 ## [0.7.0] — 30/11/2026 — Estoque Inteligente
 
 ### Adicionado

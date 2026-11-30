@@ -379,3 +379,33 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 - Complementar: pares de produtos presentes em 2+ vendas nos últimos 12 meses, com o complemento em estoque.
 - Marcas para investir: faturamento em 90d, sell-through ≥ 35%, parado < 20%, margem ≥ mínima. Revisar: parado ≥ 35%, margem < mínima, giro < 1,5 ou estoque sem venda em 90d.
 - Importação: id externo da origem → código de barras → SKU. "Definir" ajusta o saldo para o da planilha; "somar" entra com custo; o e-commerce não sobrescreve o saldo da loja.
+
+## 45. Atendimento por WhatsApp
+- Um atendimento por telefone aberto de cada vez. Atendimento novo vincula o cliente pelos últimos 11 dígitos do telefone. Cada atendimento é uma oportunidade com funil.
+- Visibilidade: quem tem `whatsapp.todos` vê tudo; os demais veem os próprios e os não atribuídos (RLS em atendimentos, mensagens, notas e etiquetas).
+- Distribuição "menor carga": novo atendimento sem responsável vai para o vendedor ativo, disponível e com usuário que tiver menos atendimentos abertos (desempate por nome).
+- Venda perdida exige motivo (preço, sem tamanho, sem estoque, sem resposta, comprou em outro lugar, frete/prazo, só pesquisando, não gostou, pagamento, outro). Mudanças de etapa ficam em `wa_stage_history`.
+
+## 46. Janela, templates e consentimento
+- Texto livre pela API só até 24 horas depois da última mensagem do cliente. Fora disso, só template com status aprovado.
+- Template de marketing exige cliente identificado com consentimento atual (último registro) de WhatsApp para ofertas. Utilidade (pedido, retirada, pós-venda da compra) não exige.
+- Aprovar template exige `whatsapp.config` (edição) e o ID do template na Meta. Aprovado não pode ser editado.
+- Mensagem recebida com "SAIR", "PARAR", "STOP", "CANCELAR" ou "DESCADASTRAR" registra recusa de ofertas por WhatsApp.
+- No modo manual a plataforma não envia: abre o WhatsApp da vendedora com o texto e registra o que ela informar como enviado.
+
+## 47. Tempo de resposta e painel
+- 1ª resposta = primeira mensagem enviada depois da primeira mensagem do cliente. No modo manual, depende dos horários registrados. Meta configurável (padrão 15 min).
+- Conversão = concluídas (inclui pós-venda) ÷ (concluídas + perdidas). Também é mostrada sobre todos os atendimentos do período.
+- Vendas originadas no WhatsApp = vendas concluídas do período com canal do tipo WhatsApp ou vinculadas a um atendimento (sem contar duas vezes).
+- Pendente = atendimento aberto cuja última mensagem é do cliente.
+
+## 48. Recuperação
+- Atendimentos abertos em identificação, produtos apresentados, aguardando resposta ou negociação, sem mensagem há `wa_recovery_days` (padrão 2) dias ou com data de retomada vencida. A tela informa se a janela está aberta e se há consentimento. A orientação é uma tentativa e depois registrar a perda.
+
+## 49. Campanhas de WhatsApp
+- Público montado pelos critérios do CRM (segmento automático, segmento personalizado, dias sem comprar). O banco grava só clientes não anonimizados, com telefone válido e consentimento atual; os excluídos são contados.
+- Aprovação por `whatsapp.campanhas` (edição). Template, se usado, precisa estar aprovado. Depois de aprovada, texto, template e público não mudam.
+- Envio manual só em campanha aprovada; cada envio registra interação no CRM. Envio pela API usa template de marketing aprovado e passa pelas mesmas checagens do envio individual.
+
+## 50. Grupo VIP
+- Planejamento, aprovação, ofertas com validade, calendário, materiais e métricas ficam no Marketing Studio. A publicação no grupo é manual (copiar texto e materiais). Oferta vencida não é oferecida para cópia. A plataforma não presume nem usa API de grupos.

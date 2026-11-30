@@ -27,6 +27,15 @@ Pendências: comissões calculadas; vendas com mais de uma forma de pagamento; c
 Planejamento, campanhas (Kanban/lista/calendário), estúdio com IA, headlines PNG, influenciadoras, Grupo VIP, tráfego com margem, concorrência, identidade, biblioteca, radar semanal e relatórios.
 Pendências: geração de imagens (depende de integração com ferramenta de imagem); importação automática de métricas do Meta/Google Ads; agendamento semanal automático das sugestões (cron + chave); publicação via API das redes (sempre com aprovação).
 
+## Fase 4 — Central de WhatsApp ✅ (v0.8.0)
+Caixa de entrada, distribuição, funil com motivos de perda, notas, etiquetas, respostas rápidas, templates, oportunidades, histórico de compras, produtos disponíveis, IA de respostas, campanhas com consentimento, recuperação, painel e Grupo VIP integrado ao Marketing. Integração oficial preparada (webhook assinado, envio com regras no banco, sincronização de templates).
+Pendências:
+- Ativar a API seguindo `docs/WHATSAPP_ATIVACAO.md`: conta Meta verificada, número dedicado, token permanente e variáveis na Vercel.
+- Mídias recebidas (baixar pelo `media_id`).
+- Envio de campanha pela API em lote com controle de ritmo.
+- Atualização em tempo real da caixa de entrada (Realtime).
+- Respostas automáticas fora do horário, só com texto aprovado pela loja.
+
 ## Fase 3b — Estoque Inteligente ✅ (v0.7.0)
 Cadastro e grades, livro de movimentações único, custo médio, reservas, inventário com leitor, indicadores (ABC, idade, giro, cobertura, sell-through), análise por marca e sugestões cruzadas com Financeiro, CRM, Comercial e Marketing; importação sem duplicidade.
 Pendências: conexão via API com o ERP e com a loja virtual (aguardando credenciais e documentação dos sistemas); publicação automática do disponível no site; etiquetas com código de barras; giro pelo saldo médio histórico (hoje usa o saldo atual); custos ocultos também na leitura direta da tabela de movimentos para quem não tem `estoque.custos` (hoje a restrição é na interface e nas funções de indicadores).
@@ -42,10 +51,6 @@ Pendências: WhatsApp Business API oficial (com modelos aprovados e aprovação 
 
 ## Fase 3 — Estoque e CRM
 - Fornecedores, pedidos por coleção, integração com contas a pagar, open-to-buy
-
-## Fase 4 — WhatsApp
-- Calendário editorial, campanhas com orçamento e retorno, influenciadoras, produção audiovisual, coleções
-- WhatsApp Business API oficial (sem automações não oficiais), Grupo VIP, modelos, aprovação humana
 
 ## Fase 5 — E-commerce, Equipe, Biblioteca, Sócios e Relatórios
 - Integração com voudebambole.com.br (pedidos, catálogo, estoque)
