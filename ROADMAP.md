@@ -27,6 +27,10 @@ Pendências: comissões calculadas; vendas com mais de uma forma de pagamento; c
 Planejamento, campanhas (Kanban/lista/calendário), estúdio com IA, headlines PNG, influenciadoras, Grupo VIP, tráfego com margem, concorrência, identidade, biblioteca, radar semanal e relatórios.
 Pendências: geração de imagens (depende de integração com ferramenta de imagem); importação automática de métricas do Meta/Google Ads; agendamento semanal automático das sugestões (cron + chave); publicação via API das redes (sempre com aprovação).
 
+## Fase 3b — Estoque Inteligente ✅ (v0.7.0)
+Cadastro e grades, livro de movimentações único, custo médio, reservas, inventário com leitor, indicadores (ABC, idade, giro, cobertura, sell-through), análise por marca e sugestões cruzadas com Financeiro, CRM, Comercial e Marketing; importação sem duplicidade.
+Pendências: conexão via API com o ERP e com a loja virtual (aguardando credenciais e documentação dos sistemas); publicação automática do disponível no site; etiquetas com código de barras; giro pelo saldo médio histórico (hoje usa o saldo atual); custos ocultos também na leitura direta da tabela de movimentos para quem não tem `estoque.custos` (hoje a restrição é na interface e nas funções de indicadores).
+
 ## Fase 3a — CRM ✅ (v0.6.0)
 Cadastro e perfil inteligente, segmentos automáticos e personalizados, RFM, oportunidades cruzadas com estoque, fila diária, pós-venda automático, contato por link do WhatsApp com IA, fidelidade com aprovação dos proprietários, importação com deduplicação e LGPD (consentimento por canal, dados mínimos de crianças, anonimização).
 Pendências: WhatsApp Business API oficial (com modelos aprovados e aprovação humana); integração direta com o e-commerce; vincular resgate de fidelidade ao formulário de venda (hoje registrado no CRM e aplicado como desconto); geração automática diária da fila (exige agendador); exportação dos dados do titular em um clique (portabilidade).
@@ -37,7 +41,6 @@ Pendências: WhatsApp Business API oficial (com modelos aprovados e aprovação 
 - Tipos TypeScript gerados do Supabase; testes E2E (Playwright) contra projeto de homologação
 
 ## Fase 3 — Estoque e CRM
-- Produtos com grade (tamanho/cor), importação por planilha (compatível com o cadastro da Tray), estoque por unidade, curva ABC e giro por marca
 - Fornecedores, pedidos por coleção, integração com contas a pagar, open-to-buy
 
 ## Fase 4 — WhatsApp

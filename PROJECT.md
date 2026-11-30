@@ -98,6 +98,14 @@ Navegador ──► Next.js (Vercel)
 - Ativar benefício financeiro é regra de banco: nenhuma tela ou integração ativa pontos, cashback ou cupons sem um proprietário.
 - WhatsApp por link (wa.me): zero risco de disparo automático e de bloqueio do número; a API oficial fica para quando houver conta Business aprovada.
 
+## Estoque: decisões de modelagem
+- Um único núcleo (`apply_stock`) para todo saldo; a alteração direta não é proibida, mas nunca fica sem rastro (gatilho gera ajuste). Isso preserva compatibilidade com integrações antigas e garante livro = saldo.
+- Custo médio ponderado no produto, com o custo de cada movimento gravado: CMV e valor de estoque ficam auditáveis sem recalcular histórico.
+- Grade por `model_code` em vez de tabela de modelos: cada variação é um produto (SKU, código de barras, saldo próprio), que é como vendas, compras e ERP enxergam a peça.
+- Indicadores calculados por função a cada consulta, sem tabelas de cache; custos só para quem tem `estoque.custos`.
+- Desconto nunca é sugerido sem custo e sem custos variáveis conhecidos: a régua é a margem de contribuição mínima compartilhada com o Marketing.
+- Identificação na importação por id externo → código de barras → SKU, com `product_external_refs` único por origem: reprocessar não duplica.
+
 ## Limitações conhecidas (fase 1)
 
 - **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.

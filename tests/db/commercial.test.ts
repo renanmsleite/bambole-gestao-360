@@ -55,7 +55,7 @@ describe("registro de venda → financeiro e estoque", () => {
     const fe = await asOwner((tx) => qa(tx, `select status, amount::float from financial_entries where sale_id = $1`, [cash]));
     expect(fe).toEqual([{ status: "pago", amount: 220 }]);
     expect(await stock()).toBe(before - 2);
-    const mv = await asOwner((tx) => qa(tx, `select quantity, reason from stock_movements where product_id = $1`, [product]));
+    const mv = await asOwner((tx) => qa(tx, `select quantity, reason from stock_movements where product_id = $1 and ref_type = 'sale_item'`, [product]));
     expect(mv).toEqual([{ quantity: -2, reason: "venda" }]);
   });
 

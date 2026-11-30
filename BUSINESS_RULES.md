@@ -343,3 +343,39 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 ## 37. Dados de crianças (LGPD art. 14)
 - Opcional; apenas apelido (≤ 30 caracteres), mês/ano de nascimento e tamanho atual. Sem nome completo, documento, foto, escola ou dia de nascimento.
 - Exige consentimento específico do responsável (verificado no banco) e tem finalidade fixa: sugerir tamanho e lembrar o mês de aniversário. Pode ser excluído a qualquer momento e é apagado na anonimização.
+
+## 38. Estoque: livro de movimentações
+- Todo saldo muda por `apply_stock`, que grava o movimento (motivo, origem, unidade, quantidade, saldo após, custo unitário, responsável). Alterar `stock_levels.quantity` diretamente gera um ajuste com origem `saldo_direto`. Movimentos não são editados nem apagados.
+- Integridade: para todo produto, soma dos movimentos = soma dos saldos (coberto por teste).
+- Saída, transferência e devolução ao fornecedor não podem exceder o disponível (saldo − reservas). Vendas podem deixar saldo negativo (a venda aconteceu); o painel sinaliza.
+- Ajuste e fechamento de inventário exigem `estoque.ajuste`. Ajuste exige motivo.
+
+## 39. Custo médio
+- Em cada entrada com custo (entrada manual, recebimento de compra, importação "somar"): custo = (saldo total × custo atual + quantidade × custo da entrada) ÷ (saldo total + quantidade). Sem saldo anterior ou custo anterior, vale o custo da entrada.
+- Saídas não alteram o custo. A venda grava o custo do produto no item (CMV).
+
+## 40. Reservas
+- Reserva ativa e não vencida reduz o disponível da unidade. Vencida deixa de bloquear automaticamente. Marcar como vendida não baixa o estoque: a baixa acontece ao registrar a venda.
+
+## 41. Inventário
+- Na abertura, cada produto do escopo recebe o saldo esperado. Contagem por produto ou código (bipagem soma). No fechamento, ajuste = contado + movimentos ocorridos após a contagem do item − saldo atual, preservando vendas durante a contagem. "Zerar não contados" só em inventário completo.
+
+## 42. Indicadores de estoque
+- Receita e CMV por produto vêm de itens de vendas concluídas, líquidos de devoluções (preço do item, sem rateio do desconto geral da venda).
+- Giro 12m = CMV 12m ÷ estoque atual a custo (aproximação: sem histórico de saldo médio); só com custo em ≥ 80% da receita. Cobertura = peças ÷ (vendidas 90d ÷ 90). Sell-through 90d = vendidas ÷ (vendidas + saldo). Margem potencial = 1 − custo ÷ venda do estoque.
+- Idade = dias desde a última entrada (entrada, compra, importação); sem entrada, data de entrada informada ou cadastro.
+- Curva ABC por receita 12m acumulada: A até 80%, B até 95%, C o resto e sem venda.
+- Insuficiente: disponível ≤ mínimo, ou vendendo com cobertura menor que o prazo de reposição. Grade incompleta: modelo com algum tamanho zerado e outro com estoque.
+
+## 43. Marcas
+- Investimento = estoque atual a custo; compras = recebido em pedidos dos últimos 12 meses. Margem, giro e GMROI (lucro bruto 12m ÷ estoque a custo) exigem custo em ≥ 80% da receita da marca; o CMV é extrapolado na proporção da receita com custo.
+- Parado = peças com idade acima de `stale_stock_days` e sem venda em 90 dias. Reposição = Σ max(0, demanda diária × cobertura alvo − disponível) dos produtos que venderam.
+
+## 44. Sugestões de estoque
+- Reposição: 2+ vendas em 90d e (cobertura < prazo de reposição + 15 ou disponível ≤ mínimo). Sugerido = demanda × (cobertura alvo + prazo) − disponível − pendente em pedidos aprovados. O total é comparado ao saldo das contas (Financeiro).
+- Campanha: 3+ peças, 31–120 dias, cobertura acima do alvo, margem de contribuição a preço cheio ≥ mínima, fora de campanha agendada/ativa; ordem por clientes com consentimento que preferem a marca e usam o tamanho (CRM).
+- Liquidação: idade > 90 dias, ou sem venda em 90 dias e idade > dias de parado. Desconto máximo = 1 − custo ÷ (preço × (1 − custos variáveis − margem mínima)). Sugerido = mínimo entre o máximo e 25% (91–180 dias) ou 40% (mais de 180). Sem custo ou sem custos variáveis conhecidos, não há desconto sugerido; se o máximo for 0, a orientação é negociar com o fornecedor, kit ou brinde.
+- Custos variáveis: valor configurado em Regras; vazio = (impostos + despesas variáveis) ÷ receita bruta do DRE dos últimos 90 dias.
+- Complementar: pares de produtos presentes em 2+ vendas nos últimos 12 meses, com o complemento em estoque.
+- Marcas para investir: faturamento em 90d, sell-through ≥ 35%, parado < 20%, margem ≥ mínima. Revisar: parado ≥ 35%, margem < mínima, giro < 1,5 ou estoque sem venda em 90d.
+- Importação: id externo da origem → código de barras → SKU. "Definir" ajusta o saldo para o da planilha; "somar" entra com custo; o e-commerce não sobrescreve o saldo da loja.

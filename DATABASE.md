@@ -139,6 +139,21 @@ Gatilhos: `tg_campaign_stage` (aprovação obrigatória para agendar/iniciar; s�
 
 Permissões novas: `crm.importacao`, `crm.fidelidade`. Gatilhos: `tg_sales_post_sale`, `tg_sales_cancel_tasks`, `tg_sales_loyalty` (acúmulo/estorno), `tg_loyalty_program_guard` e `tg_loyalty_coupon_guard` (ativação só por proprietário), `tg_consents_sync`. RPCs: `crm_customer_stats`, `get_crm_overview`, `get_crm_opportunities`, `generate_crm_queue`, `import_customers`, `find_customer_duplicate`, `customer_consent_status`, `loyalty_balance`, `redeem_loyalty`; `anonymize_customer` passou a apagar crianças, preferências e resumos.
 
+### Estoque (v0.7.0) — migração `20261130001700_stock.sql`
+| Tabela | Conteúdo |
+|---|---|
+| `products` (colunas novas) | `barcode` (único), `supplier_id`, `collection_id`, `subcategory`, `model_code` (grade), `promo_price`, `promo_until`, `description`, `first_entry_on`, `import_batch_id`; `cost_price` passa a ser custo médio |
+| `product_external_refs` | código do produto em cada sistema (ERP, e-commerce, Tray), único por origem |
+| `stock_levels` | + `location` |
+| `stock_movements` | novos motivos (entrada, saída, transferência, devolução ao fornecedor, inventário) e colunas `unit_cost`, `balance_after`, `notes` |
+| `stock_operations` | cabeçalho das operações manuais (tipo, unidades, motivo, documento, fornecedor, cliente, responsável) |
+| `stock_reservations` | reservas com validade e status |
+| `stock_counts`, `stock_count_items` | inventários e contagens |
+| `v_stock_availability` | saldo, reservado, disponível, mínimo e local por produto e unidade (security invoker) |
+| `organizations` | `stock_target_coverage_days`, `stock_lead_time_days`, `stock_variable_cost_pct` |
+
+Permissões novas: `estoque.ajuste`, `estoque.importacao`, `estoque.custos`. Funções: `apply_stock` (nova assinatura com custo e nota; a antiga delega), `register_stock_operation`, `open_stock_count`, `count_stock_item`, `close_stock_count`, `stock_product_metrics`, `get_stock_overview`, `get_stock_brands`, `get_stock_intelligence`, `stock_variable_cost_pct`, `import_products`; `register_delivery` recriada para entrar pelo núcleo. Gatilhos: `tg_stock_levels_trace` (alteração direta vira ajuste), `tg_reservation_guard`, `tg_products_delete_guard`.
+
 ## Funções de autorização
 
 | Função | Uso |

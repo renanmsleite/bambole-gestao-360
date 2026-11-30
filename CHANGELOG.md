@@ -2,6 +2,26 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.7.0] — 30/11/2026 — Estoque Inteligente
+
+### Adicionado
+- Departamento **Estoque Inteligente** (`/estoque`) com 9 ambientes: painel, produtos, ficha do produto, movimentações, inventário, reservas, marcas, inteligência, importação e regras.
+- Cadastro completo: nome, SKU, código de barras (único), marca, fornecedor, coleção, categoria, subcategoria, tamanho, cor, código do modelo (grade), custo, preço de venda, preço promocional com validade, localização por unidade, estoque mínimo, data de entrada, fotos (Storage) e descrição. Criação de grade tamanho × cor com SKUs derivados.
+- Operações rastreáveis: entrada (com custo e documento), saída com motivo, transferência entre unidades, devolução ao fornecedor, devolução de cliente sem venda registrada, troca e ajuste com motivo. Cada operação tem cabeçalho (quem, quando, por quê, documento) e cada movimento grava saldo após e custo unitário.
+- Custo médio ponderado atualizado a cada entrada com custo (inclusive recebimento de compras e importação).
+- Reservas por unidade com validade (cliente, pedido do site, condicional, vitrine); disponível = saldo − reservas ativas; saídas e transferências respeitam o disponível.
+- Inventário completo ou parcial (marca/categoria) com leitor de código de barras, divergências e fechamento que preserva vendas feitas durante a contagem.
+- Indicadores: peças, estoque a custo e a venda, capital imobilizado e parado, margem potencial, giro 12 meses, cobertura, sell-through 90 dias, curva ABC, mais e menos vendidos, estoque insuficiente, grades incompletas e tempo de permanência (até 30, 31–60, 61–90, 91–180, mais de 180 dias), por unidade.
+- Análise por marca (todas as cadastradas, inclusive Mini&Co, Milon, Pulla Bulla, Ogochi, Kyly, Gabriela Aquarela, Puket e Lupo): investimento, compras, faturamento, lucro bruto, margem, giro, GMROI, sell-through, demanda, cobertura, estoque parado, reposição necessária e clientes que preferem a marca.
+- Inteligência: reposição (descontando o que já foi pedido em Compras e comparando com o caixa), produtos para campanhas (margem acima do mínimo, fora de campanha ativa, priorizados por clientes interessados do CRM), liquidação com desconto máximo que preserva a margem de contribuição, venda complementar por compras conjuntas, marcas para investir e marcas para revisar compras.
+- Importação em massa por CSV/XLSX com prévia, validação e três modos de saldo (definir, somar como entrada, ignorar); identificação por id externo → código de barras → SKU, sem duplicar. Estrutura de integração com ERP e e-commerce (`product_external_refs`, `CatalogAdapter`).
+
+### Alterado
+- `apply_stock` passou a ser o único caminho de saldo: vendas, devoluções, cancelamentos, recebimentos de compras, operações, inventários e importações gravam movimento com saldo e custo. Alteração direta do saldo vira ajuste registrado automaticamente.
+- Recebimento de compras entra com o custo líquido do pedido.
+- Vendedor passa a poder registrar reservas. Custos e margens ficam restritos à nova permissão `estoque.custos`; ajustes e inventários a `estoque.ajuste`; importação a `estoque.importacao`.
+- Produto com movimentações ou vendas não pode ser excluído (inativar).
+
 ## [0.6.0] — 30/11/2026 — CRM de moda infantil
 
 ### Adicionado
