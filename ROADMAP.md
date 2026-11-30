@@ -23,6 +23,10 @@ Pendências: importação de pedido por planilha do fornecedor; vínculo item �
 Dashboard, canais, registro e importação de vendas, devoluções/trocas/cancelamentos, metas multidimensionais, calendário real, simulador, inteligência e relatórios.
 Pendências: comissões calculadas; vendas com mais de uma forma de pagamento; conector de API do ERP (depende da escolha do ERP); custo médio automático pelo módulo Estoque.
 
+## Fase 2e — Marketing Studio ✅ (v0.5.0)
+Planejamento, campanhas (Kanban/lista/calendário), estúdio com IA, headlines PNG, influenciadoras, Grupo VIP, tráfego com margem, concorrência, identidade, biblioteca, radar semanal e relatórios.
+Pendências: geração de imagens (depende de integração com ferramenta de imagem); importação automática de métricas do Meta/Google Ads; agendamento semanal automático das sugestões (cron + chave); publicação via API das redes (sempre com aprovação).
+
 ## Fase 2d — Agenda
 - Pendências do Financeiro: despesas recorrentes automáticas, feriados nos dias úteis, OFX no extrato, antecipação de recebíveis registrada (hoje só simulada), conciliação de cartão em lote via arquivo da operadora
 - Agenda: quadro de tarefas, agenda compartilhada, recorrências
@@ -33,7 +37,7 @@ Pendências: comissões calculadas; vendas com mais de uma forma de pagamento; c
 - Fornecedores, pedidos por coleção, integração com contas a pagar, open-to-buy
 - CRM: ficha com histórico, segmentação RFM, aniversários (com consentimento), exportação LGPD
 
-## Fase 4 — Marketing Studio e WhatsApp
+## Fase 4 — WhatsApp
 - Calendário editorial, campanhas com orçamento e retorno, influenciadoras, produção audiovisual, coleções
 - WhatsApp Business API oficial (sem automações não oficiais), Grupo VIP, modelos, aprovação humana
 

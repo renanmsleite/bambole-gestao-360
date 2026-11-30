@@ -277,3 +277,35 @@ A IA recebe esses sinais e os indicadores, pode explicá-los e priorizá-los, ma
 | Comparações | hoje × mesmo dia da semana anterior; semana, mês e ano até a mesma data; período × período anterior de mesma duração e mesmo período do ano anterior | base zero (sem %) |
 
 Oportunidades por regra (exigem ≥ 20 vendas): PA < 1,8 com ≥ 50% de vendas de 1 peça; faixa de ticket com ≥ 35% das vendas; vendedor com PA 20% abaixo da equipe ou desconto ≥ 10%; marca com margem ≥ média + 10 p.p. e participação < 10%; dia da semana com média < 60% do melhor; janela de 2 h com ≥ 25% das vendas; campanha com maior retorno sobre a verba.
+
+# Marketing Studio (v0.5.0)
+
+## 27. Planejamento e calendário comercial
+- Datas calculadas por ano: Volta às aulas (10/01 a 20/02), Carnaval (Páscoa − 47), Dia do Consumidor (15/03), Páscoa (algoritmo de Meeus), Dia das Mães (2º domingo de maio), Festas juninas (01/06 a 15/07), Férias de julho, Dia dos Avós (26/07), Dia dos Pais (2º domingo de agosto), Dia do Cliente (15/09), Dia das Crianças (12/10), Black Friday (sexta após a 4ª quinta de novembro), Natal, Réveillon e Aniversário da Bambolê (data de fundação cadastrada).
+- Cada data tem relevância e antecedência recomendada; a data "entra" no período quando o preparo começa nele.
+- Meta do plano: a informada no plano ou a soma das metas mensais gerais do Comercial. Verba comprometida = investimento previsto das campanhas no período.
+
+## 28. Radar semanal (critérios)
+| Sinal | Regra |
+|---|---|
+| Data sem campanha | preparo já começou e nenhuma campanha agendada cobre a data (prioridade máxima para relevância muito alta) |
+| Estoque parado | produto com estoque > 0 sem venda há N dias (padrão 60) |
+| Desconto máximo | 1 − custo ÷ (preço × (1 − margem mínima)); padrão de margem mínima 35%; zero = sem espaço para desconto |
+| Público interessado | clientes que compraram a marca do produto nos últimos 365 dias; comunicação só para quem consentiu (LGPD) |
+| Meta | falta ÷ dias de funcionamento restantes |
+| Caixa | saldo projetado em 30 dias negativo → evitar mídia paga e cachês |
+| Verba | campanhas do plano vigente acima do orçamento |
+| Grupo VIP | nenhuma mensagem planejada para 7 dias e último envio há 4+ dias |
+| Tráfego | ROAS de 30 dias abaixo de 100 ÷ margem de contribuição % |
+Sem estoque cadastrado, o radar não recomenda promoção de produto.
+
+## 29. Tráfego pago
+CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões × 1.000; CAC = gasto ÷ conversões; ROAS = receita atribuída ÷ gasto; ROAS de equilíbrio = 100 ÷ MC%; resultado após anúncios = receita × MC% − gasto. MC% vem dos últimos 90 dias do Comercial (ou é informada para simulação). Sem MC%, não há veredito.
+
+## 30. Estúdio criativo e aprovação
+- A IA recebe: identidade visual, lista de arquivos da biblioteca (e até 4 imagens de logo/referências em briefings, storyboards, carrosséis e campanhas), produto com preço, estoque e desconto máximo, campanha e as condições comerciais **vigentes hoje**. Campanha encerrada vai marcada como encerrada e sem condições.
+- Regras fixas: falar com pais e responsáveis (nunca apelo direto à criança — Conanda 163/CONAR); não inventar preço, desconto, prazo ou estoque (usar marcadores); "escassez real" só com estoque informado; não afirmar que gerou imagens.
+- Toda peça nasce como rascunho. Fluxo: rascunho → em aprovação → aprovada/reprovada. Posts: ideia → produção → aprovação → aprovado → publicado. VIP: rascunho → em aprovação → aprovada → enviada. Campanhas só são agendadas/iniciadas aprovadas.
+- Publicar e enviar são marcações manuais (a plataforma não publica em redes nem envia WhatsApp). O banco recusa publicado/enviado sem aprovação prévia.
+- Resultado da campanha: vendas com a campanha marcada no Comercial − devoluções; margem = faturamento − custo − taxas (exige 80% de custo informado); investimento considerado = maior entre o previsto e (tráfego + cachês + permutas).
+- Sugestões semanais por IA são geradas sob demanda e ficam salvas. Execução agendada automática depende de infraestrutura de agendamento ainda não ligada.

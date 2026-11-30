@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { ORG_COOKIE } from "@/lib/session";
 import { AI_SYSTEM_PROMPT, buildAiContext } from "@/lib/ai-context";
+import { callClaude } from "@/lib/ai/claude";
 import type { CommandCenterData } from "@/types/command-center";
 import { buildPurchasingAiContext, PURCHASING_AI_RULES } from "@/lib/purchasing/ai-context";
 import { buildPurchaseInsights } from "@/lib/purchasing/insights";
@@ -21,8 +22,7 @@ const bodySchema = z.object({
 
 /** Proxy seguro para a Claude API: a chave fica só no servidor. */
 export async function POST(req: NextRequest) {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: "A Inteligência Bambolê ainda não foi configurada (ANTHROPIC_API_KEY ausente no servidor)." }, { status: 503 });
+  if (!process.env.ANTHROPIC_API_KEY) return NextResponse.json({ error: "A Inteligência Bambolê ainda não foi configurada (ANTHROPIC_API_KEY ausente no servidor)." }, { status: 503 });
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -75,27 +75,7 @@ export async function POST(req: NextRequest) {
     rules = COMMERCIAL_AI_RULES;
   }
 
-  try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({
-        model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
-        max_tokens: 1500,
-        system: `${AI_SYSTEM_PROMPT}${rules}\n\nDADOS ATUAIS DA PLATAFORMA (somente o que este usuário pode ver):\n${context}`,
-        messages: parsed.data.messages,
-      }),
-      signal: AbortSignal.timeout(60000),
-    });
-    if (!res.ok) {
-      console.error("[ai] claude api", res.status, await res.text().catch(() => ""));
-      return NextResponse.json({ error: "A IA não respondeu agora. Tente novamente em instantes." }, { status: 502 });
-    }
-    const json = (await res.json()) as { content?: { type: string; text?: string }[] };
-    const text = json.content?.filter((c) => c.type === "text").map((c) => c.text).join("\n").trim() ?? "";
-    return NextResponse.json({ text });
-  } catch (e) {
-    console.error("[ai]", e);
-    return NextResponse.json({ error: "Tempo de resposta da IA excedido." }, { status: 504 });
-  }
+  const r = await callClaude({ system: `${AI_SYSTEM_PROMPT}${rules}\n\nDADOS ATUAIS DA PLATAFORMA (somente o que este usuário pode ver):\n${context}`, messages: parsed.data.messages, maxTokens: 1500 });
+  if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
+  return NextResponse.json({ text: r.text });
 }

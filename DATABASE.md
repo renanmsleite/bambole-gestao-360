@@ -107,6 +107,24 @@ RPCs de compras: `save_purchase_order`, `submit_purchase_order`, `approve_purcha
 
 RPCs: `register_sale` (manual), `create_sale_core` (interna, usada também pela importação), `cancel_sale(sale, motivo, estorno)`, `register_return`, `open_store_credits`, `import_sales`, `open_days`, `sales_window`, `get_commercial_overview`, `get_commercial_intelligence`, `get_goals_progress`, `get_commercial_report`. `dre_period`, `get_dre` e `get_command_center` foram recriadas para considerar devoluções. Políticas de INSERT direto em `sales`/`sale_items` foram removidas.
 
+### Marketing (v0.5.0) — migração `20261130001500_marketing.sql`
+| Tabela | Conteúdo |
+|---|---|
+| `campaigns` (colunas novas) | `stage` (ideia → analisada, cancelada), objetivo, público, condições, desconto máximo, meta, responsáveis, plano, aprovação, análise; `status` derivado do estágio |
+| `campaign_brands`, `campaign_products`, `campaign_tasks` | marcas/produtos participantes (preço promocional) e cronograma/materiais |
+| `marketing_plans` | planejamento mensal/trimestral/anual com orçamento e meta |
+| `creative_pieces` | copys, roteiros, storyboards (`structured`), headlines, briefings; origem IA/manual; aprovação |
+| `editorial_posts` | calendário editorial com fluxo ideia → publicado |
+| `influencers`, `influencer_partnerships`, `influencer_deliverables` | cadastro, parcerias (paga/permuta), entregas e resultados |
+| `vip_messages`, `vip_group_snapshots` | mensagens do Grupo VIP (validade da oferta, métricas do envio) e tamanho do grupo |
+| `ad_campaigns`, `ad_results` | tráfego pago e resultados por período |
+| `competitors`, `competitor_observations` | concorrência e observações com validade |
+| `brand_guidelines` | guia da marca (cores e fontes em JSON); arquivos em `attachments` com `entity_type = 'brand_asset'` |
+| `marketing_suggestions` | sugestões semanais salvas (IA) |
+| `organizations` | `store_anniversary`, `marketing_min_margin_pct`, `stale_stock_days` |
+
+Gatilhos: `tg_campaign_stage` (aprovação obrigatória para agendar/iniciar; só aprovador aprova) e `tg_marketing_approval` (peças, posts, mensagens VIP: aprovar exige `marketing.aprovacao`; publicado/enviado só a partir de aprovado). RPCs: `get_marketing_overview`, `get_campaign_results`, `get_marketing_radar`.
+
 ## Funções de autorização
 
 | Função | Uso |

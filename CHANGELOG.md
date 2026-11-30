@@ -2,6 +2,25 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.5.0] — 30/11/2026 — Bambolê Marketing Studio
+
+### Adicionado
+- Departamento Marketing Studio com 16 ambientes: dashboard, planejamento, calendário editorial, campanhas, estúdio criativo, copys, roteiros, storyboards, headlines, influenciadoras, Grupo VIP, tráfego pago, concorrência, identidade visual, biblioteca e relatórios.
+- Planejamento mensal, trimestral e anual cruzando calendário comercial brasileiro (datas móveis calculadas), sazonalidade do varejo infantil, aniversário da loja, lançamentos de coleção, metas do Comercial, estoque parado e orçamento de marketing.
+- Campanhas com objetivo, período, público, marcas e produtos (com preço promocional), condições comerciais, desconto máximo, investimento, meta, responsáveis, cronograma, materiais, peças, artes, aprovação e resultados (vendas atribuídas, margem, tráfego, influenciadoras, ROAS e resultado após marketing). Visualização em Kanban, lista e calendário com os 8 status pedidos.
+- Estúdio criativo com IA: copys (Instagram, tráfego, WhatsApp, Grupo VIP), roteiros (Reels, influenciadora, institucional), storyboards e carrosséis estruturados, headlines, briefings de arte, descrições de produto e campanhas completas. Seleção de objetivo, público, tom, estilo (9 estilos), duração, formato, marca, produto, campanha e CTA. Usa identidade visual, biblioteca (inclusive imagens de referência), estoque e margem do produto e somente condições vigentes.
+- Banco de headlines com exportação em PNG transparente (renderização de texto com a fonte e as cores da marca, sem IA de imagem).
+- Influenciadoras com público, nicho, valores, permutas, contratos (arquivos), parcerias, entregas com prazo, resultados e histórico.
+- Grupo VIP: planejamento e histórico de mensagens, calendário de ofertas e lançamentos, validade da oferta, indicadores de membros, cliques, pedidos e receita, sugestões por regra e estratégias de aquisição.
+- Tráfego pago com CTR, CPC, CPM, CAC, ROAS, ROAS de equilíbrio e resultado após anúncios pela margem de contribuição.
+- Concorrência com observações datadas e validade (promoção vencida não vira referência atual).
+- Identidade visual: guia da marca, paleta, fontes, upload de logo, fontes, referências, fotos e materiais aprovados; padrões de formato (Feed 1080×1350, Stories/Reels 1080×1920, e-commerce 1000×1000, headline PNG, A4).
+- Radar semanal por regra (datas sem campanha, estoque parado com desconto máximo que preserva a margem mínima, meta, caixa, verba, reativação de clientes, cadência do VIP, tráfego abaixo do equilíbrio) e sugestões semanais com IA salvas.
+- Relatórios Excel/CSV de campanhas, tráfego, conteúdos, peças, influenciadoras e Grupo VIP.
+
+### Segurança e governança
+- Nada é publicado ou enviado automaticamente. Publicar/enviar é marcação manual e o banco recusa sem aprovação prévia; aprovar exige a permissão `marketing.aprovacao`; campanha só é agendada ou iniciada depois de aprovada.
+
 ## [0.4.0] — 30/11/2026 — Comercial
 
 ### Adicionado

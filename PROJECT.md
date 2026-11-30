@@ -83,6 +83,13 @@ Navegador ──► Next.js (Vercel)
 - Vale-troca é controlado por saldo da devolução de origem, sem depender de cadastro de cliente.
 - Indicadores devolvem `null` com motivo em `indisponivel`; a interface mostra "Indisponível: motivo".
 
+## Marketing: decisões de modelagem
+- Aprovação é regra de banco (gatilhos), não só de tela: nenhuma integração futura consegue publicar/enviar sem aprovação.
+- `campaigns.status` (usado por Comercial e Central) passa a ser derivado de `stage`, evitando duas fontes de verdade.
+- A IA recebe só condições comerciais vigentes; condições encerradas são removidas do contexto no servidor.
+- Imagens não são geradas: o estúdio produz briefing; o PNG de headline é renderização de texto no navegador.
+- Chamadas à Claude API centralizadas em `src/lib/ai/claude.ts` (chave só no servidor).
+
 ## Limitações conhecidas (fase 1)
 
 - **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.

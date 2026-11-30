@@ -30,7 +30,7 @@ export const MODULES: AppModule[] = [
   { slug: "comercial", href: "/comercial", label: "Comercial", permission: "comercial", icon: ShoppingBag, status: "ativo", phase: 2,
     summary: "Vendas, metas, desempenho de vendedores e comissões.",
     planned: ["Lista de vendas com filtros e exportação", "Metas por vendedor e comissões", "Trocas e devoluções", "Importação de vendas do PDV/ERP"] },
-  { slug: "marketing", href: "/marketing", label: "Marketing Studio", permission: "marketing", icon: Megaphone, status: "planejado", phase: 4,
+  { slug: "marketing", href: "/marketing", label: "Marketing Studio", permission: "marketing", icon: Megaphone, status: "ativo", phase: 2,
     summary: "Campanhas, calendário editorial, influenciadoras e tráfego pago.",
     planned: ["Calendário editorial", "Campanhas com orçamento e ROI", "Gestão de influenciadoras", "Produção audiovisual", "Lançamento de coleções"] },
   { slug: "clientes", href: "/clientes", label: "Clientes e CRM", permission: "crm", icon: Users, status: "planejado", phase: 3,
