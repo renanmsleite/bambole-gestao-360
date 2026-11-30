@@ -41,7 +41,7 @@ export function buildWeeklySuggestions(r: MarketingRadar, mcPct: number | null):
       out.push({ id: `data-${d.name}`, kind: "data", priority: 3, title: `Planejar ${d.name}`, detail: `${formatDate(d.date)}. Comece a produção até ${formatDate(d.prepStart)}. ${d.note}`, basis: "Calendário comercial do varejo infantil." });
     }
   }
-  const capOk = n(r.caixa_30d) === null ? null : n(r.caixa_30d)! > 0;
+  const capOk = n(r.caixa_30d) === null ? null : n(r.caixa_30d)! >= 0; // zero (sem lançamentos) não é caixa negativo
   if (r.estoque_disponivel === false || r.estoque_parado === null) {
     out.push({ id: "sem-estoque", kind: "dados", priority: 2, title: "Promoções sem base de estoque", detail: "O estoque ainda não está cadastrado. Sem ele não dá para saber o que está parado nem quanto desconto cabe; qualquer promoção agora é chute.", basis: "Estoque disponível é pré-requisito para recomendar promoção." });
   } else if (r.estoque_parado.length > 0) {

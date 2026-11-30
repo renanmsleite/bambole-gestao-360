@@ -78,3 +78,10 @@ describe("prompt do estúdio", () => {
     expect(p).toMatch(/Nenhuma condição promocional vigente/);
   });
 });
+
+describe("radar: caixa", () => {
+  it("caixa zero (sem lançamentos) não dispara alerta de caixa negativo; negativo dispara", () => {
+    expect(buildWeeklySuggestions(radar({ caixa_30d: 0 }), 30).map((x) => x.id)).not.toContain("caixa");
+    expect(buildWeeklySuggestions(radar({ caixa_30d: -1 }), 30).map((x) => x.id)).toContain("caixa");
+  });
+});
