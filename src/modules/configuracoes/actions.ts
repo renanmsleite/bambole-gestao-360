@@ -76,32 +76,6 @@ export async function toggleUnit(id: string, active: boolean): Promise<ActionRes
   return done(active ? "Unidade reativada." : "Unidade desativada.");
 }
 
-// ------------------------------------------------------------------ Metas
-export async function saveGoal(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const parsed = goalSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return fromZod(parsed.error);
-  const s = await getSession();
-  const supabase = await createClient();
-  const month = `${parsed.data.month}-01`;
-  let q = supabase.from("sales_goals").select("id").eq("org_id", s.org.id).eq("month", month);
-  q = parsed.data.unit_id ? q.eq("unit_id", parsed.data.unit_id) : q.is("unit_id", null);
-  const { data: existing } = await q.maybeSingle();
-  const payload = { org_id: s.org.id, unit_id: parsed.data.unit_id, month, amount: parsed.data.amount, notes: parsed.data.notes || null };
-  const { error } = existing
-    ? await supabase.from("sales_goals").update(payload).eq("id", existing.id)
-    : await supabase.from("sales_goals").insert(payload);
-  if (error) return fromDbError(error);
-  return done(existing ? "Meta atualizada." : "Meta cadastrada.");
-}
-
-export async function deleteGoal(id: string): Promise<ActionResult> {
-  const supabase = await createClient();
-  const { error, count } = await supabase.from("sales_goals").delete({ count: "exact" }).eq("id", id);
-  if (error) return fromDbError(error);
-  if (!count) return { ok: false, error: "Sem permissão para excluir metas." };
-  return done("Meta excluída.");
-}
-
 // ------------------------------------------------------------------ Canais e marcas
 const refTable = z.enum(["sales_channels", "brands"]);
 

@@ -28,7 +28,12 @@ export function localToISO(date: string, time: string): string {
 }
 
 export const saleItemSchema = z.object({
+  product_id: optionalUuid,
   brand_id: optionalUuid,
+  sku: z.string().trim().max(60).optional(),
+  category: z.string().trim().max(60).optional(),
+  color: z.string().trim().max(40).optional(),
+  list_price: z.union([z.literal(""), z.string(), z.number()]).optional().transform((v) => (v === "" || v === undefined ? null : parseBRL(v))),
   description: z.string().trim().min(1, "Descreva o item.").max(160),
   size: z.string().trim().max(20).optional(),
   quantity: z.coerce.number().int("Quantidade inteira.").min(1, "Mínimo 1.").max(999),
@@ -45,6 +50,10 @@ export const saleSchema = z.object({
   customer_name: z.string().trim().max(160).optional(),
   customer_phone: z.string().trim().max(30).optional(),
   seller_id: optionalUuid,
+  salesperson_id: optionalUuid,
+  campaign_id: optionalUuid,
+  credit_return_id: optionalUuid,
+  credit_used: money("Crédito inválido.").default(0),
   payment_method: paymentMethod,
   installments: z.coerce.number().int().min(1).max(24).default(1),
   discount: money("Desconto inválido.").default(0),
@@ -53,6 +62,8 @@ export const saleSchema = z.object({
 }).superRefine((s, ctx) => {
   const subtotal = s.items.reduce((a, i) => a + i.quantity * i.unit_price, 0);
   if (s.discount > subtotal) ctx.addIssue({ code: "custom", path: ["discount"], message: "Desconto maior que o subtotal." });
+  if (s.credit_used > subtotal - s.discount + 0.001) ctx.addIssue({ code: "custom", path: ["credit_used"], message: "Crédito maior que o total da venda." });
+  if (s.credit_used > 0 && !s.credit_return_id) ctx.addIssue({ code: "custom", path: ["credit_return_id"], message: "Selecione o vale-troca." });
 });
 export type SaleInput = z.input<typeof saleSchema>;
 

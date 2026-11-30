@@ -13,7 +13,6 @@ export default async function SettingsLayout({ children }: { children: React.Rea
   const tabs = [
     { href: "/configuracoes", label: "Empresa", show: can(p, "configuracoes") },
     { href: "/configuracoes/unidades", label: "Unidades", show: can(p, "configuracoes") },
-    { href: "/configuracoes/metas", label: "Metas", show: can(p, "configuracoes.metas") },
     { href: "/configuracoes/canais-e-marcas", label: "Canais e marcas", show: can(p, "configuracoes") },
     { href: "/configuracoes/contas", label: "Contas e saldos", show: can(p, "financeiro") },
     { href: "/configuracoes/usuarios", label: "Usuários", show: can(p, "configuracoes.usuarios") },

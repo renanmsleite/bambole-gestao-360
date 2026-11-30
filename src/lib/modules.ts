@@ -27,7 +27,7 @@ export const MODULES: AppModule[] = [
   { slug: "financeiro", href: "/financeiro", label: "Financeiro", permission: "financeiro", icon: Wallet, status: "ativo", phase: 2,
     summary: "Contas a pagar e receber, fluxo de caixa, conciliação e DRE.",
     planned: ["Contas a pagar e a receber com anexos", "Conciliação de recebíveis de cartão", "Fluxo de caixa projetado", "DRE gerencial mensal", "Controle de dívidas e renegociações"] },
-  { slug: "comercial", href: "/comercial", label: "Comercial", permission: "comercial", icon: ShoppingBag, status: "parcial", phase: 2,
+  { slug: "comercial", href: "/comercial", label: "Comercial", permission: "comercial", icon: ShoppingBag, status: "ativo", phase: 2,
     summary: "Vendas, metas, desempenho de vendedores e comissões.",
     planned: ["Lista de vendas com filtros e exportação", "Metas por vendedor e comissões", "Trocas e devoluções", "Importação de vendas do PDV/ERP"] },
   { slug: "marketing", href: "/marketing", label: "Marketing Studio", permission: "marketing", icon: Megaphone, status: "planejado", phase: 4,

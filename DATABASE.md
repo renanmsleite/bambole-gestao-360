@@ -89,6 +89,24 @@ organizations ─┬─< units ─────────────┐
 
 RPCs de compras: `save_purchase_order`, `submit_purchase_order`, `approve_purchase_order` (definer, exige `compras.aprovacao`), `cancel_purchase_order`, `register_delivery` (definer), `set_otb_params`, `get_supplier_metrics`, `get_open_to_buy`.
 
+### Comercial (v0.4.0) — migração `20261130001300_commercial.sql`
+| Tabela | Conteúdo |
+|---|---|
+| `sellers` | vendedores (podem não ser usuários), comissão % |
+| `sales` (colunas novas) | `salesperson_id`, `campaign_id`, `source` (manual/importacao/api), `external_id` (único por origem), `import_batch_id`, `time_known`, `credit_used` + `credit_return_id` (vale-troca), `finance_generated`, `stock_applied`, `cancelled_at`, `cancelled_reason` |
+| `sale_items` (colunas novas) | `list_price` (preço de tabela), `category`, `sku`, `color`, `returned_qty` |
+| `sales_channels.kind` | loja_fisica, whatsapp, ecommerce, outro |
+| `products.category` | categoria do produto |
+| `sale_returns`, `sale_return_items` | devoluções/trocas: valor rateado, reembolso, vale gerado (coluna gerada), retorno ao estoque por item |
+| `stock_movements` | movimentos de estoque com motivo e referência |
+| `commercial_goals` | metas por período (dia/semana/mês/ano) e dimensão (geral/vendedor/canal/marca/campanha); a mensal geral é espelhada em `sales_goals` |
+| `business_calendar` | exceções do calendário (fechado/aberto) por empresa ou unidade |
+| `store_traffic` | atendimentos por dia, unidade e canal (base da conversão) |
+| `import_batches` | lotes de importação (planilha ou API) com contagens e erros |
+| `financial_entries.sale_return_id` | vínculo do reembolso com a devolução |
+
+RPCs: `register_sale` (manual), `create_sale_core` (interna, usada também pela importação), `cancel_sale(sale, motivo, estorno)`, `register_return`, `open_store_credits`, `import_sales`, `open_days`, `sales_window`, `get_commercial_overview`, `get_commercial_intelligence`, `get_goals_progress`, `get_commercial_report`. `dre_period`, `get_dre` e `get_command_center` foram recriadas para considerar devoluções. Políticas de INSERT direto em `sales`/`sale_items` foram removidas.
+
 ## Funções de autorização
 
 | Função | Uso |

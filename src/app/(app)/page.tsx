@@ -45,7 +45,7 @@ export default async function CommandCenterPage({ searchParams }: { searchParams
   const d = data as CommandCenterData;
   const goal = computeGoalStatus({
     goal: d.goal ? toNumber(d.goal.amount) : null, achieved: toNumber(d.sales?.month), today,
-    monthStart: d.reference.month_start, weekdays: d.working_weekdays,
+    monthStart: d.reference.month_start, weekdays: d.working_weekdays, openDays: d.open_days_month,
   });
   const alerts = buildAlerts(d, goal);
   const ticket = d.sales && d.sales.month_count > 0 ? toNumber(d.sales.month) / d.sales.month_count : null;
@@ -139,7 +139,7 @@ export default async function CommandCenterPage({ searchParams }: { searchParams
                   </div>
                   <p className="mt-2 text-[12px] text-subtle">Marcador: esperado até hoje ({formatPercent(goal.expectedByNow)}), considerando os dias de funcionamento.</p>
                   <div className="mt-4"><GoalTrackingChart daily={d.sales.daily_month} goal={goal.goal} today={today}
-                    workingDays={workingDaysInMonth(d.reference.month_start, d.working_weekdays)} /></div>
+                    workingDays={d.open_days_month ?? workingDaysInMonth(d.reference.month_start, d.working_weekdays)} /></div>
                 </>
               ) : (
                 <EmptyState compact title="Cadastre a meta do mês" description="Com a meta, a Central calcula percentual atingido, meta diária necessária e ritmo."

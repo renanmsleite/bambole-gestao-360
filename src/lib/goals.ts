@@ -27,9 +27,11 @@ export interface GoalStatus {
 
 export function computeGoalStatus(params: {
   goal: number | null; achieved: number; today: string; monthStart: string; weekdays: number[];
+  /** Dias de funcionamento reais (calendário com feriados); quando informado, substitui `weekdays`. */
+  openDays?: string[];
 }): GoalStatus {
   const { goal, achieved, today, monthStart, weekdays } = params;
-  const days = workingDaysInMonth(monthStart, weekdays.length ? weekdays : [1, 2, 3, 4, 5, 6]);
+  const days = params.openDays ?? workingDaysInMonth(monthStart, weekdays.length ? weekdays : [1, 2, 3, 4, 5, 6]);
   const elapsed = days.filter((d) => d < today).length;
   const left = days.filter((d) => d >= today).length;
   const total = days.length;

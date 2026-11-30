@@ -5,7 +5,7 @@ Padrões: português brasileiro, BRL, datas DD/MM/AAAA, fuso America/Sao_Paulo. 
 ## 1. Faturamento
 
 - Fonte: tabela `sales`, status `concluida`. Vendas canceladas não contam.
-- Valor = `total` = subtotal − desconto.
+- Valor = `total` = subtotal − desconto. **Faturamento líquido** (Central, Comercial, metas) = vendas concluídas − devoluções registradas no período (§23).
 - **Hoje** = data local de hoje. **Semana** = de segunda-feira até hoje. **Mês** = dia 1 até hoje. **Ano** = 1º de janeiro até hoje.
 - **Período** (seletor do cabeçalho) afeta: faturamento no período, vendas por canal, por marca e por vendedor. Os cartões fixos (hoje/semana/mês/ano) não mudam com o período.
 - **Ticket médio (mês)** = faturamento do mês ÷ número de vendas do mês.
@@ -13,8 +13,8 @@ Padrões: português brasileiro, BRL, datas DD/MM/AAAA, fuso America/Sao_Paulo. 
 
 ## 2. Metas
 
-- Uma meta por mês por escopo (empresa inteira ou unidade). Cadastro em Configurações › Metas.
-- **Dias úteis** = dias de funcionamento configurados (padrão: segunda a sábado). Feriados ainda não são descontados (ver roadmap).
+- Cadastro em Comercial › Metas (§25). A meta mensal da loja toda é a usada aqui, no Open to Buy e no Planejamento.
+- **Dias úteis** = dias de funcionamento configurados (padrão: segunda a sábado), menos fechamentos e mais aberturas especiais do calendário (Comercial › Cadastros).
 - **% atingido** = faturamento do mês ÷ meta.
 - **Meta diária necessária** = (meta − faturamento do mês) ÷ dias úteis restantes **incluindo hoje** (se hoje for dia útil).
 - **Esperado até hoje** = dias úteis já encerrados (antes de hoje) ÷ dias úteis do mês.
@@ -34,7 +34,8 @@ Ao registrar uma venda (`register_sale`), o sistema gera recebíveis na categori
 
 - Arredondamento das parcelas: as primeiras com o valor arredondado; a última absorve a diferença. A taxa é calculada e arredondada **por parcela**.
 - Taxa da venda fica em `fee_amount` do recebível e entra no resultado como despesa.
-- Cancelar a venda cancela os recebíveis **pendentes** (recebidos permanecem e devem ser estornados manualmente).
+- Cancelar a venda cancela os recebíveis **pendentes** e, se marcado, registra estorno do que já foi recebido (§23).
+- Pagamento com vale-troca: o financeiro recebe só a diferença.
 - Venda com total zero (100% de desconto) não gera recebível.
 - Cliente novo informado pelo nome só é criado se quem registra tem permissão de CRM.
 
@@ -239,3 +240,40 @@ Indicador sem base aparece como "Indisponível" com o motivo, nunca como zero.
 | Redistribuição | diferença de rentabilidade entre marcas ≥ 50 p.p. |
 | Caixa | OTB zerado ou limitado pelo caixa |
 A IA recebe esses sinais e os indicadores, pode explicá-los e priorizá-los, mas não aprova pedidos, não paga e não altera dados.
+
+# Comercial (v0.4.0)
+
+## 23. Faturamento, devoluções e cancelamentos
+- **Faturamento líquido** = vendas concluídas (subtotal − desconto) − devoluções registradas na janela. Devolução reduz o faturamento **na data em que acontece**, não na data da venda.
+- **Valor devolvido** de um item = preço vendido × quantidade × (total ÷ subtotal da venda): o desconto da venda é rateado.
+- **Devolução com reembolso** gera saída paga no financeiro (categoria "Devoluções e estornos de vendas"). **Troca** gera vale com saldo; a próxima venda pode usar o vale e o financeiro recebe só a diferença.
+- Não é possível devolver mais do que foi vendido nem cancelar uma venda que já teve devolução ou troca.
+- **Cancelamento** tira a venda do faturamento, cancela recebíveis pendentes, devolve peças ao estoque e, se marcado, registra estorno do que já foi recebido. Exige a permissão `comercial.devolucoes` (edição) e um motivo.
+- **DRE**: competência — devoluções na linha "(−) Devoluções"; estornos e reembolsos não entram de novo; CMV usa peças vendidas menos devolvidas. Caixa — reembolsos e estornos pagos entram como devolução.
+- **Estoque**: item com produto cadastrado baixa o estoque na venda e volta no cancelamento ou na devolução marcada "volta ao estoque". Cada movimento fica em `stock_movements`.
+
+## 24. Importação de vendas do ERP
+- Uma linha por item; linhas com o mesmo documento formam uma venda. Colunas reconhecidas por sinônimos (documento/nf/cupom, data, hora, cliente, telefone, vendedor, canal, campanha, forma de pagamento, parcelas, desconto da venda, produto, SKU, marca, categoria, tamanho, cor, quantidade, preço, preço de tabela, desconto do item, total do item, custo).
+- Duplicidade: (empresa, origem, documento) é único; reimportar o mesmo arquivo ignora vendas existentes. Sem coluna de documento, a prévia avisa que não há proteção.
+- Por padrão a importação **não** gera financeiro nem baixa estoque (histórico). Ligar essas opções só para vendas ainda não registradas no financeiro.
+- Vendedor e marca inexistentes são criados; canal é casado por nome ou pelo tipo; campanha inexistente não é criada (vira aviso). Venda com erro não derruba o lote.
+- Sem hora, a venda fica fora da análise de horários (`time_known = false`).
+- API futura: adaptador por ERP (`src/lib/commercial/erp/adapter.ts`) chama a mesma `import_sales` com origem `api`.
+
+## 25. Metas e simulador
+- Metas por período (dia, semana de segunda a domingo, mês, ano) e por dimensão (loja, vendedor, canal, marca, campanha). Meta de marca usa o valor dos itens com desconto rateado; as demais, o total das vendas; só a meta geral desconta devoluções.
+- **Dias de funcionamento** = dias da semana configurados − datas fechadas + aberturas especiais do calendário.
+- **Valor diário necessário** = (meta − realizado) ÷ dias de funcionamento restantes, incluindo hoje.
+- Simulador: diária necessária; vendas necessárias = meta ÷ ticket; ticket necessário = diária ÷ vendas por dia; margem estimada = meta × (MC% − outras variáveis%); resultado operacional = margem − despesas fixas; ponto de equilíbrio = fixas ÷ (MC% − outras variáveis%). Premissa ausente = resultado indisponível.
+
+## 26. Indicadores e inteligência comercial
+| Indicador | Fórmula | Indisponível quando |
+|---|---|---|
+| Ticket médio | vendas brutas ÷ nº de vendas | sem vendas |
+| Peças por atendimento | peças ÷ nº de vendas | sem vendas |
+| Desconto médio | (desconto da venda + (tabela − vendido) × qtd) ÷ (subtotal + desconto de itens) | sem vendas; sem preço de tabela só conta o desconto da venda (sinalizado) |
+| Margem de contribuição | faturamento líquido − CMV − taxas de cartão − impostos sobre vendas | custo em < 80% das vendas ou sem acesso ao financeiro |
+| Taxa de conversão | vendas nos dias com fluxo ÷ atendimentos registrados | sem fluxo registrado |
+| Comparações | hoje × mesmo dia da semana anterior; semana, mês e ano até a mesma data; período × período anterior de mesma duração e mesmo período do ano anterior | base zero (sem %) |
+
+Oportunidades por regra (exigem ≥ 20 vendas): PA < 1,8 com ≥ 50% de vendas de 1 peça; faixa de ticket com ≥ 35% das vendas; vendedor com PA 20% abaixo da equipe ou desconto ≥ 10%; marca com margem ≥ média + 10 p.p. e participação < 10%; dia da semana com média < 60% do melhor; janela de 2 h com ≥ 25% das vendas; campanha com maior retorno sobre a verba.

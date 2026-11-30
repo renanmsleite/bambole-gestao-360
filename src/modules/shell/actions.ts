@@ -63,6 +63,10 @@ export interface QuickOptions {
   customers: { id: string; name: string }[];
   currentUnitId: string | null;
   currentUserId: string;
+  sellers: { id: string; name: string }[];
+  campaigns: { id: string; name: string }[];
+  products: { id: string; name: string; sku: string | null; brand_id: string | null; size: string | null; color: string | null; category: string | null; sale_price: number | null; cost_price: number | null }[];
+  credits: { return_id: string; return_date: string; customer_name: string | null; balance: number }[];
 }
 
 /** Dados de apoio dos formulários de cadastro rápido (cada consulta respeita o RLS). */
@@ -84,7 +88,19 @@ export async function getQuickOptions(): Promise<QuickOptions> {
       ? supabase.from("customers").select("id, name").eq("org_id", org).is("anonymized_at", null).order("name").limit(500)
       : Promise.resolve({ data: [] }),
   ]);
+  const sales = can(s.permissions, "comercial", "view");
+  const empty = Promise.resolve({ data: [] as never[] });
+  const [sellers, campaigns, products, credits] = await Promise.all([
+    sales ? supabase.from("sellers").select("id, name").eq("org_id", org).eq("active", true).order("name") : empty,
+    sales ? supabase.from("campaigns").select("id, name").eq("org_id", org).in("status", ["planejada", "ativa"]).order("starts_on", { ascending: false }).limit(100) : empty,
+    sales ? supabase.from("products").select("id, name, sku, brand_id, size, color, category, sale_price, cost_price").eq("org_id", org).eq("active", true).order("name").limit(1500) : empty,
+    sales ? supabase.rpc("open_store_credits", { p_org: org }) : empty,
+  ]);
   return {
+    sellers: sellers.data ?? [],
+    campaigns: campaigns.data ?? [],
+    products: ((products.data ?? []) as QuickOptions["products"]).map((x) => ({ ...x, sale_price: x.sale_price === null ? null : Number(x.sale_price), cost_price: x.cost_price === null ? null : Number(x.cost_price) })),
+    credits: ((credits.data ?? []) as QuickOptions["credits"]).map((c) => ({ ...c, balance: Number(c.balance) })),
     units: s.units,
     channels: channels.data ?? [],
     brands: brands.data ?? [],

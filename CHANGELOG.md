@@ -2,6 +2,27 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.4.0] — 30/11/2026 — Comercial
+
+### Adicionado
+- Departamento Comercial com 9 ambientes: dashboard, vendas, canais, metas, simulador de metas, inteligência, relatórios, importação e cadastros.
+- Dashboard: vendas de hoje, semana, mês e ano comparadas com o período anterior equivalente; meta mensal, % atingido, meta necessária por dia e projeção pelo calendário real; ticket médio, número de vendas, peças, peças por atendimento, desconto médio, margem de contribuição e taxa de conversão, cada um com comparação e indisponibilidade explícita.
+- Canais agrupados em loja física, WhatsApp, e-commerce e outros (classificação editável).
+- Registro de venda com cliente, vendedor, canal, campanha, produtos, quantidades, preço vendido e de tabela, custo, descontos, forma de pagamento, parcelamento e vale-troca. Gera financeiro e baixa estoque na mesma transação.
+- Devoluções e trocas com valor rateado pelo desconto, reembolso no financeiro, vale-troca com saldo e retorno ao estoque; cancelamento com estorno do valor recebido e devolução ao estoque.
+- Movimentos de estoque rastreáveis (`stock_movements`).
+- Metas diárias, semanais, mensais e anuais, para a loja toda ou por vendedor, canal, marca e campanha, com ritmo e valor diário necessário.
+- Calendário de funcionamento (dias da semana, feriados, aberturas especiais) e registro de fluxo de clientes para a conversão.
+- Simulador de metas (R$ 100 mil, 200 mil, 300 mil ou personalizado): faturamento diário, vendas e ticket necessários, margem de contribuição, resultado operacional e ponto de equilíbrio.
+- Inteligência comercial: marcas mais vendidas e mais rentáveis, mapa de horários, dias da semana, melhores dias, vendedores, categorias, campanhas, faixas de ticket e oportunidades por regra explícita; tema "Comercial" na Inteligência Bambolê.
+- Relatórios Excel/CSV diários, semanais e mensais (abas por canal, vendedor, marca, categoria e dia da semana), vendas detalhadas, itens e devoluções.
+- Importação de vendas do ERP por planilha com prévia, reconhecimento de colunas, proteção contra duplicidade por documento e escolha de gerar ou não financeiro e estoque; arquitetura de adaptador para futura integração via API.
+
+### Alterado
+- Faturamento da Central e do DRE passa a descontar devoluções; estornos de cancelamento não contam duas vezes; CMV desconta peças devolvidas.
+- Metas saíram de Configurações e foram para Comercial › Metas (a meta mensal geral continua alimentando Central, Open to Buy e Planejamento).
+- Vendas não podem mais ser inseridas direto na tabela: só pelas funções que integram financeiro e estoque.
+
 ## [0.3.0] — 29/11/2026 — Compras e Fornecedores
 
 ### Adicionado

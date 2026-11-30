@@ -7,26 +7,41 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { registerSale } from "@/modules/comercial/actions";
 import { PAYMENT_METHODS } from "@/lib/schemas";
-import { formatBRL, parseBRL, todayISO } from "@/lib/format";
+import { formatBRL, formatDate, parseBRL, todayISO } from "@/lib/format";
 import type { QuickOptions } from "@/modules/shell/actions";
 
-interface ItemRow { key: number; brand_id: string; description: string; size: string; quantity: string; unit_price: string; unit_cost: string }
-const newItem = (key: number): ItemRow => ({ key, brand_id: "", description: "", size: "", quantity: "1", unit_price: "", unit_cost: "" });
+interface ItemRow { key: number; product_id: string; brand_id: string; description: string; category: string; size: string; color: string; sku: string;
+  quantity: string; unit_price: string; list_price: string; unit_cost: string }
+const newItem = (key: number): ItemRow => ({ key, product_id: "", brand_id: "", description: "", category: "", size: "", color: "", sku: "", quantity: "1", unit_price: "", list_price: "", unit_cost: "" });
+const money = (v: number | null) => (v === null ? "" : String(v).replace(".", ","));
 
-export function SaleForm({ options, onDone }: { options: QuickOptions; onDone: () => void }) {
+/** Registro de venda: gera financeiro e baixa estoque na mesma transação (RPC register_sale). */
+export function SaleForm({ options, onDone, initialCreditId, redirectTo }: { options: QuickOptions; onDone?: () => void; initialCreditId?: string; redirectTo?: (id: string) => string }) {
   const router = useRouter();
   const [items, setItems] = React.useState<ItemRow[]>([newItem(1)]);
   const [method, setMethod] = React.useState("pix");
   const [discount, setDiscount] = React.useState("");
+  const [creditId, setCreditId] = React.useState(initialCreditId && options.credits.some((c) => c.return_id === initialCreditId) ? initialCreditId : "");
+  const [creditUsed, setCreditUsed] = React.useState("");
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [busy, setBusy] = React.useState(false);
   const [newCustomer, setNewCustomer] = React.useState(false);
   const seq = React.useRef(1);
+  const productById = React.useMemo(() => new Map(options.products.map((p) => [p.id, p])), [options.products]);
 
   const subtotal = items.reduce((a, i) => a + (Number(i.quantity) || 0) * (parseBRL(i.unit_price) ?? 0), 0);
   const total = Math.max(subtotal - (parseBRL(discount) ?? 0), 0);
+  const credit = creditId ? options.credits.find((c) => c.return_id === creditId) ?? null : null;
+  const creditValue = credit ? Math.min(parseBRL(creditUsed) ?? Math.min(credit.balance, total), credit.balance, total) : 0;
+  const toReceive = Math.max(total - creditValue, 0);
   const allowsInstallments = ["cartao_credito", "boleto", "crediario", "outro"].includes(method);
   const update = (key: number, patch: Partial<ItemRow>) => setItems((list) => list.map((i) => (i.key === key ? { ...i, ...patch } : i)));
+  const pickProduct = (key: number, id: string) => {
+    const p = productById.get(id);
+    if (!p) { update(key, { product_id: "" }); return; }
+    update(key, { product_id: id, description: p.name, brand_id: p.brand_id ?? "", category: p.category ?? "", size: p.size ?? "", color: p.color ?? "", sku: p.sku ?? "",
+      unit_price: money(p.sale_price), list_price: money(p.sale_price), unit_cost: money(p.cost_price) });
+  };
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -37,15 +52,17 @@ export function SaleForm({ options, onDone }: { options: QuickOptions; onDone: (
       unit_id: String(f.get("unit_id") ?? ""), date: String(f.get("date")), time: String(f.get("time") || "12:00"),
       channel_id: String(f.get("channel_id") ?? ""), customer_id: String(f.get("customer_id") ?? ""),
       customer_name: String(f.get("customer_name") ?? ""), customer_phone: String(f.get("customer_phone") ?? ""),
-      seller_id: String(f.get("seller_id") ?? ""), payment_method: method as never,
-      installments: Number(f.get("installments") ?? 1), discount: discount || "0", notes: String(f.get("notes") ?? ""),
-      items: items.map((i) => ({ brand_id: i.brand_id, description: i.description, size: i.size, quantity: Number(i.quantity), unit_price: i.unit_price, unit_cost: i.unit_cost })),
+      seller_id: String(f.get("seller_id") ?? ""), salesperson_id: String(f.get("salesperson_id") ?? ""), campaign_id: String(f.get("campaign_id") ?? ""),
+      credit_return_id: creditId, credit_used: creditValue,
+      payment_method: method as never, installments: Number(f.get("installments") ?? 1), discount: discount || "0", notes: String(f.get("notes") ?? ""),
+      items: items.map((i) => ({ product_id: i.product_id, brand_id: i.brand_id, description: i.description, category: i.category, size: i.size, color: i.color, sku: i.sku,
+        quantity: Number(i.quantity), unit_price: i.unit_price, list_price: i.list_price, unit_cost: i.unit_cost })),
     });
     setBusy(false);
     if (!res.ok) { setErrors(res.fieldErrors ?? {}); toast.error(res.error); return; }
     toast.success(res.message);
-    router.refresh();
-    onDone();
+    if (redirectTo && res.data) router.push(redirectTo(res.data.id)); else router.refresh();
+    onDone?.();
   }
 
   return (
@@ -66,9 +83,24 @@ export function SaleForm({ options, onDone }: { options: QuickOptions; onDone: (
             {options.channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </NativeSelect>
         </Field>
-        <Field label="Vendedor(a)" htmlFor="seller_id">
-          <NativeSelect id="seller_id" name="seller_id" defaultValue={options.currentUserId}>
-            {options.members.map((m) => <option key={m.user_id} value={m.user_id}>{m.name}</option>)}
+        {options.sellers.length > 0 ? (
+          <Field label="Vendedor(a)" htmlFor="salesperson_id" error={errors.salesperson_id}>
+            <NativeSelect id="salesperson_id" name="salesperson_id" defaultValue="">
+              <option value="">Não informado</option>
+              {options.sellers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </NativeSelect>
+          </Field>
+        ) : (
+          <Field label="Vendedor(a)" htmlFor="seller_id" hint="Cadastre a equipe em Comercial › Cadastros.">
+            <NativeSelect id="seller_id" name="seller_id" defaultValue={options.currentUserId}>
+              {options.members.map((m) => <option key={m.user_id} value={m.user_id}>{m.name}</option>)}
+            </NativeSelect>
+          </Field>
+        )}
+        <Field label="Campanha" htmlFor="campaign_id">
+          <NativeSelect id="campaign_id" name="campaign_id" defaultValue="">
+            <option value="">Nenhuma</option>
+            {options.campaigns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </NativeSelect>
         </Field>
         <Field label="Cliente" htmlFor="customer_id" hint={options.customers.length === 0 && !newCustomer ? "Opcional" : undefined}>
@@ -88,34 +120,50 @@ export function SaleForm({ options, onDone }: { options: QuickOptions; onDone: (
 
       <fieldset className="rounded-lg border border-border">
         <legend className="ml-3 px-1 text-[13px] font-medium">Itens</legend>
-        <div className="space-y-3 p-3">
+        <div className="space-y-4 p-3">
           {items.map((i, idx) => (
-            <div key={i.key} className="grid grid-cols-2 gap-2 sm:grid-cols-[1.1fr_1.6fr_.6fr_.6fr_.9fr_.9fr_auto] sm:items-end">
-              <Field label={idx === 0 ? "Marca" : ""} htmlFor={`b${i.key}`}>
-                <NativeSelect id={`b${i.key}`} value={i.brand_id} onChange={(e) => update(i.key, { brand_id: e.target.value })}>
-                  <option value="">Sem marca</option>
-                  {options.brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                </NativeSelect>
-              </Field>
-              <Field label={idx === 0 ? "Descrição" : ""} htmlFor={`d${i.key}`} error={errors[`items.${idx}.description`]}>
-                <Input id={`d${i.key}`} value={i.description} onChange={(e) => update(i.key, { description: e.target.value })} placeholder="Conjunto, vestido, body…" />
-              </Field>
-              <Field label={idx === 0 ? "Tam." : ""} htmlFor={`s${i.key}`}><Input id={`s${i.key}`} value={i.size} onChange={(e) => update(i.key, { size: e.target.value })} placeholder="4" /></Field>
-              <Field label={idx === 0 ? "Qtd." : ""} htmlFor={`q${i.key}`} error={errors[`items.${idx}.quantity`]}>
-                <Input id={`q${i.key}`} inputMode="numeric" value={i.quantity} onChange={(e) => update(i.key, { quantity: e.target.value })} />
-              </Field>
-              <Field label={idx === 0 ? "Preço un." : ""} htmlFor={`p${i.key}`} error={errors[`items.${idx}.unit_price`]}>
-                <Input id={`p${i.key}`} inputMode="decimal" value={i.unit_price} onChange={(e) => update(i.key, { unit_price: e.target.value })} placeholder="0,00" />
-              </Field>
-              <Field label={idx === 0 ? "Custo un." : ""} htmlFor={`c${i.key}`}>
-                <Input id={`c${i.key}`} inputMode="decimal" value={i.unit_cost} onChange={(e) => update(i.key, { unit_cost: e.target.value })} placeholder="opcional" />
-              </Field>
-              <Button type="button" variant="ghost" size="icon" aria-label="Remover item" disabled={items.length === 1}
-                onClick={() => setItems((l) => l.filter((x) => x.key !== i.key))}><Trash2 /></Button>
+            <div key={i.key} className="grid gap-2 border-b border-border pb-3 last:border-0 last:pb-0">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1.4fr_1.6fr_1fr_auto] sm:items-end">
+                {options.products.length > 0 ? (
+                  <Field label="Produto" htmlFor={`pr${i.key}`}>
+                    <NativeSelect id={`pr${i.key}`} value={i.product_id} onChange={(e) => pickProduct(i.key, e.target.value)}>
+                      <option value="">Item avulso (sem cadastro)</option>
+                      {options.products.map((p) => <option key={p.id} value={p.id}>{p.name}{p.sku ? ` · ${p.sku}` : ""}</option>)}
+                    </NativeSelect>
+                  </Field>
+                ) : <div className="hidden sm:block" />}
+                <Field label="Descrição" htmlFor={`d${i.key}`} error={errors[`items.${idx}.description`]}>
+                  <Input id={`d${i.key}`} value={i.description} onChange={(e) => update(i.key, { description: e.target.value })} placeholder="Conjunto, vestido, body…" />
+                </Field>
+                <Field label="Marca" htmlFor={`b${i.key}`}>
+                  <NativeSelect id={`b${i.key}`} value={i.brand_id} onChange={(e) => update(i.key, { brand_id: e.target.value })}>
+                    <option value="">Sem marca</option>
+                    {options.brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  </NativeSelect>
+                </Field>
+                <Button type="button" variant="ghost" size="icon" aria-label="Remover item" disabled={items.length === 1}
+                  onClick={() => setItems((l) => l.filter((x) => x.key !== i.key))}><Trash2 /></Button>
+              </div>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-[1.2fr_.6fr_.6fr_.9fr_.9fr_.9fr]">
+                <Field label="Categoria" htmlFor={`ct${i.key}`}><Input id={`ct${i.key}`} value={i.category} onChange={(e) => update(i.key, { category: e.target.value })} placeholder="Conjuntos" /></Field>
+                <Field label="Tam." htmlFor={`s${i.key}`}><Input id={`s${i.key}`} value={i.size} onChange={(e) => update(i.key, { size: e.target.value })} placeholder="4" /></Field>
+                <Field label="Qtd." htmlFor={`q${i.key}`} error={errors[`items.${idx}.quantity`]}>
+                  <Input id={`q${i.key}`} inputMode="numeric" value={i.quantity} onChange={(e) => update(i.key, { quantity: e.target.value })} />
+                </Field>
+                <Field label="Preço vendido" htmlFor={`p${i.key}`} error={errors[`items.${idx}.unit_price`]}>
+                  <Input id={`p${i.key}`} inputMode="decimal" value={i.unit_price} onChange={(e) => update(i.key, { unit_price: e.target.value })} placeholder="0,00" />
+                </Field>
+                <Field label="Preço de tabela" htmlFor={`l${i.key}`}>
+                  <Input id={`l${i.key}`} inputMode="decimal" value={i.list_price} onChange={(e) => update(i.key, { list_price: e.target.value })} placeholder="opcional" />
+                </Field>
+                <Field label="Custo un." htmlFor={`c${i.key}`}>
+                  <Input id={`c${i.key}`} inputMode="decimal" value={i.unit_cost} onChange={(e) => update(i.key, { unit_cost: e.target.value })} placeholder="opcional" />
+                </Field>
+              </div>
             </div>
           ))}
           <Button type="button" variant="outline" size="sm" onClick={() => setItems((l) => [...l, newItem(++seq.current)])}><Plus />Adicionar item</Button>
-          <p className="text-[12px] text-muted">Informar o custo permite calcular margem e resultado operacional reais.</p>
+          <p className="text-[12px] text-muted">Custo permite calcular margem real; preço de tabela permite medir o desconto dado em cada peça. Itens com produto cadastrado baixam o estoque.</p>
         </div>
       </fieldset>
 
@@ -130,19 +178,35 @@ export function SaleForm({ options, onDone }: { options: QuickOptions; onDone: (
             {Array.from({ length: 12 }, (_, n) => <option key={n + 1} value={n + 1}>{n + 1}x</option>)}
           </NativeSelect>
         </Field>
-        <Field label="Desconto (R$)" htmlFor="discount" error={errors.discount}>
+        <Field label="Desconto na venda (R$)" htmlFor="discount" error={errors.discount}>
           <Input id="discount" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="0,00" />
         </Field>
+        {options.credits.length > 0 && (
+          <>
+            <Field label="Vale-troca" htmlFor="credit" error={errors.credit_return_id} className="sm:col-span-2">
+              <NativeSelect id="credit" value={creditId} onChange={(e) => { setCreditId(e.target.value); setCreditUsed(""); }}>
+                <option value="">Não usar</option>
+                {options.credits.map((c) => <option key={c.return_id} value={c.return_id}>{formatDate(c.return_date)} · {c.customer_name ?? "cliente não identificado"} · saldo {formatBRL(c.balance)}</option>)}
+              </NativeSelect>
+            </Field>
+            {credit && (
+              <Field label="Valor do vale a usar" htmlFor="credit_used" error={errors.credit_used}>
+                <Input id="credit_used" inputMode="decimal" value={creditUsed} onChange={(e) => setCreditUsed(e.target.value)} placeholder={money(Math.min(credit.balance, total))} />
+              </Field>
+            )}
+          </>
+        )}
       </div>
       <Field label="Observações" htmlFor="notes"><Textarea id="notes" name="notes" rows={2} /></Field>
 
       <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-sm">
           <span className="text-muted">Subtotal {formatBRL(subtotal)}</span>
-          <span className="ml-3 text-base font-semibold tabular">Total {formatBRL(total)}</span>
+          {creditValue > 0 && <span className="ml-3 text-muted">Vale {formatBRL(-creditValue)}</span>}
+          <span className="ml-3 text-base font-semibold tabular">{creditValue > 0 ? `A receber ${formatBRL(toReceive)}` : `Total ${formatBRL(total)}`}</span>
         </div>
         <div className="flex gap-2">
-          <Button type="button" variant="outline" onClick={onDone}>Cancelar</Button>
+          {onDone && <Button type="button" variant="outline" onClick={onDone}>Cancelar</Button>}
           <Button type="submit" loading={busy}>Registrar venda</Button>
         </div>
       </div>

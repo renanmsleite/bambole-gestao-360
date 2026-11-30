@@ -26,6 +26,8 @@ export interface CommandCenterData {
   };
   goal: null | { amount: Num; scope: "empresa" | "unidade" };
   working_weekdays: number[];
+  /** Dias de funcionamento do mês pelo calendário real (v0.4.0+). */
+  open_days_month?: string[];
   stock: null | { cost: Num; sale: Num; units: Num; skus: number; missing_cost: number; low: number };
   customers: null | { active: number; total: number; active_days: number };
   campaigns: null | { id: string; name: string; starts_on: string; ends_on: string | null }[];

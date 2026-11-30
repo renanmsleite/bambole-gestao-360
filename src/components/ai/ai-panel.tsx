@@ -6,6 +6,11 @@ import { Textarea } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 type Msg = { role: "user" | "assistant"; content: string };
+const COMERCIAL_SUGGESTIONS = [
+  "O que fazer esta semana para aumentar o ticket médio?",
+  "Quais vendedores e canais precisam de atenção e por quê?",
+  "Estou no ritmo da meta? O que muda se eu não fizer nada?",
+];
 const COMPRAS_SUGGESTIONS = [
   "Quais marcas devo repor agora e quanto cabe no Open to Buy?",
   "Com quais fornecedores vale renegociar prazo ou preço?",
@@ -17,7 +22,7 @@ const SUGGESTIONS = [
   "Quais marcas e canais estão puxando o faturamento?",
 ];
 
-export function AiPanel({ compact, topic = "geral" }: { compact?: boolean; topic?: "geral" | "compras" }) {
+export function AiPanel({ compact, topic = "geral" }: { compact?: boolean; topic?: "geral" | "compras" | "comercial" }) {
   const [messages, setMessages] = React.useState<Msg[]>([]);
   const [input, setInput] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -54,7 +59,7 @@ export function AiPanel({ compact, topic = "geral" }: { compact?: boolean; topic
             <div className="flex items-center gap-2 text-sm font-medium"><Sparkles className="size-4 text-mustard" />Pergunte sobre a operação</div>
             <p className="text-[13px] text-muted">As respostas usam apenas os indicadores reais da Central que você tem permissão para ver. Sem dados lançados, a IA dirá o que falta registrar.</p>
             <div className="grid gap-2">
-              {(topic === "compras" ? COMPRAS_SUGGESTIONS : SUGGESTIONS).map((s) => (
+              {(topic === "compras" ? COMPRAS_SUGGESTIONS : topic === "comercial" ? COMERCIAL_SUGGESTIONS : SUGGESTIONS).map((s) => (
                 <button key={s} onClick={() => send(s)} className="rounded-md border border-border px-3 py-2 text-left text-[13px] hover:bg-surface-2">{s}</button>
               ))}
             </div>

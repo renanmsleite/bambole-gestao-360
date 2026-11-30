@@ -28,7 +28,7 @@ function cellToString(v: unknown): string {
 }
 
 /** Lê o arquivo e devolve linhas com cabeçalhos normalizados. */
-export async function readSpreadsheet(fileName: string, buffer: ArrayBuffer): Promise<RawRow[]> {
+export async function readSpreadsheet(fileName: string, buffer: ArrayBuffer, maxRows: number = MAX_IMPORT_ROWS): Promise<RawRow[]> {
   if (buffer.byteLength > MAX_IMPORT_BYTES) throw new Error("Arquivo maior que 5 MB.");
   const lower = fileName.toLowerCase();
   let rows: RawRow[] = [];
@@ -55,7 +55,7 @@ export async function readSpreadsheet(fileName: string, buffer: ArrayBuffer): Pr
   } else {
     throw new Error("Formato não suportado. Use .csv ou .xlsx.");
   }
-  if (rows.length > MAX_IMPORT_ROWS) throw new Error(`Máximo de ${MAX_IMPORT_ROWS} linhas por importação.`);
+  if (rows.length > maxRows) throw new Error(`Máximo de ${maxRows.toLocaleString("pt-BR")} linhas por importação.`);
   return rows;
 }
 

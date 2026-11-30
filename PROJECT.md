@@ -76,6 +76,13 @@ Navegador ──► Next.js (Vercel)
 - Indicadores devolvem `null` com motivo em `indisponivel` em vez de zero, para a tela e a IA não tirarem conclusões de dados ausentes.
 - Fornecedor ↔ vendas passa pelas marcas: enquanto produtos não tiverem fornecedor próprio, a marca é a ponte.
 
+## Comercial: decisões de modelagem
+- Um único núcleo (`create_sale_core`) cria vendas para registro manual, importação e API; financeiro e estoque acontecem na mesma transação, e as flags `finance_generated`/`stock_applied` impedem estornar o que nunca foi lançado.
+- Inserção direta em `sales` foi bloqueada por RLS para que nenhuma tela ou integração pule o financeiro e o estoque.
+- Devolução é um registro próprio (não edita a venda original), o que preserva a história e permite medir devoluções por vendedor e período.
+- Vale-troca é controlado por saldo da devolução de origem, sem depender de cadastro de cliente.
+- Indicadores devolvem `null` com motivo em `indisponivel`; a interface mostra "Indisponível: motivo".
+
 ## Limitações conhecidas (fase 1)
 
 - **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.

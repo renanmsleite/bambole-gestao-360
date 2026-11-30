@@ -19,9 +19,12 @@
 Fornecedores, representantes, marcas, pedidos com aprovação manual e integração às contas a pagar, entregas, coleções e calendário, negociações, orçamento e Open to Buy, indicadores por fornecedor, sugestões e IA de compras.
 Pendências: importação de pedido por planilha do fornecedor; vínculo item ↔ produto automático (depende do módulo Estoque).
 
-## Fase 2b — Comercial e Agenda
+## Fase 2b — Comercial ✅ (v0.4.0)
+Dashboard, canais, registro e importação de vendas, devoluções/trocas/cancelamentos, metas multidimensionais, calendário real, simulador, inteligência e relatórios.
+Pendências: comissões calculadas; vendas com mais de uma forma de pagamento; conector de API do ERP (depende da escolha do ERP); custo médio automático pelo módulo Estoque.
+
+## Fase 2d — Agenda
 - Pendências do Financeiro: despesas recorrentes automáticas, feriados nos dias úteis, OFX no extrato, antecipação de recebíveis registrada (hoje só simulada), conciliação de cartão em lote via arquivo da operadora
-- Comercial: lista de vendas, edição/cancelamento, trocas e devoluções, metas e comissões por vendedor, **importação de vendas do PDV/ERP atual**
 - Agenda: quadro de tarefas, agenda compartilhada, recorrências
 - Tipos TypeScript gerados do Supabase; testes E2E (Playwright) contra projeto de homologação
 

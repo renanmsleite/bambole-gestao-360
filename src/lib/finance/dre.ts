@@ -5,6 +5,7 @@ export const DRE_LINES: DreLine[] = [
   { key: "receita_bruta", label: "Receita bruta", kind: "total" },
   { key: "descontos", label: "(−) Descontos concedidos", kind: "minus" },
   { key: "impostos", label: "(−) Impostos sobre vendas", kind: "minus" },
+  { key: "devolucoes", label: "(−) Devoluções e estornos", kind: "minus" },
   { key: "receita_liquida", label: "Receita líquida", kind: "total" },
   { key: "cmv", label: "(−) Custo das mercadorias vendidas", kind: "minus", caixaLabel: "(−) Compras de mercadoria pagas" },
   { key: "lucro_bruto", label: "Lucro bruto", kind: "total" },

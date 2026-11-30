@@ -8,12 +8,15 @@ import type { CommandCenterData } from "@/types/command-center";
 import { buildPurchasingAiContext, PURCHASING_AI_RULES } from "@/lib/purchasing/ai-context";
 import { buildPurchaseInsights } from "@/lib/purchasing/insights";
 import type { OpenToBuy, SupplierMetricsResult } from "@/lib/purchasing/types";
+import { buildCommercialAiContext, COMMERCIAL_AI_RULES } from "@/lib/commercial/ai-context";
+import { buildCommercialInsights } from "@/lib/commercial/insights";
+import type { CommercialIntelligence, CommercialOverview } from "@/lib/commercial/types";
 
 export const runtime = "nodejs";
 
 const bodySchema = z.object({
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(4000) })).min(1).max(20),
-  topic: z.enum(["geral", "compras"]).default("geral"),
+  topic: z.enum(["geral", "compras", "comercial"]).default("geral"),
 });
 
 /** Proxy seguro para a Claude API: a chave fica só no servidor. */
@@ -57,6 +60,19 @@ export async function POST(req: NextRequest) {
       pending: (pos.data ?? []).map((p) => ({ code: p.code, status: p.status, total: Number(p.total), expected: p.expected_delivery_date,
         supplier: ((Array.isArray(p.suppliers) ? p.suppliers[0] : p.suppliers) as { name: string } | null)?.name ?? "—" })) });
     rules = PURCHASING_AI_RULES;
+  }
+  if (parsed.data.topic === "comercial") {
+    const { data: canSell } = await supabase.rpc("has_perm", { p_org: m.org_id, p_key: "comercial", p_action: "view" });
+    if (!canSell) return NextResponse.json({ error: "Você não tem acesso ao Comercial." }, { status: 403 });
+    const today = (cc as CommandCenterData).reference.today;
+    const from = new Date(Date.parse(today + "T12:00:00Z") - 89 * 864e5).toISOString().slice(0, 10);
+    const [ov, intel] = await Promise.all([
+      supabase.rpc("get_commercial_overview", { p_org: m.org_id, p_unit: null, p_from: null, p_to: null }),
+      supabase.rpc("get_commercial_intelligence", { p_org: m.org_id, p_unit: null, p_from: from, p_to: today }),
+    ]);
+    const i = (intel.data as CommercialIntelligence | null) ?? null;
+    context += "\n\n" + buildCommercialAiContext((ov.data as CommercialOverview | null) ?? null, i, i ? buildCommercialInsights(i) : []);
+    rules = COMMERCIAL_AI_RULES;
   }
 
   try {
