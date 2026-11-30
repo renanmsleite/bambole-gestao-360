@@ -57,11 +57,11 @@ export default async function MyDayPage({ searchParams }: { searchParams: Promis
   ];
   const hello = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", timeZone: "America/Sao_Paulo" });
   const greet = Number(hello) < 12 ? "Bom dia" : Number(hello) < 18 ? "Boa tarde" : "Boa noite";
-  const longDate = new Date(today + "T12:00:00Z").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  const longDate = new Date(today + "T12:00:00Z").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).replace(/^./, (c) => c.toUpperCase());
   const first = (s.user.name ?? "").split(" ")[0];
   return (
     <div className="grid gap-3">
-      <div><h2 className="text-lg font-semibold">{greet}{first ? `, ${first}` : ""}</h2><p className="text-[13px] capitalize text-muted">{longDate}</p></div>
+      <div><h2 className="text-lg font-semibold">{greet}{first ? `, ${first}` : ""}</h2><p className="text-[13px] text-muted">{longDate}</p></div>
       <div className="grid gap-3 lg:grid-cols-3">
         <Card className="lg:col-span-2"><CardHeader><CardTitle>Tarefas prioritárias</CardTitle><Link href="/agenda/minhas-tarefas" className="text-[12px] underline">todas as minhas</Link></CardHeader>
           <CardContent className="pt-2">{priority.length === 0 ? <p className="text-[13px] text-muted">Nada urgente nem vencendo hoje.</p> : (
