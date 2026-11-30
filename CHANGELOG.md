@@ -23,6 +23,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Metas saíram de Configurações e foram para Comercial › Metas (a meta mensal geral continua alimentando Central, Open to Buy e Planejamento).
 - Vendas não podem mais ser inseridas direto na tabela: só pelas funções que integram financeiro e estoque.
 
+### Corrigido
+- Listas que mostram nomes de usuários (equipe, vendedor na venda, auditoria) vinham vazias em produção: faltava o vínculo `memberships → profiles` usado pela API (migração 0014).
+
 ## [0.3.0] — 29/11/2026 — Compras e Fornecedores
 
 ### Adicionado
