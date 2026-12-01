@@ -227,6 +227,16 @@ Funções: `perm_of` e `notify_perm` (internas), `tg_audit_private`, `employee_i
 
 Funções: `ecommerce_status_group`, `ecommerce_reconcile_order_stock`, `ecommerce_upsert_order` e `ecommerce_stock_to_push` (somente service role), `ecommerce_cart_status`, `get_ecommerce_dashboard`, `library_folder_access` (restrição herdada), `library_file_readable`, `library_file_editable`, `library_path_readable` (política do bucket), `library_norm`, `library_restore_version`, `library_log`.
 
+### Espaço dos Sócios (v0.12.0) — migração `20261201002200_partners.sql`
+- `partner_access` (sócios autorizados; escrita só por `partner_authorize`/`partner_revoke` e pelo gatilho de criação da empresa), `partner_audit` (auditoria do módulo com valores, legível só pelos sócios).
+- `partners` (participação, soma ≤ 100% por gatilho), `partner_movements` (aporte, retirada, pró-labore, distribuição, empréstimo e devolução; vínculo opcional com `financial_entries`).
+- `business_assets` (bens cadastrados).
+- `strategic_objectives`, `strategic_goals` (anual/trimestral/mensal, check do início do período), `kpis`, `kpi_values`, `action_plans` (5W2H), `swot_items`, `growth_projects`.
+- `growth_stages` (semeada com 6 etapas em cada empresa, também nas novas), `decision_log` (gatilho de `reviewed_at`), `expansion_simulations` (`inputs` com as chaves pessimista/base/otimista).
+- `financial_categories` ganhou `partner_kind` (categoria de movimentação de sócio; "Pró-labore" e "Retirada de sócios" marcadas) e `is_marketing`.
+- Funções: `is_partner(org)` (security definer: proprietário ativo + acesso não revogado), `partner_authorize`, `partner_revoke`, `partner_register_movement`, `partner_period_metrics`, `partner_balance_position`, `partner_owner_flows`, `get_partner_panel`, `get_growth_status`. Todas recusam quem não é sócio.
+- RLS: todas as tabelas do módulo com política única por `is_partner(org_id)`; `partner_movements` não permite excluir movimentação vinculada a título.
+
 ## Funções de autorização
 
 | Função | Uso |
@@ -280,6 +290,7 @@ Funções: `ecommerce_status_group`, `ecommerce_reconcile_order_stock`, `ecommer
 | sales_goals | `central.view` ou `configuracoes.metas.view` | `configuracoes.metas.*` |
 | notifications | dono | dono |
 | audit_logs | `configuracoes.auditoria.view` | ninguém |
+| tabelas do Espaço dos Sócios | `is_partner(org)` | `is_partner(org)` (ignora `has_perm`) |
 
 ## Testes
 

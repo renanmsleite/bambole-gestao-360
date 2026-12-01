@@ -539,3 +539,49 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 
 ## 78. Google Drive
 - O vínculo é preparado (identificadores em pastas e arquivos), mas não está ativo. Quando for ativado, usará o escopo `drive.file` e manterá as permissões definidas aqui.
+
+## 79. Espaço dos Sócios: acesso
+- Entra quem é proprietário ativo **e** sócio autorizado. A matriz de permissões (incluindo exceções por pessoa) não concede acesso.
+- Só um sócio autorizado autoriza ou revoga; só proprietários podem ser autorizados; o último sócio autorizado não pode ser revogado. Deixar de ser proprietário ou ser desativado corta o acesso, sem precisar revogar.
+- Na criação de uma empresa, o primeiro proprietário vira sócio autorizado.
+- Todas as leituras e escritas passam pelo banco (RLS e funções com checagem). Alterações e autorizações ficam na auditoria do módulo, visível só aos sócios.
+
+## 80. Movimentações dos sócios
+- Tipos: aporte e empréstimo do sócio à empresa (entradas); retirada, pró-labore, distribuição de lucros e devolução de empréstimo (saídas).
+- Nunca entram no resultado operacional. O pró-labore é despesa no DRE contábil; no painel, o resultado operacional é mostrado antes dele e, separadamente, depois dele.
+- Lançar no Financeiro cria o título em categoria própria (Aporte de sócios e Empréstimo de sócios → captação; Retirada e Distribuição → retirada de sócios; Devolução → amortização; Pró-labore → despesa fixa marcada como pró-labore).
+- Movimentação com título vinculado só é corrigida ou cancelada pelo Financeiro; aqui não pode ser excluída.
+- A soma das participações dos sócios ativos não passa de 100%.
+
+## 81. Painel dos Sócios: cálculos
+- Faturamento consolidado = vendas concluídas da loja (data da venda) − devoluções (data da devolução) + pedidos online pagos ou enviados (data do pedido).
+- Resultado operacional = resultado operacional do DRE por competência + pró-labore + resultado dos pedidos online (receita − custo dos itens − frete real − taxas estimadas).
+- Resultado líquido = resultado líquido do DRE + resultado dos pedidos online.
+- Patrimônio líquido cadastrado = caixa (saldo das contas ativas) + contas a receber em aberto + estoque a custo + bens ativos − contas a pagar em aberto. Não é valuation.
+- Capital de giro = caixa + recebíveis com vencimento em até 12 meses + estoque a custo − contas a pagar com vencimento em até 12 meses.
+- Endividamento = saldo em aberto de títulos de dívidas e renegociações; o percentual compara todas as obrigações com o total de ativos.
+- Investimentos = títulos em categorias do grupo investimento, por competência.
+
+## 82. Planejamento estratégico
+- Metas anuais começam em 1º de janeiro; trimestrais, no primeiro dia do trimestre; mensais, no dia 1. O realizado de metas em curso é parcial até hoje.
+- Metas de faturamento, resultado operacional, margem operacional, ticket médio e pedidos online são calculadas com as regras do §81; "Outra" usa valor manual.
+- Indicadores automáticos mostram os 3 meses fechados e o mês atual; capital de giro e endividamento mostram a posição de hoje. A cor compara com a meta conforme "melhor quando maior/menor".
+- Planos de ação concluídos ficam com 100% de progresso; atrasado = em aberto com prazo vencido.
+
+## 83. Plano de crescimento
+- Etapas configuráveis; padrão de R$ 50 mil, 75 mil, 100 mil, 150 mil, 200 mil e 300 mil mensais.
+- Faturamento comparado = média dos 3 últimos meses fechados. Margem, atendimentos e marketing = último mês fechado. Estoque, capital de giro e equipe ativa = hoje.
+- Atendimentos = vendas da loja + pedidos online + conversas de WhatsApp abertas no mês. Marketing = títulos nas categorias marcadas como marketing.
+- Progresso = média dos indicadores com meta, cada um limitado a 100%. Gargalo = o indicador com meta mais distante. Projeção = crescimento mensal composto dos últimos 6 meses.
+
+## 84. Diário de decisões
+- Só pode ser avaliada (acertou, parcial, não deu certo) com o resultado efetivo descrito. A data da avaliação é registrada automaticamente; voltar para pendente a apaga.
+- O prazo de avaliação não pode ser anterior à decisão. Decisões pendentes com prazo vencido aparecem no painel.
+
+## 85. Simuladores de expansão
+- Cada simulação guarda as premissas dos três cenários (pessimista, base e otimista); valores ausentes ou inválidos voltam ao padrão e negativos viram zero.
+- Mês 0 = investimento com capital próprio; parcelas pela tabela Price a partir do mês seguinte à carência (juros capitalizados na carência); receitas crescem linearmente até o fim da rampa.
+- Payback = primeiro mês a partir do qual o caixa acumulado não volta a ficar negativo. ROI = acumulado no fim do horizonte ÷ maior capital empatado.
+- Estoque: o encalhe é liquidado a custo; a venda se distribui igualmente pelos meses de giro.
+- Financiamento: comprometimento = parcela ÷ geração de caixa; valor máximo = valor presente da parcela-limite (geração × limite %).
+- São estimativas a partir das premissas digitadas, não previsões nem recomendação.

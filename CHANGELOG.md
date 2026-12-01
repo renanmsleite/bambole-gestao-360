@@ -2,6 +2,25 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.12.0] — 01/12/2026 — Espaço dos Sócios
+
+### Adicionado — Espaço dos Sócios (`/socios`)
+- **Acesso exclusivo:** só proprietários ativos que estejam na lista de sócios autorizados (`partner_access`). A matriz de permissões não abre o módulo: um administrador com permissão total, ou um proprietário não autorizado, não vê nada. Um sócio autoriza outro proprietário; o último sócio não pode ser removido; quem deixa de ser proprietário perde o acesso na hora. Proprietários existentes entraram autorizados.
+- **Proteção em três camadas:** layout e ações do servidor checam `is_partner`; todas as tabelas do módulo têm RLS por `is_partner(org_id)`; as funções do painel validam o mesmo antes de calcular. Auditoria própria (`partner_audit`), legível só pelos sócios.
+- **Painel dos Sócios:** faturamento consolidado (loja − devoluções + pedidos online pagos/enviados), resultado operacional antes da remuneração dos sócios, resultado após pró-labore, resultado líquido, patrimônio líquido cadastrado, endividamento, investimentos, capital de giro, aportes, retiradas, pró-labore, distribuições, saldo por sócio, série de 12 meses e seletor de período.
+- **Movimentações dos sócios separadas das despesas:** cadastro de sócios e participações (soma máxima 100%); registro de aporte, retirada, pró-labore, distribuição, empréstimo do sócio e devolução; opção de lançar o título no Financeiro em categorias próprias de sócios (já pago, com conta). Títulos lançados direto no Financeiro em categorias de sócios aparecem no painel como "sem sócio".
+- **Patrimônio e dívidas:** bens cadastrados por categoria (valor de aquisição e atual, alerta de avaliação com mais de 1 ano), posição de caixa, recebíveis, estoque a custo e obrigações; dívidas ativas do Financeiro com saldo em aberto, parcelas restantes e próximo vencimento.
+- **Planejamento estratégico:** objetivos por perspectiva (financeira, clientes, processos, pessoas), metas anuais, trimestrais e mensais com realizado automático (faturamento, resultado, margem, ticket, pedidos online) ou manual, indicadores-chave automáticos ou lançados mês a mês, planos de ação 5W2H, análise SWOT com impacto e várias análises, projetos de crescimento e de expansão vinculados a etapas e simulações.
+- **Plano de crescimento:** jornada configurável, criada com as etapas de R$ 50 mil, 75 mil, 100 mil, 150 mil, 200 mil e 300 mil mensais. Cada etapa tem metas de faturamento, rentabilidade, estoque, capital de giro, capacidade de atendimento, equipe e marketing, comparadas ao retrato atual; progresso, gargalo e meses até a próxima etapa no ritmo dos últimos 6 meses.
+- **Diário de decisões:** decisão, data, contexto, justificativa, dados utilizados, investimento, riscos, resultado esperado, prazo de avaliação e resultado efetivo; avaliação (acertou, parcial, não deu certo) com aviso no painel quando o prazo vence; filtros e etiquetas.
+- **Expansão:** 7 simuladores (ampliação da loja, contratação, nova unidade, aumento de estoque, marketing, e-commerce e necessidade de financiamento) com cenários pessimista, base e otimista e premissas editáveis, resultado recalculado na hora: investimento, parcela Price, resultado mensal maduro, ponto de equilíbrio, payback, maior necessidade de caixa, ROI, caixa acumulado em gráfico e alertas. O de financiamento calcula o comprometimento da geração de caixa e o valor máximo que cabe no limite.
+
+### Banco
+- Migração `20261201002200_partners.sql`.
+
+### Testes
+- `tests/db/partners.test.ts` (12) e `tests/unit/partners.test.ts` (9). Suíte: 327 testes em 25 arquivos.
+
 ## [0.11.0] — 01/12/2026 — E-commerce (Tray) e Biblioteca Bambolê
 
 ### Adicionado — E-commerce (`/ecommerce`)

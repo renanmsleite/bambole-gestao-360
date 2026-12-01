@@ -77,8 +77,15 @@ Pendências:
 - Consolidar o faturamento online nos painéis gerais (Central de Comando e Comercial), que hoje mostram só as vendas registradas na loja.
 - Google Drive (OAuth `drive.file`) e busca no conteúdo de PDFs.
 
-## Fase 5 — Sócios e Relatórios
-- Espaço dos Sócios, Relatórios exportáveis (PDF/Excel)
+## Fase 5c — Espaço dos Sócios ✅ (v0.12.0)
+- Acesso exclusivo de proprietários autorizados, protegido no banco
+- Painel consolidado, movimentações dos sócios separadas, patrimônio e dívidas
+- Planejamento estratégico (objetivos, metas, KPIs, 5W2H, SWOT, projetos), jornada de crescimento, diário de decisões
+- 7 simuladores de expansão com três cenários
+- Próximos: atas de reunião de sócios, valuation, exigir verificação em duas etapas para sócios, relatório anual em PDF
+
+## Fase 5 — Relatórios
+- Relatórios exportáveis (PDF/Excel)
 
 ## Débitos técnicos rastreados
 - Limite de requisições na rota de IA

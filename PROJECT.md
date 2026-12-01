@@ -141,6 +141,14 @@ Navegador ──► Next.js (Vercel)
 - **Biblioteca com permissão no armazenamento.** O bucket geral de anexos é legível por qualquer membro da empresa; a Biblioteca usa um bucket próprio cuja política pergunta ao banco, versão a versão. A restrição de pasta é herdada (calculada pelo caminho até a raiz), e a privacidade do arquivo é uma camada extra.
 - **Histórico pelo banco.** Gatilhos registram as alterações. Downloads e visualizações são registrados pela função que gera o link temporário.
 
+## Espaço dos Sócios: decisões
+- **Autorização própria, fora da matriz de permissões.** `has_perm` libera tudo para proprietários e aceita exceções por pessoa; para informações patrimoniais isso é largo demais. `is_partner` exige papel de proprietário **e** autorização explícita, e cada tabela do módulo usa só ela.
+- **Movimentações dos sócios ficam fora do resultado.** Podem ser só registradas ou também lançadas no Financeiro (categorias próprias), para baixar o caixa de verdade. O pró-labore é despesa contábil, então o painel mostra o resultado operacional antes e depois dele.
+- **Consolidação loja + online calculada no banco** (`partner_period_metrics`), reaproveitando o `dre_period` do Financeiro, para que painel, metas, indicadores e jornada usem a mesma conta.
+- **Patrimônio "cadastrado", não valuation.** Soma o que está no sistema; a tela deixa isso explícito.
+- **Simuladores como funções puras** (`src/lib/partners/simulators.ts`), testadas; o banco guarda só as premissas.
+- **Limitação:** títulos de retirada lançados no Financeiro continuam visíveis para quem tem acesso ao Financeiro (é preciso pagá-los); os totais, o patrimônio e a estratégia ficam só no módulo.
+
 ## Limitações conhecidas (fase 1)
 
 - **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.
