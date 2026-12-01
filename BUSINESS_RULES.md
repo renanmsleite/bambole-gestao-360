@@ -489,3 +489,53 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 - Modelos agendados geram a execução do dia uma única vez, ao abrir a tela ou pelo cron diário. Modelos sob demanda são iniciados por alguém.
 - Executa o responsável ou a gestão. Sem responsável, qualquer pessoa da equipe executa. Os itens seguem o modelo, e cada item marcado registra autor e horário.
 - Concluir exige todos os itens obrigatórios. "Não realizado" exige motivo. Um checklist encerrado só é reaberto pela gestão. Fica atrasado quando passa do horário-limite sem ser concluído.
+
+## 69. E-commerce: plataforma e conexão
+- A loja virtual roda na Tray. A conexão exige um aplicativo liberado pela Tray (`consumer_key` e `consumer_secret`), configurado no servidor. Sem ele, a tela de Integrações mostra os passos e nenhum botão de conexão.
+- Os tokens ficam só no servidor e são renovados automaticamente. Se a renovação falhar, a conexão vira "expirada" e é preciso autorizar de novo.
+- Só quem tem `ecommerce.integracoes` (editar) conecta, sincroniza, publica ou desconecta. Desconectar apaga os tokens e mantém os dados já sincronizados.
+
+## 70. Anúncios e conteúdo
+- Um anúncio agrupa variações (produtos do estoque) de um modelo. Um produto pertence a no máximo um anúncio.
+- **Nada além do cadastro:** o assistente usa só os fatos cadastrados. Frases com tecido, composição, medidas, peso ou percentuais sem fonte são removidas. Características precisam citar a chave do fato de origem e repetir o seu conteúdo. Relacionados só podem vir do catálogo.
+- Sugestões não alteram o anúncio: a pessoa escolhe os campos a aplicar. A tela de Descrições aponta textos com informação técnica para conferir na etiqueta.
+- Limites de SEO: título até 60 caracteres (máximo de 70 no banco), meta description de 70 a 155 (máximo de 160), URL sem acentos e única.
+
+## 71. Fotos de produto
+- Padrão: 1000×1000 px, JPEG, fundo branco, nome `modelo-cor-NN.jpg`. O servidor lê as dimensões e recusa fora do padrão. Cada anúncio tem uma capa.
+- Fotos ficam em armazenamento privado. Ao publicar na Tray, a loja recebe links temporários (15 minutos) para baixar até 6 fotos no padrão.
+
+## 72. Pedidos online e estoque
+- Os pedidos vêm da Tray (sincronização e notificações) e não são editados aqui, exceto custo real do frete e rastreio.
+- Grupos de status configuráveis: pago, enviado e cancelado. Fora deles, o pedido fica como "aguardando" (status com "AGUARDANDO") ou "outro".
+- Com a unidade de estoque da loja virtual definida: o pedido pago/enviado baixa o estoque uma única vez, e o cancelamento depois da baixa estorna. Sem unidade definida, nada é movimentado.
+- Vínculo dos itens com o estoque: variação da Tray, depois produto da Tray, depois SKU ou código de barras. Itens sem vínculo não movimentam estoque e aparecem como alerta.
+- Depois que o estoque foi baixado, os itens do pedido não são substituídos por sincronizações seguintes.
+
+## 73. Estoque publicado
+- Valor publicado = saldo da unidade configurada − reserva de segurança, nunca negativo. Só são enviadas as variações cujo valor mudou desde o último envio. O envio é manual, ou diário se a opção estiver ligada.
+
+## 74. Indicadores do e-commerce
+- Faturamento, pedidos e ticket médio: pedidos nos grupos pago e enviado, pela data do pedido.
+- Conversão = pedidos pagos nos dias com sessões registradas ÷ sessões registradas. A Tray não fornece tráfego; sem sessões registradas, a conversão não é calculada.
+- Abandono = carrinhos sem pedido após N horas (padrão 24) ÷ (abandonados + convertidos), pelo primeiro registro do carrinho.
+- Rentabilidade = receita − custo dos produtos (do pedido ou do cadastro) − custo real do frete − taxas estimadas. Fica marcada como parcial quando falta algum custo.
+
+## 75. Cupons
+- Códigos com 3 a 30 caracteres (letras, números, `-` e `_`). Percentual até 100%. A validade final não pode ser anterior à inicial.
+- Publicar cria ou atualiza o cupom na Tray. Restrições por produto, categoria ou cliente ficam no painel da Tray. Os usos contam os pedidos pagos com o código.
+
+## 76. Biblioteca: permissões efetivas
+- Ver a Biblioteca exige a permissão `biblioteca`. Pasta restrita: só proprietários, quem tem `biblioteca.gestao`, quem criou a pasta e os perfis ou pessoas liberados. A restrição vale para todas as subpastas; se houver mais de uma pasta restrita no caminho, a pessoa precisa ser liberada em todas.
+- Arquivo privado: além do acesso à pasta, só o responsável, as pessoas escolhidas, proprietários e a gestão.
+- A regra é aplicada pelo banco e pela política do armazenamento. Uma URL de arquivo sem permissão não abre.
+- Criar exige `biblioteca` (criar). Editar exige `biblioteca` (editar) ou ser o responsável. Excluir exige `biblioteca` (excluir). Alterar a privacidade de um arquivo: o responsável ou a gestão. Alterar as permissões de uma pasta: quem a criou ou a gestão.
+- Uma pasta não pode ficar dentro dela mesma, e só pode ser excluída vazia.
+
+## 77. Biblioteca: versões e histórico
+- Cada envio cria uma nova versão numerada, e a última fica como atual. Restaurar uma versão anterior a torna atual sem apagar nenhuma. Versões não são editadas nem excluídas individualmente; somem só com a exclusão do arquivo.
+- O histórico é gravado pelo banco e registra: envio, edição (campos alterados), nova versão, restauração, movimentação, arquivamento, reativação, exclusão, mudança de permissão, download e visualização.
+- Tipos bloqueados: executáveis, scripts e HTML. SVG é aceito só para download. O limite é de 100 MB por arquivo.
+
+## 78. Google Drive
+- O vínculo é preparado (identificadores em pastas e arquivos), mas não está ativo. Quando for ativado, usará o escopo `drive.file` e manterá as permissões definidas aqui.

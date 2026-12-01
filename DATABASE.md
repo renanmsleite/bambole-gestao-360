@@ -207,6 +207,26 @@ Funções: `next_occurrence`, `task_visible`, `is_member_of`, `process_due_remin
 
 Funções: `perm_of` e `notify_perm` (internas), `tg_audit_private`, `employee_is_me`, `my_employee`, `get_timesheet`, `compute_commissions`, `close_commission`, `reopen_commission`, `get_team_performance`, `track_visible`, `get_assessment`, `submit_assessment`, `hr_doc_visible` (também usada na política do bucket), `announcement_for`, `can_run_checklist`, `start_checklist`, `generate_checklist_runs` (cron).
 
+### E-commerce e Biblioteca (v0.11.0) — migração `20261201002100_ecommerce_library.sql`
+| Tabela | Conteúdo |
+|---|---|
+| `ecommerce_settings` | loja, unidade de estoque, reserva, status pagos/enviados/cancelados, taxas por forma de pagamento, horas para abandono, envio automático |
+| `ecommerce_connections` | estado da conexão com a Tray (sem tokens) |
+| `ecommerce_credentials`, `ecommerce_oauth_states` | tokens e estados OAuth; RLS sem políticas (só o service role) |
+| `ecommerce_categories` | categorias com SEO e código na Tray |
+| `ecommerce_products`, `ecommerce_product_variants` | anúncios (conteúdo, SEO, características, relacionados) e vínculo com os produtos do estoque e as variações da Tray |
+| `ecommerce_photos` | fotos (dimensões; `standard_ok` calculado para 1000×1000), capa e ordem; bucket privado `ecommerce-photos` |
+| `ecommerce_ai_suggestions` | sugestões com os fatos usados e os avisos da checagem |
+| `ecommerce_orders`, `ecommerce_order_items` | pedidos normalizados (grupo de status, taxa estimada, custo real do frete, rastreio, baixa de estoque) e itens vinculados |
+| `ecommerce_carts`, `ecommerce_coupons`, `ecommerce_traffic` | carrinhos, cupons, sessões por dia |
+| `ecommerce_sync_runs`, `ecommerce_webhook_events` | histórico de sincronizações e notificações |
+| `library_folders` | árvore de pastas; restrição por perfil ou pessoa; vínculo futuro com o Drive |
+| `library_files` | metadados (categoria, departamento, marca, campanha, data, etiquetas, responsável, privacidade, versão atual, `search_norm`) |
+| `library_file_versions` | versões numeradas; bucket privado `library` (`org/arquivo/…`) |
+| `library_activity` | histórico de alterações, acessos e permissões |
+
+Funções: `ecommerce_status_group`, `ecommerce_reconcile_order_stock`, `ecommerce_upsert_order` e `ecommerce_stock_to_push` (somente service role), `ecommerce_cart_status`, `get_ecommerce_dashboard`, `library_folder_access` (restrição herdada), `library_file_readable`, `library_file_editable`, `library_path_readable` (política do bucket), `library_norm`, `library_restore_version`, `library_log`.
+
 ## Funções de autorização
 
 | Função | Uso |

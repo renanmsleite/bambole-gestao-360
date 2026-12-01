@@ -69,3 +69,6 @@ export function parseBRL(input: string | number | null | undefined): number | nu
   const n = Number(s);
   return Number.isFinite(n) ? n : null;
 }
+
+/** Instante de "agora menos N horas" em ISO (fora do render dos componentes). */
+export function isoHoursAgo(hours: number): string { return new Date(Date.now() - hours * 3_600_000).toISOString(); }

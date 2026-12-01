@@ -68,9 +68,17 @@ Pendências:
 - Exportar os dados do titular (portabilidade LGPD) e definir prazos de retenção após o desligamento.
 - Fotos nos itens de checklist (ex.: vitrine), com armazenamento privado.
 
-## Fase 5 — E-commerce, Biblioteca, Sócios e Relatórios
-- Integração com voudebambole.com.br (pedidos, catálogo, estoque)
-- Biblioteca (documentos com permissão), Espaço dos Sócios, Relatórios exportáveis (PDF/Excel)
+## Fase 5b — E-commerce (Tray) e Biblioteca ✅ (v0.11.0)
+Integração preparada com a API oficial da Tray (OAuth, pedidos, estoque, catálogo, categorias, cupons, carrinhos e notificações), conteúdo com IA restrita ao cadastro, fotos 1000×1000, indicadores, e a Biblioteca com permissões efetivas no armazenamento, versões e histórico.
+Pendências:
+- **Ativar a Tray:** cadastro de parceiro, aplicativo com as URLs de retorno e notificação, e as chaves na Vercel. Sem isso, nada sincroniza.
+- Envio automático do SEO à Tray (confirmar o formato do campo de metatags do produto na API).
+- Carrinho abandonado com dados do cliente: a listagem `/carts` da Tray devolve só a sessão; avaliar o recurso nativo da Tray.
+- Consolidar o faturamento online nos painéis gerais (Central de Comando e Comercial), que hoje mostram só as vendas registradas na loja.
+- Google Drive (OAuth `drive.file`) e busca no conteúdo de PDFs.
+
+## Fase 5 — Sócios e Relatórios
+- Espaço dos Sócios, Relatórios exportáveis (PDF/Excel)
 
 ## Débitos técnicos rastreados
 - Limite de requisições na rota de IA

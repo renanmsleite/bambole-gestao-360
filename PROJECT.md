@@ -132,6 +132,15 @@ Navegador ──► Next.js (Vercel)
 - **Comissão congelada no fechamento.** Recálculos posteriores (venda cancelada, devolução tardia) não mudam um mês fechado; para isso é preciso desfazer, e só antes do pagamento.
 - **Permissões continuam num só lugar.** A Equipe sugere o perfil por cargo, mas quem concede o acesso é Configurações.
 
+## E-commerce e Biblioteca: decisões
+- **Plataforma verificada, não presumida.** A assinatura da página do voudebambole.com.br confirmou a Tray. O cliente segue a documentação oficial: autenticação, paginação de 50 e limite de 180 requisições por minuto, controlado com intervalo mínimo entre chamadas.
+- **Tokens fora do alcance do navegador.** Ficam numa tabela com RLS e sem políticas, lida só pelo service role. O retorno do OAuth é validado por estado aleatório (cookie httpOnly e hash no banco, válido por 15 minutos) e pela coincidência entre a loja informada e o endereço da API.
+- **Normalização em TypeScript, regra no banco.** O JSON da Tray é convertido por funções puras testadas. Vínculo de itens, grupo de status e baixa ou estorno de estoque ficam numa função SQL idempotente, que usa o mesmo núcleo `apply_stock` das vendas.
+- **IA com fatos, não com criatividade técnica.** O prompt proíbe inventar, e uma checagem determinística remove o que escapar. Sem chave da IA, o mesmo fluxo funciona por regras.
+- **Fotos convertidas no navegador e conferidas no servidor.** Isso evita o limite de corpo de requisição da Vercel, e o servidor lê as dimensões reais antes de aceitar.
+- **Biblioteca com permissão no armazenamento.** O bucket geral de anexos é legível por qualquer membro da empresa; a Biblioteca usa um bucket próprio cuja política pergunta ao banco, versão a versão. A restrição de pasta é herdada (calculada pelo caminho até a raiz), e a privacidade do arquivo é uma camada extra.
+- **Histórico pelo banco.** Gatilhos registram as alterações. Downloads e visualizações são registrados pela função que gera o link temporário.
+
 ## Limitações conhecidas (fase 1)
 
 - **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.

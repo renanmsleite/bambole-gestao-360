@@ -2,6 +2,61 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.11.0] — 01/12/2026 — E-commerce (Tray) e Biblioteca Bambolê
+
+### Adicionado — E-commerce (`/ecommerce`)
+- **Plataforma identificada:** o voudebambole.com.br roda na **Tray** (Commerce Suite). A integração segue a API oficial: OAuth do aplicativo (`POST {api}/auth`, renovação por `refresh_token`), `access_token` em todas as chamadas, limite de 180 requisições/min e listagens paginadas de 50 em 50.
+- **13 ambientes:** Painel, Produtos, Fotografias, Descrições, SEO, Categorias, Pedidos, Pagamentos, Envios, Cupons, Carrinhos abandonados, Relatórios e Integrações.
+- **Anúncios:**
+  - Agrupam as variações de um modelo do estoque (cor e tamanho), criados um a um ou em lote pelo campo Modelo.
+  - Cada anúncio tem nome, descrição curta e completa, características, título SEO, meta description, URL amigável, palavras-chave, categoria, produtos relacionados, status e prévia de como aparece no Google.
+- **Assistente de conteúdo com IA:**
+  - Sugere nome, descrição, título SEO, meta description, características e produtos relacionados usando **apenas os dados cadastrados** (nome, marca, categoria, cores, tamanhos, coleção e descrição registrada).
+  - Uma checagem no servidor remove frases que citem tecido, composição, medidas, peso ou percentuais sem fonte; descarta características sem correspondência no cadastro e relacionados fora do catálogo; corta título e meta nos tamanhos ideais.
+  - Os avisos de remoção aparecem na tela. Nada é gravado sem a escolha explícita dos campos.
+  - Sem chave da Anthropic, a sugestão é montada por regras a partir dos mesmos fatos.
+- **Ferramenta de fotos 1000×1000:**
+  - Converte no navegador, com enquadramento "inteira com margem" ou "preencher com foco", fundo branco, JPEG a 88% e nome padronizado (`modelo-cor-01.jpg`), e avisa sobre baixa resolução.
+  - Permite baixar a versão convertida.
+  - O servidor confere as dimensões de cada arquivo antes de aceitar.
+  - A galeria tem capa, ordem e texto alternativo.
+- **Pedidos:**
+  - Sincronização pela visão completa da Tray e pelas notificações (webhook), com grupos de status configuráveis.
+  - Baixa de estoque pelo núcleo `apply_stock` quando o pedido fica pago e estorno se for cancelado depois, sem duplicar.
+  - Vínculo dos itens com o estoque pela variação, pelo produto ou pelo SKU, e alerta para itens sem vínculo.
+  - Página do pedido com lucro bruto estimado.
+- **Pagamentos:** totais por forma de pagamento, taxas estimadas (percentual configurável por forma) e lista de pedidos aguardando pagamento.
+- **Envios:** fila de pedidos pagos sem rastreio, custo real do frete (base da rentabilidade), comparação entre frete cobrado e custo real, e envio do rastreio à Tray.
+- **Cupons:** cadastro, publicação e atualização na Tray, importação dos cupons existentes, e usos e receita por cupom a partir dos pedidos pagos.
+- **Carrinhos:** sessões sincronizadas, conversão marcada quando chega um pedido da mesma sessão, taxa de abandono e registro de contato.
+- **Indicadores:** faturamento online, ticket médio, pedidos, conversão (com as sessões registradas a partir do Google Analytics), abandono de carrinho, custo de envio, rentabilidade (receita − custo dos produtos − frete real − taxas, marcada como parcial quando falta custo) e produtos mais vendidos. Os relatórios comparam com o período anterior.
+- **Sincronização de estoque:** a loja publica na Tray o saldo da unidade configurada menos uma reserva de segurança, apenas para as variações que mudaram. É manual por padrão, com opção de envio diário automático.
+- **Integrações:** passo a passo de ativação, conexão OAuth com proteção por estado (cookie e hash no banco), tokens só no servidor, renovação automática, importação de catálogo, categorias, cupons e carrinhos, histórico de sincronizações e de notificações. O cron diário sincroniza os pedidos de cada loja conectada.
+- Botão para criar as categorias do menu atual do site (Bebê, Menina, Menino, Futebol, Saída Maternidade, Acessórios, Brinquedos, Unissex).
+
+### Adicionado — Biblioteca Bambolê (`/biblioteca`)
+- **Estrutura e organização:**
+  - Pastas em árvore, com uma estrutura sugerida em que Contratos e Notas fiscais nascem restritos a administradores e financeiro.
+  - 17 categorias (logos, identidade visual, fotos da loja e de produtos, artes, vídeos, roteiros, copys, catálogos, contratos, documentos, notas fiscais, embalagens, etiquetas, manuais, treinamentos e outros).
+  - Organização por departamento, pasta, categoria, marca, campanha, data, etiquetas e responsável.
+- **Pesquisa e acesso:**
+  - Pesquisa sem acento por título, descrição, etiquetas e nome do arquivo.
+  - Pré-visualização de imagem, PDF, vídeo, áudio e texto.
+  - Download por link temporário de 60 segundos.
+  - Envio de vários arquivos de uma vez, até 100 MB cada; executáveis, scripts e páginas HTML são bloqueados.
+- **Versões:** numeradas, com nota do que mudou; é possível restaurar qualquer versão como atual.
+- **Permissões efetivas:** pasta restrita por perfil ou por pessoa, herdada pelas subpastas, e arquivo privado (responsável e pessoas escolhidas). A regra vale **no armazenamento**: a política do bucket privado `library` pergunta ao banco, a cada leitura, se a pessoa pode ver aquela versão.
+- **Histórico de alterações** gravado por gatilhos: envio, edição (com os campos alterados), nova versão, restauração, movimentação, arquivamento, exclusão, mudança de permissão, download e visualização.
+- **Google Drive:** colunas de vínculo já criadas e passos de ativação documentados (OAuth com escopo `drive.file`). Nenhum botão aparece enquanto a integração não estiver configurada.
+
+### Segurança
+- Novas permissões: `ecommerce.integracoes` e `biblioteca.gestao`.
+- Tokens da Tray em tabela sem políticas de acesso (só o service role a lê).
+- As funções de importação de pedido e de estoque a publicar só podem ser executadas pelo service role.
+- O webhook é protegido por token comparado em tempo constante e identifica a loja pelo `seller_id`.
+- Minimização (LGPD): dos pedidos online ficam nome, e-mail, cidade e UF. CPF, telefone e endereço completo continuam só na Tray.
+- Fotos de produto em bucket privado; a Tray recebe links temporários na publicação.
+
 ## [0.10.0] — 01/12/2026 — Gestão de Pessoas e Produtividade da Equipe
 
 ### Adicionado

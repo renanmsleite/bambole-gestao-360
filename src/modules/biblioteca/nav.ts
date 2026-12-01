@@ -1,0 +1,3 @@
+export const LIB_NAV = [["/biblioteca", "Arquivos"], ["/biblioteca/atividade", "Histórico de alterações"], ["/biblioteca/integracoes", "Integrações"]] as const;
+export const ACTION_LABEL: Record<string, string> = { criado: "enviou", editado: "editou", nova_versao: "enviou nova versão de", versao_restaurada: "restaurou versão de", movido: "moveu", arquivado: "arquivou",
+  reativado: "reativou", excluido: "excluiu", baixado: "baixou", visualizado: "visualizou", permissao: "alterou permissões de", pasta_criada: "criou a pasta", pasta_editada: "editou a pasta", pasta_excluida: "excluiu a pasta" };
