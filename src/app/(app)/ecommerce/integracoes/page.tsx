@@ -9,8 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { loadConnection } from "@/modules/ecommerce/queries";
-import { EcomFormButton } from "@/modules/ecommerce/ui/form";
-import { SimpleAction, SyncButton } from "@/modules/ecommerce/ui/controls";
+import { SettingsButton, SimpleAction, SyncButton } from "@/modules/ecommerce/ui/controls";
 
 export const metadata: Metadata = { title: "Integrações do e-commerce" };
 const ERR: Record<string, string> = { permissao: "Sem permissão de integração.", config: "Faltam as chaves do aplicativo Tray (TRAY_CONSUMER_KEY e TRAY_CONSUMER_SECRET) ou a service role no servidor.",
@@ -63,14 +62,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
           </ol></CardContent></Card>
       </div>
       <Card><CardHeader><CardTitle>Configurações</CardTitle>
-        {can(P, "ecommerce.integracoes", "edit") && <EcomFormButton action="settings" title="Configurações da loja virtual" row={st ? { ...st, id: s.org.id, paid_statuses: (st.paid_statuses as string[]).join("\n"), shipped_statuses: (st.shipped_statuses as string[]).join("\n"), canceled_statuses: (st.canceled_statuses as string[]).join("\n"), payment_fees: fees } as unknown as Record<string, unknown> & { id: string } : null}
-          defaults={{ stock_reserve: 0, cart_abandon_hours: 24, paid_statuses: "A ENVIAR\nENVIADO\nFINALIZADO\nENTREGUE\nPEDIDO PAGO", shipped_statuses: "ENVIADO\nFINALIZADO\nENTREGUE", canceled_statuses: "CANCELADO\nPEDIDO CANCELADO", store_url: "https://www.voudebambole.com.br" }}
-          fields={[{ name: "store_url", label: "Endereço da loja" }, { name: "stock_unit_id", label: "Unidade de estoque da loja virtual", type: "select", allowEmpty: true, options: s.units.map((u) => [u.id, u.name]), hint: "Pedidos pagos baixam o estoque desta unidade e o saldo dela é publicado na Tray." },
-            { name: "stock_reserve", label: "Reserva de segurança (unidades)", type: "number", hint: "Publica saldo − reserva, para não vender o que a loja física pode vender antes." },
-            { name: "cart_abandon_hours", label: "Carrinho abandonado após (horas)", type: "number" }, { name: "auto_stock_push", label: "Enviar estoque automaticamente (cron diário)", type: "checkbox" },
-            { name: "payment_fees", label: "Taxas por forma de pagamento (uma por linha: Nome = %)", type: "textarea", rows: 4, hint: "Use o nome exato que aparece nos pedidos (ex.: Pix = 0,99)." },
-            { name: "paid_statuses", label: "Status considerados pagos", type: "textarea", rows: 4 }, { name: "shipped_statuses", label: "Status considerados enviados", type: "textarea", rows: 3 },
-            { name: "canceled_statuses", label: "Status de cancelamento", type: "textarea", rows: 2 }]} trigger={<Button size="sm" variant="outline">Editar</Button>} />}</CardHeader>
+        {can(P, "ecommerce.integracoes", "edit") && <SettingsButton units={s.units} row={st ? { ...st, id: s.org.id, paid_statuses: (st.paid_statuses as string[]).join("\n"), shipped_statuses: (st.shipped_statuses as string[]).join("\n"), canceled_statuses: (st.canceled_statuses as string[]).join("\n"), payment_fees: fees } : null} />}</CardHeader>
         <CardContent className="grid gap-1 pt-0 text-[13px]">
           <span>Unidade de estoque: <b>{s.units.find((u) => u.id === st?.stock_unit_id)?.name ?? "não definida (pedidos não baixam estoque)"}</b> · reserva {String(st?.stock_reserve ?? 0)} · envio automático {st?.auto_stock_push ? "ligado" : "desligado"}</span>
           <span className="text-muted">Status pagos: {((st?.paid_statuses as string[]) ?? []).join(", ") || "padrão"} · cancelados: {((st?.canceled_statuses as string[]) ?? []).join(", ") || "padrão"}</span>

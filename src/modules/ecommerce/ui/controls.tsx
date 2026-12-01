@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import type { ActionResult } from "@/lib/actions";
 import { FACT_LABEL } from "@/lib/ecommerce/content";
 import * as A from "@/modules/ecommerce/actions";
+import { EcomFormButton, type EcomField } from "@/modules/ecommerce/ui/form";
 
 function useRun() {
   const router = useRouter();
@@ -124,4 +125,19 @@ export function AiAssistant({ listingId, pending, titles }: { listingId: string;
       </div>}
     </div>
   );
+}
+
+/** Formulário de configurações montado no cliente (recebe só dados simples do servidor). */
+export function SettingsButton({ units, row }: { units: { id: string; name: string }[]; row: Record<string, unknown> | null }) {
+  const fields: EcomField[] = [
+    { name: "store_url", label: "Endereço da loja" },
+    { name: "stock_unit_id", label: "Unidade de estoque da loja virtual", type: "select", allowEmpty: true, options: units.map((u) => [u.id, u.name]), hint: "Pedidos pagos baixam o estoque desta unidade e o saldo dela é publicado na Tray." },
+    { name: "stock_reserve", label: "Reserva de segurança (unidades)", type: "number", hint: "Publica saldo menos a reserva, para não vender o que a loja física pode vender antes." },
+    { name: "cart_abandon_hours", label: "Carrinho abandonado após (horas)", type: "number" }, { name: "auto_stock_push", label: "Enviar estoque automaticamente (cron diário)", type: "checkbox" },
+    { name: "payment_fees", label: "Taxas por forma de pagamento (uma por linha: Nome = %)", type: "textarea", rows: 4, hint: "Use o nome exato que aparece nos pedidos (ex.: Pix = 0,99)." },
+    { name: "paid_statuses", label: "Status considerados pagos", type: "textarea", rows: 4 }, { name: "shipped_statuses", label: "Status considerados enviados", type: "textarea", rows: 3 },
+    { name: "canceled_statuses", label: "Status de cancelamento", type: "textarea", rows: 2 },
+  ];
+  const defaults = { stock_reserve: 0, cart_abandon_hours: 24, paid_statuses: "A ENVIAR\nENVIADO\nFINALIZADO\nENTREGUE\nPEDIDO PAGO", shipped_statuses: "ENVIADO\nFINALIZADO\nENTREGUE", canceled_statuses: "CANCELADO\nPEDIDO CANCELADO", store_url: "https://www.voudebambole.com.br" };
+  return <EcomFormButton action="settings" title="Configurações da loja virtual" row={row as (Record<string, unknown> & { id: string }) | null} defaults={defaults} fields={fields} trigger={<Button size="sm" variant="outline">Editar</Button>} />;
 }
