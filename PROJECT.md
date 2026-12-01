@@ -123,6 +123,15 @@ Navegador ──► Next.js (Vercel)
 - **Notificações honestas.** No app são reais; e-mail e push não aparecem como opção enquanto não houver infraestrutura.
 - **Google Calendar em duas etapas.** Agora, feed ICS de leitura com token cujo hash fica no banco; depois, OAuth para escrita.
 
+## Gestão de Pessoas: decisões
+- **Dados confidenciais em tabelas separadas** (`employee_private`, `employee_compensation`), em vez de colunas na ficha. O RLS do Postgres funciona por linha, não por coluna; separar é o jeito de a equipe ver o diretório sem ver CPF ou salário.
+- **Auditoria sem valores** nessas tabelas e em documentos e avaliações. Os logs de auditoria são lidos por quem administra, e não podem virar um vazamento.
+- **Bucket próprio para documentos.** O bucket de anexos geral permite leitura a qualquer membro da empresa. Documentos de RH exigem política por documento (`hr_doc_visible`).
+- **Jornada imutável.** Correção é um novo registro com motivo, e anulação mantém o original. A tela não se apresenta como ponto oficial.
+- **Gabarito fora do alcance do navegador.** Prova servida sem a resposta e corrigida por função no banco.
+- **Comissão congelada no fechamento.** Recálculos posteriores (venda cancelada, devolução tardia) não mudam um mês fechado; para isso é preciso desfazer, e só antes do pagamento.
+- **Permissões continuam num só lugar.** A Equipe sugere o perfil por cargo, mas quem concede o acesso é Configurações.
+
 ## Limitações conhecidas (fase 1)
 
 - **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.

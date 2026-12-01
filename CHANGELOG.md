@@ -2,6 +2,54 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.10.0] — 01/12/2026 — Gestão de Pessoas e Produtividade da Equipe
+
+### Adicionado
+- **Módulo Equipe** (`/equipe`), com 15 seções: visão geral, colaboradores, cargos e permissões, escalas, jornada, folgas e férias, desempenho comercial, comissões, metas, Universidade Bambolê, avaliações, documentos, comunicados, checklists e tarefas (que levam às tarefas da equipe na Agenda).
+- **Ficha do colaborador:**
+  - Dados profissionais, cargo e responsabilidades, gestor direto e vínculo com o usuário da plataforma e com o vendedor do Comercial.
+  - Metas, histórico de desempenho (faturamento dos últimos 12 meses e avaliações), documentos autorizados, ausências e tarefas abertas.
+  - Dados pessoais e remuneração em blocos separados e restritos.
+  - Botão para criar as fichas a partir dos usuários já cadastrados.
+- **Cargos** com responsabilidades e perfil de acesso sugerido. O painel de permissões aponta para a matriz de Configurações, que continua sendo o único lugar onde as permissões são definidas.
+- **Escalas:** grade semanal com turnos, folgas e treinamentos; bloqueio de sobreposição; total de horas da semana comparado com a carga prevista; botão "copiar semana anterior"; ausências aprovadas aparecem na grade.
+- **Controle administrativo de jornada:**
+  - A pessoa registra a própria entrada, intervalo e saída, sempre com o horário do servidor e na sequência válida.
+  - A gestão lança ajustes com motivo obrigatório e anula registros com motivo; nada é editado ou apagado.
+  - A tela compara o previsto na escala com o registrado.
+  - Um aviso fixo informa que a tela não substitui um sistema de registro de ponto que atenda à Portaria MTP 671/2021.
+- **Folgas, férias, compensações e afastamentos:**
+  - Fluxo de pedido e aprovação: o pedido avisa a gestão e a decisão avisa o colaborador.
+  - Ausências aprovadas não podem se sobrepor, e o colaborador pode cancelar um pedido ainda pendente.
+  - Resumo informativo das férias tiradas nos últimos 12 meses.
+- **Metas individuais** além das metas de venda; o colaborador atualiza apenas o progresso da própria meta.
+- **Desempenho comercial por vendedor:**
+  - Faturamento, quantidade de vendas, ticket médio, peças por atendimento, conversão na loja (a partir dos atendimentos registrados por dia) e conversão no WhatsApp.
+  - Meta e atingimento, metas mensais batidas, comissão estimada e evolução mensal em 12 meses, todos na mesma escala.
+- **Comissões:**
+  - Base = vendas concluídas menos devoluções do mês; bônus percentual quando a meta mensal do vendedor é batida.
+  - O fechamento mensal congela os valores e pode gerar a conta a pagar em Financeiro › Comissões de vendas.
+  - Só dá para desfazer um fechamento enquanto ele não estiver pago.
+- **Universidade Bambolê:**
+  - Trilhas organizadas pelos 11 temas pedidos, com aulas em texto, vídeo (YouTube ou Vimeo incorporados), documentos anexos e encontros presenciais ou ao vivo.
+  - Progresso por aula, provas corrigidas no servidor (o gabarito nunca chega ao navegador), atribuição com prazo, trilhas obrigatórias por cargo e acompanhamento da equipe.
+- **Avaliações de desempenho:** notas de 1 a 5 em 7 critérios, com média calculada no banco, pontos fortes, pontos a desenvolver e plano de ação. O rascunho só aparece para quem avalia; depois de compartilhada, o colaborador pode registrar ciência e comentário.
+- **Documentos dos colaboradores** num bucket privado próprio (`hr-documents`), com a política de acesso conferida documento a documento, links de download temporários de 60 segundos e alerta de vencimento. Atestados, advertências, documentos de identificação e de desligamento são sempre confidenciais.
+- **Comunicados internos** para toda a equipe, por cargo ou por unidade, com opção de fixar no topo e de exigir confirmação de leitura. Publicar avisa o público pelo sino de notificações, e a gestão vê quantas pessoas leram ou confirmaram.
+- **Checklists operacionais configuráveis:**
+  - 8 modelos sugeridos: abertura, fechamento, araras, limpeza, reposição, conferência de caixa, recebimento de mercadorias e atendimento digital.
+  - Itens obrigatórios e opcionais; execuções agendadas ou sob demanda; responsável padrão que pode ser trocado.
+  - Execução item a item com autor e horário, conclusão bloqueada enquanto faltar item obrigatório, motivo exigido para "não realizado", marcação de atraso e taxa de cumprimento dos últimos 14 dias.
+- **Integração:** o cron diário gera os checklists do dia, e o Meu Dia mostra os checklists de cada pessoa e os pedidos de folga ou férias a decidir.
+
+### Segurança e LGPD
+- Novas permissões: `equipe.gestao`, `equipe.dados_pessoais`, `equipe.remuneracao`, `equipe.avaliacoes` e `equipe.universidade`.
+- CPF e contatos pessoais ficam em `employee_private`, e salários em `employee_compensation`. Só a própria pessoa e quem tem a permissão específica leem essas tabelas. O CPF é exibido mascarado.
+- A auditoria das tabelas confidenciais registra quem alterou e quais campos mudaram, nunca os valores.
+
+### Corrigido
+- O teste do Open to Buy dependia do relógio e passou a falhar quando novembro virou mês fechado. Agora a origem esperada do CMV é calculada pelo próprio teste. A função em si não mudou.
+
 ## [0.9.0] — 30/11/2026 — Central de Produtividade
 
 ### Adicionado

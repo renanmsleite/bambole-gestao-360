@@ -38,6 +38,10 @@ export default async function MyDayPage({ searchParams }: { searchParams: Promis
     can(P, "whatsapp.campanhas", "edit") ? supabase.from("wa_campaigns").select("id, name").eq("org_id", s.org.id).eq("status", "aguardando_aprovacao").limit(10) : none,
     s.role === "proprietario" ? supabase.from("loyalty_programs").select("status").eq("org_id", s.org.id).eq("status", "aguardando_aprovacao").maybeSingle() : none,
   ]);
+  const [myChecklists, timeOffPending] = await Promise.all([
+    supabase.from("checklist_runs").select("id", { count: "exact", head: true }).eq("org_id", s.org.id).eq("day", today).eq("assigned_to", me).in("status", ["pendente", "em_andamento"]),
+    can(P, "equipe.gestao", "edit") ? supabase.from("time_off_requests").select("id", { count: "exact", head: true }).eq("org_id", s.org.id).eq("status", "solicitado") : Promise.resolve({ count: 0 }),
+  ]);
   type T = { id: string; title: string; status: string; priority: string; due_date: string | null; due_time: string | null; projects: { name: string } | null };
   const tasks = (myTasks.data ?? []) as unknown as T[];
   const overdue = tasks.filter((t) => t.due_date && t.due_date < today && t.status !== "caixa_entrada");
@@ -53,6 +57,7 @@ export default async function MyDayPage({ searchParams }: { searchParams: Promis
     ...(mkApproval.count ? [{ label: `${mkApproval.count} peça(s) de marketing aguardando aprovação`, detail: "Marketing Studio", href: "/marketing/estudio" }] : []),
     ...((waCamp.data ?? []) as { id: string; name: string }[]).map((c) => ({ label: `Aprovar campanha de WhatsApp “${c.name}”`, detail: "WhatsApp", href: `/whatsapp/campanhas/${c.id}` })),
     ...(loyalty.data ? [{ label: "Programa de fidelidade aguardando sua ativação", detail: "Benefício financeiro: só proprietários", href: "/clientes/fidelidade" }] : []),
+    ...(timeOffPending.count ? [{ label: `${timeOffPending.count} pedido(s) de folga ou férias`, detail: "Equipe", href: "/equipe/ausencias" }] : []),
     ...((review.data ?? []) as { id: string; title: string }[]).map((t) => ({ label: `Revisar: ${t.title}`, detail: "Tarefa em revisão", href: `/agenda/tarefas/${t.id}` })),
   ];
   const hello = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", timeZone: "America/Sao_Paulo" });
@@ -82,6 +87,7 @@ export default async function MyDayPage({ searchParams }: { searchParams: Promis
           <CardContent className="grid gap-1.5 pt-2 text-[13px]">
             <Link href="/agenda/minhas-tarefas" className={`flex justify-between hover:underline ${overdue.length ? "text-danger" : ""}`}><span>Minhas tarefas atrasadas</span><span className="tabular">{overdue.length}</span></Link>
             <Link href="/agenda/minhas-tarefas?v=kanban" className="flex justify-between hover:underline"><span>Aguardando terceiros</span><span className="tabular">{waiting.length}</span></Link>
+            <Link href="/equipe/checklists" className={`flex justify-between hover:underline ${myChecklists.count ? "text-warning" : ""}`}><span>Meus checklists de hoje</span><span className="tabular">{myChecklists.count ?? 0}</span></Link>
             <Link href="/agenda/caixa-de-entrada" className="flex justify-between hover:underline"><span>Caixa de entrada para organizar</span><span className="tabular">{inbox.count ?? 0}</span></Link>
             {wa && <Link href="/whatsapp/atendimentos?f=pendentes" className={`flex justify-between hover:underline ${waP.length ? "text-warning" : ""}`}><span>WhatsApp aguardando resposta</span><span className="tabular">{waP.length}</span></Link>}
             {fin && <Link href="/financeiro/contas-a-pagar" className={`flex justify-between hover:underline ${(overdueBills.count ?? 0) ? "text-danger" : ""}`}><span>Contas a pagar vencidas</span><span className="tabular">{overdueBills.count ?? 0}</span></Link>}

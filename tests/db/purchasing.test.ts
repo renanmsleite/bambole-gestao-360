@@ -164,15 +164,19 @@ describe("Open to Buy", () => {
     await asOwner((tx) => tx.query(`insert into sales_goals (org_id, month, amount) values ($1, date_trunc('month', current_date)::date, 30000)`, [org]));
     const o = await asOwner(async (tx) => (await q1(tx, `select public.get_open_to_buy($1, null, 1) o`, [org])).o);
     expect(Number(o.vendas_previstas)).toBe(30000);
-    expect(o.cmv_fonte).toBe("parametro");                       // sem histórico de 3 meses fechados
-    expect(Number(o.vendas_previstas_custo)).toBe(15000);        // 50%
-    expect(Number(o.estoque_final_desejado)).toBe(30000);        // 2 meses de cobertura
+    // A origem do CMV depende do relógio: com vendas nos 3 meses fechados anteriores, usa o histórico.
+    const hist = await asOwner(async (tx) => (await q1(tx, `select count(*)::int n from sales where org_id = $1 and status = 'concluida'
+      and sold_at >= date_trunc('month', current_date) - interval '3 months' and sold_at < date_trunc('month', current_date)`, [org])).n);
+    expect(o.cmv_fonte).toBe(hist > 0 ? "historico" : "parametro");
+    const custo = hist > 0 ? 30000 * Number(o.cmv_pct) / 100 : 15000;   // parâmetro padrão: 50%; cmv_pct vem arredondado a 0,1 ponto
+    expect(Math.abs(Number(o.vendas_previstas_custo) - custo)).toBeLessThanOrEqual(hist > 0 ? 15 : 0);
+    expect(Number(o.estoque_final_desejado)).toBeCloseTo(Number(o.vendas_previstas_custo) * 2, 1);   // 2 meses de cobertura
     expect(Number(o.estoque_atual_custo)).toBe(405);
-    const expected = 15000 + 30000 - 405 - Number(o.pedidos_pendentes);
+    const expected = Number(o.vendas_previstas_custo) + Number(o.estoque_final_desejado) - 405 - Number(o.pedidos_pendentes);
     expect(Number(o.otb_mercadoria)).toBeCloseTo(expected, 2);
     expect(o.capacidade_financeira).not.toBeNull();
     expect(Number(o.otb_final)).toBeLessThanOrEqual(Number(o.otb_mercadoria));
-    expect(o.avisos.join(" ")).toMatch(/CMV estimado/);
+    if (hist === 0) expect(o.avisos.join(" ")).toMatch(/CMV estimado/);
   });
 
   it("vendedor não acessa o OTB", async () => {

@@ -434,3 +434,58 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 
 ## 57. Google Calendar
 - Feed ICS pessoal e somente leitura, com o que a pessoa já pode ver. O link é secreto, revogável, e só o hash do token fica no banco. A sincronização nos dois sentidos depende de OAuth do Google (ainda não configurado).
+
+## 58. Colaboradores e dados confidenciais
+- Diretório profissional (nome, cargo, unidade, contato de trabalho): visível para toda a equipe.
+- Dados pessoais (CPF, nascimento, contatos pessoais, endereço, emergência): só a própria pessoa e quem tem `equipe.dados_pessoais`. O CPF é validado pelos dígitos verificadores e exibido mascarado.
+- Remuneração: só a própria pessoa e quem tem `equipe.remuneracao`.
+- Observações não podem conter diagnósticos ou informações de saúde. Atestados vão para Documentos, sempre como confidenciais.
+- A auditoria das tabelas confidenciais não guarda valores.
+
+## 59. Escalas
+- Um colaborador não pode ter dois turnos sobrepostos no mesmo dia, nem turno e folga juntos. O intervalo tem de ser menor que o turno.
+- A grade compara o total da semana com a carga semanal prevista na ficha. Conformidade com a CLT e com a convenção coletiva é conferida pela contabilidade.
+
+## 60. Jornada (controle administrativo)
+- **Não é registro oficial de ponto.** Não atende, nem foi validado para atender, à Portaria MTP nº 671/2021 (REP-C, REP-A ou REP-P), e a interface diz isso. Uso: organização interna.
+- Cada pessoa registra só a própria jornada, com o horário do servidor, na sequência entrada → (início/fim de intervalo) → saída.
+- Ajustes são feitos pela gestão como registros novos, com motivo de pelo menos 5 caracteres. Anulação exige motivo e mantém o registro visível. Não existe edição nem exclusão.
+- A tela consolidada compara o previsto na escala com o registrado e marca dias incompletos e dias ajustados. A diferença não é banco de horas nem base de folha.
+
+## 61. Folgas e férias
+- Tipos: folga, férias, compensação, afastamento e outro. Duração máxima de 91 dias por pedido.
+- O colaborador solicita para si mesmo e pode cancelar enquanto o pedido estiver pendente. Só a gestão aprova ou recusa. Ausências aprovadas não se sobrepõem.
+- O pedido avisa quem tem gestão; a decisão avisa o colaborador. O resumo de férias é informativo: período aquisitivo e concessivo seguem a CLT, com a contabilidade.
+
+## 62. Comissões
+- Base = vendas concluídas no mês − devoluções (`kind = devolucao`) registradas no mês sobre vendas do vendedor. Trocas não reduzem a base.
+- Comissão = base × % do vendedor. Bônus = base × % de bônus quando a meta mensal do vendedor é atingida.
+- Fechamento: só de meses encerrados e só com `equipe.remuneracao` (editar). Os valores ficam congelados. Opcionalmente gera conta a pagar (exige criar no Financeiro). Reabrir só enquanto a conta não estiver paga, e reabrir exclui a conta.
+- Visibilidade: cada vendedor vê só a própria comissão; os valores dos demais só aparecem para quem tem `equipe.remuneracao`.
+- É cálculo gerencial; os reflexos trabalhistas são da contabilidade.
+
+## 63. Desempenho comercial
+- Quem tem Comercial vê todos os vendedores; os demais veem só o próprio desempenho.
+- Peças por atendimento = peças vendidas ÷ vendas. Conversão na loja = vendas nos dias com atendimentos registrados ÷ atendimentos registrados. Conversão no WhatsApp = conversas atribuídas que chegaram a "venda concluída" ou "pós-venda" ÷ conversas atribuídas no período.
+- Metas batidas = metas mensais de vendedor em que o faturamento do mês alcançou o valor da meta.
+
+## 64. Universidade Bambolê
+- Trilhas em rascunho só aparecem para quem edita conteúdo. Trilhas publicadas aparecem para toda a equipe.
+- Prova: o gabarito fica numa tabela que só editores leem. Quem faz a prova recebe as questões sem gabarito, e a correção é feita no servidor. Toda tentativa fica registrada, e a aprovação depende da nota mínima definida.
+- Trilha concluída = todas as aulas marcadas e, se houver prova, aprovação. Atribuir uma trilha avisa a pessoa.
+
+## 65. Avaliações de desempenho
+- Notas de 1 a 5 por critério, com média calculada no banco. Ninguém avalia a si mesmo.
+- O avaliado só vê a avaliação depois de compartilhada (e é avisado), e pode apenas registrar ciência e comentário.
+
+## 66. Documentos
+- Ficam no bucket privado `hr-documents`, no caminho `org/colaborador/arquivo`, conferido no banco. A leitura é autorizada documento a documento: `equipe.dados_pessoais`; ou gestão, se o documento não for confidencial; ou o titular, se estiver liberado para ele. Os links de download valem 60 segundos.
+- Atestado, advertência, identificação e desligamento são sempre confidenciais. Só quem tem `equipe.dados_pessoais` exclui documentos.
+
+## 67. Comunicados
+- Público: toda a equipe, cargos ou uma unidade. Rascunhos são visíveis só para a gestão. Publicar notifica o público. A leitura obrigatória registra a ciência com data, e a gestão vê os totais.
+
+## 68. Checklists operacionais
+- Modelos agendados geram a execução do dia uma única vez, ao abrir a tela ou pelo cron diário. Modelos sob demanda são iniciados por alguém.
+- Executa o responsável ou a gestão. Sem responsável, qualquer pessoa da equipe executa. Os itens seguem o modelo, e cada item marcado registra autor e horário.
+- Concluir exige todos os itens obrigatórios. "Não realizado" exige motivo. Um checklist encerrado só é reaberto pela gestão. Fica atrasado quando passa do horário-limite sem ser concluído.

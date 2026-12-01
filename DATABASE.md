@@ -185,6 +185,28 @@ Permissões novas: `whatsapp.todos`, `whatsapp.campanhas`, `whatsapp.config`. Fu
 
 Funções: `next_occurrence`, `task_visible`, `is_member_of`, `process_due_reminders`, `daily_task_digest` (somente service role), `get_agenda`, `agenda_feed` (somente service role). Gatilhos: `tg_tasks_guard` (dependências, subtarefas), `tg_tasks_after_update` (recorrência, revisão, liberação), `tg_tasks_notify`, guarda de dependências, aviso de comentário, `tg_event_reminders`.
 
+### Gestão de Pessoas (v0.10.0) — migração `20261130002000_people.sql`
+| Tabela | Conteúdo |
+|---|---|
+| `job_roles` | cargos, departamento, responsabilidades, perfil de acesso sugerido |
+| `employees` | ficha profissional; vínculo com `auth.users` e `sellers`, gestor, vínculo empregatício, situação, carga semanal |
+| `employee_private` | dados pessoais (LGPD), 1:1 com a ficha; auditoria sem valores |
+| `employee_compensation` | histórico salarial; auditoria sem valores |
+| `shifts` | escala (trabalho, folga, treinamento), com guarda de sobreposição |
+| `time_entries` | jornada administrativa; sem exclusão; ajustes e anulações com motivo |
+| `time_off_requests` | folgas, férias, compensações e afastamentos; `days` calculado |
+| `employee_goals` | metas individuais |
+| `seller_attendances` | atendimentos por vendedor por dia (base da conversão) |
+| `commission_closings` | fechamento mensal congelado + conta a pagar opcional; `sellers.commission_bonus_pct` adicionada |
+| `training_tracks`, `training_lessons`, `training_progress` | Universidade (trilhas, aulas, progresso) |
+| `training_assessments`, `training_attempts`, `training_assignments` | provas (gabarito restrito a editores), tentativas e atribuições |
+| `performance_reviews` | avaliações, com média calculada |
+| `employee_documents` | metadados de documentos; arquivos no bucket privado `hr-documents` |
+| `announcements`, `announcement_reads` | comunicados e leituras/ciência |
+| `checklist_templates`, `checklist_template_items`, `checklist_runs`, `checklist_run_items` | checklists: modelos, execuções do dia e itens |
+
+Funções: `perm_of` e `notify_perm` (internas), `tg_audit_private`, `employee_is_me`, `my_employee`, `get_timesheet`, `compute_commissions`, `close_commission`, `reopen_commission`, `get_team_performance`, `track_visible`, `get_assessment`, `submit_assessment`, `hr_doc_visible` (também usada na política do bucket), `announcement_for`, `can_run_checklist`, `start_checklist`, `generate_checklist_runs` (cron).
+
 ## Funções de autorização
 
 | Função | Uso |

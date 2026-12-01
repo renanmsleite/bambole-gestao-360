@@ -15,7 +15,9 @@ export async function GET(req: NextRequest) {
   if (got.length !== exp.length || !timingSafeEqual(got, exp)) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
   const admin = createAdminClient();
   if (!admin) return NextResponse.json({ error: "Service role ausente" }, { status: 503 });
+  // Checklists antes do resumo diário (07h em Brasília), para o dia já começar com as execuções geradas.
+  const chk = await admin.rpc("generate_checklist_runs", { p_org: null, p_day: null });
   const [rem, dig] = await Promise.all([admin.rpc("process_due_reminders"), admin.rpc("daily_task_digest")]);
-  if (rem.error || dig.error) { console.error("[cron]", rem.error?.message, dig.error?.message); return NextResponse.json({ error: "Falha" }, { status: 500 }); }
-  return NextResponse.json({ lembretes: rem.data, resumos: dig.data });
+  if (rem.error || dig.error || chk.error) { console.error("[cron]", rem.error?.message, dig.error?.message, chk.error?.message); return NextResponse.json({ error: "Falha" }, { status: 500 }); }
+  return NextResponse.json({ lembretes: rem.data, resumos: dig.data, checklists: chk.data });
 }

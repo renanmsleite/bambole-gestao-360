@@ -34,7 +34,7 @@ export default function AboutPage() {
       <Card className="h-fit">
         <CardHeader><div><CardTitle>Bambolê - Gestão 360°</CardTitle><CardDescription>Toda a Bambolê. Em um só lugar.</CardDescription></div></CardHeader>
         <CardContent className="space-y-1.5 text-sm text-muted">
-          <p>Versão 0.9.0 · Produtividade</p>
+          <p>Versão 0.10.0 · Gestão de Pessoas</p>
           <p>Next.js · TypeScript · Supabase (PostgreSQL, Auth, Storage, RLS) · Claude API</p>
           <p>Dados em BRL, datas DD/MM/AAAA, fuso America/Sao_Paulo.</p>
         </CardContent>

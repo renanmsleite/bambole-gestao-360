@@ -59,9 +59,18 @@ Pendências: WhatsApp Business API oficial (com modelos aprovados e aprovação 
 ## Fase 3 — Estoque e CRM
 - Fornecedores, pedidos por coleção, integração com contas a pagar, open-to-buy
 
-## Fase 5 — E-commerce, Equipe, Biblioteca, Sócios e Relatórios
+## Fase 5a — Gestão de Pessoas ✅ (v0.10.0)
+Fichas, cargos, escalas, jornada administrativa, folgas e férias, metas, desempenho comercial, comissões com fechamento, Universidade Bambolê, avaliações, documentos confidenciais, comunicados e checklists operacionais.
+Pendências:
+- Se a loja precisar de controle de ponto oficial: contratar um sistema homologado (REP-P) e, se fizer sentido, importar os registros para a comparação com a escala.
+- Registrar os atendimentos por vendedor todo dia (sem isso a conversão por vendedor fica vazia).
+- Assinatura eletrônica de documentos e termos.
+- Exportar os dados do titular (portabilidade LGPD) e definir prazos de retenção após o desligamento.
+- Fotos nos itens de checklist (ex.: vitrine), com armazenamento privado.
+
+## Fase 5 — E-commerce, Biblioteca, Sócios e Relatórios
 - Integração com voudebambole.com.br (pedidos, catálogo, estoque)
-- Equipe (escalas, metas, treinamentos), Biblioteca (documentos com permissão), Espaço dos Sócios, Relatórios exportáveis (PDF/Excel)
+- Biblioteca (documentos com permissão), Espaço dos Sócios, Relatórios exportáveis (PDF/Excel)
 
 ## Débitos técnicos rastreados
 - Limite de requisições na rota de IA

@@ -5,8 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/session";
 import { fromDbError, type ActionResult } from "@/lib/actions";
 
-export type EntityType = "financial_entry" | "supplier" | "purchase_order" | "campaign" | "brand_asset" | "influencer_partnership" | "product" | "vip_message" | "task";
-const entity = z.enum(["financial_entry", "supplier", "purchase_order", "campaign", "brand_asset", "influencer_partnership", "product", "vip_message", "task"]);
+export type EntityType = "financial_entry" | "supplier" | "purchase_order" | "campaign" | "brand_asset" | "influencer_partnership" | "product" | "vip_message" | "task" | "training_lesson";
+const entity = z.enum(["financial_entry", "supplier", "purchase_order", "campaign", "brand_asset", "influencer_partnership", "product", "vip_message", "task", "training_lesson"]);
 
 export async function registerAttachmentFor(input: { entity_type: EntityType; entity_id: string; storage_path: string; file_name: string; mime_type: string; size_bytes: number; category: string }): Promise<ActionResult> {
   const s = await getSession();
