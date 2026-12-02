@@ -2,6 +2,30 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.13.0] — 02/12/2026 — Inteligência Bambolê
+
+### Adicionado — Inteligência Bambolê (`/inteligencia`)
+- **11 especialistas virtuais** com instruções próprias: CEO Estratégico, Diretor Financeiro, Diretor Comercial, Diretor de Marketing, Especialista em Varejo Infantil, Especialista em Estoque e Compras, Especialista em CRM, Gestor de Tráfego Pago, Analista de Dados, Gestor de Produtividade e Consultor de Expansão. Cada um tem pacotes de dados e categorias de memória definidos.
+- **Assistente global** no cabeçalho de todas as páginas: perguntas livres são roteadas por regras ao especialista certo (as 12 perguntas de exemplo têm teste); também é possível conversar direto com um especialista. Conversas salvas, privadas de cada pessoa.
+- **Dados com as permissões de quem pergunta:** cada pacote (Central, Comercial, Metas, Financeiro, Fluxo de caixa, Compras, Estoque, CRM, Marketing, Agenda, Equipe, E-commerce, WhatsApp, Sócios, Alertas) é lido com a sessão da pessoa; o banco recusa o que ela não pode ver. Antes do envio, contatos, documentos, ids e segredos são removidos, nomes de clientes são abreviados e listas são encurtadas.
+- **Regras da IA:** nunca inventar dados; etiquetas [Fato], [Estimativa], [Hipótese] e [Recomendação]; fonte e data de cada dado; nenhuma ação executada; postura de consultor que questiona premissas; conteúdo dos dados tratado como dado, nunca como instrução.
+- **Conselho estratégico:** escolha de problema (11 tipos) e de 2 a 6 especialistas; resposta em diagnóstico, dados utilizados, problemas, riscos, oportunidades, recomendações, prioridades, plano de ação e indicadores, mais divergências e lacunas de dados.
+- **Relatórios executivos diário e semanal:** números calculados por regras no banco (situação financeira, contas a vencer, recebimentos previstos, desempenho comercial, meta do dia, oportunidades, campanhas, pendências, riscos; e resumo, vendas, financeiro, marketing, estoque, clientes e equipe da semana) e análise opcional da IA. Rotina automática às 07h quando configurada, botão "gerar agora" e aviso aos destinatários.
+- **Alertas proativos por regras sobre dados reais:** insuficiência de caixa, fornecedores vencidos, compras acima do orçamento, queda de faturamento, meta em risco, margem reduzida, estoque parado, estoque insuficiente, clientes inativos, campanhas próximas, tarefas atrasadas e recebimentos divergentes. Abrem, atualizam e se resolvem sozinhos; cada pessoa vê só os dos módulos do seu perfil.
+- **Recomendação → tarefa só com confirmação:** do assistente, do conselho, dos relatórios e dos alertas, com revisão de título, prazo, responsável e área e marcação explícita de confirmação.
+- **Memória empresarial:** história, identidade visual, posicionamento, marcas, procedimentos, preferências comerciais, estratégias, campanhas aprovadas, decisões, metas e regras de negócio; editar, marcar como desatualizado, validade, itens restritos e exclusão.
+- **Custos, limites e registro:** orçamento mensal em US$, limite diário de consultas por pessoa, modelo e preços configuráveis, registro de cada chamada (quem, recurso, trecho da pergunta, tokens, custo, situação). As chamadas de IA já existentes (marketing, CRM, WhatsApp, agenda e e-commerce) passaram pelo mesmo controle.
+
+### Alterado
+- A rota antiga `/api/ai` foi substituída por `/api/ia/chat` e `/api/ia/council`.
+- O cron diário passou a atualizar alertas e gerar os relatórios configurados (`maxDuration` 300 s).
+
+### Banco
+- Migração `20261202002300_intelligence.sql`.
+
+### Testes
+- `tests/db/intelligence.test.ts` (12) e `tests/unit/intelligence.test.ts` (21). Suíte: 360 testes em 27 arquivos.
+
 ## [0.12.0] — 01/12/2026 — Espaço dos Sócios
 
 ### Adicionado — Espaço dos Sócios (`/socios`)

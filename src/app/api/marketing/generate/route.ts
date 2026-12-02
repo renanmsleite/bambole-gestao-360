@@ -4,7 +4,8 @@ import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions";
 import { todayISO } from "@/lib/format";
-import { callClaude, extractJson, type ClaudeContent } from "@/lib/ai/claude";
+import { extractJson, type ClaudeContent } from "@/lib/ai/claude";
+import { trackedClaude } from "@/lib/intelligence/server";
 import { CREATIVE_FORMATS, PIECE_KINDS, STYLES } from "@/lib/marketing/formats";
 import { buildUserPrompt, GENERATION_RULES, STRUCTURED_KINDS, type GenContext } from "@/lib/marketing/prompt";
 
@@ -68,7 +69,7 @@ export async function POST(req: NextRequest) {
       if (data?.signedUrl) content.push({ type: "text", text: `Imagem de referência: ${a.file_name} [${a.category}]` }, { type: "image", source: { type: "url", url: data.signedUrl } });
     }
   }
-  const r = await callClaude({ system: GENERATION_RULES, messages: [{ role: "user", content }], maxTokens: p.kind === "campanha_completa" ? 3500 : 2000 });
+  const r = await trackedClaude(supabase, s.org.id, s.user.id, "marketing", { system: GENERATION_RULES, messages: [{ role: "user", content }], maxTokens: p.kind === "campanha_completa" ? 3500 : 2000 });
   if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
   const structured = STRUCTURED_KINDS.includes(p.kind as never) ? extractJson<Record<string, unknown>>(r.text) : null;
   return NextResponse.json({ text: r.text, structured, references: content.length > 1 ? (content.length - 1) / 2 : 0 });

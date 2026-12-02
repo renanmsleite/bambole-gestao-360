@@ -1,9 +1,9 @@
+import { trackedClaude } from "@/lib/intelligence/server";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions";
 import { formatBRL, todayISO } from "@/lib/format";
-import { callClaude } from "@/lib/ai/claude";
 import { buildWeeklySuggestions, type MarketingRadar } from "@/lib/marketing/radar";
 import { datesInRange } from "@/lib/marketing/calendar";
 import { GENERATION_RULES } from "@/lib/marketing/prompt";
@@ -38,7 +38,7 @@ export async function POST() {
     ov.data ? `Investimento do mês: tráfego ${formatBRL((ov.data as { investimento_mes: { trafego: number } }).investimento_mes.trafego)}.` : "",
     `Alertas por regra: ${rules.map((x) => x.title).join(" | ") || "nenhum"}.`,
   ].join("\n");
-  const ai = await callClaude({ system: GENERATION_RULES + `
+  const ai = await trackedClaude(supabase, s.org.id, s.user.id, "marketing", { system: GENERATION_RULES + `
 Agora você atua como diretor de marketing. Monte as sugestões da semana para a Bambolê usando SOMENTE os dados abaixo.
 Antes de sugerir qualquer promoção, verifique estoque disponível, estoque parado, margem, desconto máximo, público interessado, meta e caixa; se um desses dados não existir, diga isso e prefira ação sem desconto.
 Formato: três seções com títulos "Campanhas da semana" (até 3, cada uma com objetivo, público, mecânica, canais e indicador), "Conteúdos" (5 ideias com canal e formato) e "Oportunidades e riscos" (até 5 itens). Seja direto e honesto; aponte o que falta registrar.`,

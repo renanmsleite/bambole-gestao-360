@@ -3,7 +3,8 @@ import { z } from "zod";
 import { getSession } from "@/lib/session";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
-import { callClaude, extractJson } from "@/lib/ai/claude";
+import { extractJson } from "@/lib/ai/claude";
+import { trackedClaude } from "@/lib/intelligence/server";
 import { AI_SYSTEM, buildFacts, guardSuggestion, ruleSuggestion, type Suggestion } from "@/lib/ecommerce/content";
 
 export const runtime = "nodejs";
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest) {
   const candidates = (cands ?? []).map((c) => c.id);
   let source: "ia" | "regras" = "regras", raw: Partial<Suggestion> = ruleSuggestion(facts, candidates), aiNote: string | null = null;
   if (process.env.ANTHROPIC_API_KEY) {
-    const r = await callClaude({ system: AI_SYSTEM, maxTokens: 1500, messages: [{ role: "user", content: `FATOS (chave: valor):\n${JSON.stringify(facts, null, 1)}\n\nCANDIDATOS A RELACIONADOS (id: título):\n${JSON.stringify(cands ?? [])}` }] });
+    const r = await trackedClaude(supabase, s.org.id, s.user.id, "ecommerce", { system: AI_SYSTEM, maxTokens: 1500, messages: [{ role: "user", content: `FATOS (chave: valor):\n${JSON.stringify(facts, null, 1)}\n\nCANDIDATOS A RELACIONADOS (id: título):\n${JSON.stringify(cands ?? [])}` }] });
     const j = r.ok ? extractJson<Partial<Suggestion>>(r.text) : null;
     if (j) { raw = j; source = "ia"; } else aiNote = r.ok ? "A IA respondeu em formato inválido; usei as regras." : r.error;
   }

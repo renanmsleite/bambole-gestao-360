@@ -1,10 +1,10 @@
+import { trackedClaude } from "@/lib/intelligence/server";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions";
 import { todayISO } from "@/lib/format";
-import { callClaude } from "@/lib/ai/claude";
 import { contactAllowed, firstName, TASK_KINDS } from "@/lib/crm";
 
 export const runtime = "nodejs";
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
 Regras: português do Brasil, tom caloroso e respeitoso, no máximo 450 caracteres, no máximo 1 emoji, sem pressão de venda, sem urgência falsa.
 Nunca invente produtos, preços, descontos, prazos ou condições: use só o que estiver nos dados. Não mencione nomes, idades ou dados de crianças. Não diga que a mensagem foi gerada por IA.
 Responda apenas com o texto da mensagem, sem aspas.`;
-  const r = await callClaude({ system, messages: [{ role: "user", content: lines }], maxTokens: 400 });
+  const r = await trackedClaude(supabase, s.org.id, s.user.id, "crm", { system, messages: [{ role: "user", content: lines }], maxTokens: 400 });
   if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
   return NextResponse.json({ message: r.text.trim().replace(/^"|"$/g, "") });
 }

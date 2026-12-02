@@ -149,6 +149,14 @@ Navegador ──► Next.js (Vercel)
 - **Simuladores como funções puras** (`src/lib/partners/simulators.ts`), testadas; o banco guarda só as premissas.
 - **Limitação:** títulos de retirada lançados no Financeiro continuam visíveis para quem tem acesso ao Financeiro (é preciso pagá-los); os totais, o patrimônio e a estratégia ficam só no módulo.
 
+## Inteligência Bambolê: decisões
+- **A IA lê dados com a sessão de quem pergunta.** Em vez de um "super contexto" montado com a chave de serviço, cada pacote chama as mesmas funções das telas, e o banco aplica permissões e RLS. Uma vendedora não consegue fazer a IA revelar o financeiro.
+- **Alertas e números dos relatórios por regras no banco**, sem IA: são determinísticos, testados, funcionam sem chave e não custam tokens. A IA só comenta.
+- **Roteamento por regras** (testado) em vez de uma chamada extra à IA para classificar a pergunta: mais barato e previsível.
+- **Uma chamada por reunião do conselho**, com os especialistas encenados no mesmo prompt e saída em JSON validado: custo controlado e resposta sempre nas 9 seções.
+- **Minimização antes do envio:** remoção de contatos, documentos, ids e segredos; nomes abreviados; listas cortadas por limite de caracteres.
+- **Limitações:** a qualidade depende dos lançamentos (sem vendas, custos e metas a IA responde "não registrado"); o roteamento por palavras-chave pode escolher um especialista menos adequado (dá para escolher manualmente); o custo é estimado pelos preços configurados.
+
 ## Limitações conhecidas (fase 1)
 
 - **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.

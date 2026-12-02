@@ -32,6 +32,8 @@ Plataforma de gestão da Bambolê, loja de moda infantil.
    - **Redirect URLs:** adicione `SUA_URL/auth/callback`
 4. Em *Authentication › Emails*, configure um SMTP próprio (Resend, Brevo, SES…). O SMTP padrão do Supabase tem limite baixo de envios e **os convites de usuários dependem dele**.
 
+> **Atualização v0.13.0:** rode também `supabase/migrations/20261202002300_intelligence.sql` (Inteligência Bambolê). Para as respostas da IA, cadastre `ANTHROPIC_API_KEY`; para alertas e relatórios automáticos, `CRON_SECRET`. Orçamento e limites ficam em Inteligência › Configurações.
+>
 > **Atualização v0.12.0:** rode também `supabase/migrations/20261201002200_partners.sql` (Espaço dos Sócios). Os proprietários atuais já entram como sócios autorizados; outros proprietários são autorizados em Espaço dos Sócios › Acesso e auditoria.
 >
 > **Atualização v0.11.0:** rode também `supabase/migrations/20261201002100_ecommerce_library.sql` (cria os buckets privados `library` e `ecommerce-photos`). Para conectar a Tray, cadastre `TRAY_CONSUMER_KEY`, `TRAY_CONSUMER_SECRET` e `TRAY_WEBHOOK_TOKEN` (veja E-commerce › Integrações).

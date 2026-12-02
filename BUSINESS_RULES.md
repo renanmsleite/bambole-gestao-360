@@ -585,3 +585,42 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 - Estoque: o encalhe é liquidado a custo; a venda se distribui igualmente pelos meses de giro.
 - Financiamento: comprometimento = parcela ÷ geração de caixa; valor máximo = valor presente da parcela-limite (geração × limite %).
 - São estimativas a partir das premissas digitadas, não previsões nem recomendação.
+
+## 86. Inteligência Bambolê: acesso e dados
+- Usar a IA exige a permissão `ia`. Conselho: `ia.conselho`. Relatórios: `ia.relatorios`. Editar a memória e ver itens restritos: `ia.memoria`. Configurações e registro de uso de todos: `ia.configuracoes`.
+- Os dados enviados à IA são lidos com a sessão de quem pergunta; o que o perfil não pode ver não é lido. O pacote Sócios só funciona para sócios autorizados.
+- Antes do envio removem-se telefones, e-mails, documentos, endereços, redes sociais, datas de nascimento, salários, ids e segredos; nomes de clientes viram primeiro nome e inicial.
+- Conversas e análises do conselho são privadas de quem as fez, porque foram montadas com as permissões dessa pessoa.
+
+## 87. Inteligência Bambolê: regras de resposta
+- Nunca inventar dados. Afirmações marcadas como Fato, Estimativa (com a conta), Hipótese ou Recomendação, com fonte e data.
+- A IA não paga, compra, publica, envia mensagens nem altera cadastros. Recomendações viram tarefa somente depois que a pessoa revisa e marca a confirmação.
+- Postura de consultor: aponta riscos, questiona premissas e propõe alternativas; não concorda automaticamente com os proprietários.
+- Roteamento do assistente por regras de palavras-chave; sem correspondência, responde o CEO Estratégico. No máximo 5 pacotes de dados por pergunta (7 no conselho).
+
+## 88. Custos e limites
+- Antes de cada chamada: IA ativa, gasto do mês abaixo do orçamento e consultas da pessoa no dia abaixo do limite. Bloqueios ficam registrados.
+- Custo estimado = tokens de entrada × preço de entrada + tokens de saída × preço de saída (por milhão de tokens, configuráveis).
+- Toda chamada de IA da plataforma (assistente, especialistas, conselho, relatórios e IA dos módulos) segue essas regras e é registrada.
+
+## 89. Alertas proativos
+- Calculados por regras (sem IA) diariamente às 07h e sob demanda. Um alerta por regra; reaparece quando a condição volta; resolve-se sozinho quando ela some. "Ignorado" vale até a condição desaparecer.
+- Caixa: menor saldo projetado em 30 dias (saldo atual + títulos em aberto por vencimento; vencidos contam hoje) abaixo do caixa mínimo. Crítico se negativo.
+- Fornecedores vencidos: contas a pagar ligadas a fornecedor ou pedido de compra, vencidas. Crítico com mais de 7 dias.
+- Compras acima do orçamento: pedidos do mês (exceto rascunho e cancelado) acima do orçamento de compras do mês.
+- Queda de faturamento: últimos 7 dias abaixo da média semanal das 4 semanas anteriores pelo percentual configurado. Meta em risco (a partir do dia 8): projeção pelos dias de funcionamento abaixo de 90% da meta.
+- Margem reduzida: margem bruta dos últimos 30 dias (itens com custo) abaixo da mínima.
+- Estoque parado: produto ativo com saldo e sem venda há mais dias que o limite da empresa. Insuficiente: vendeu 2 ou mais peças em 30 dias e está zerado ou abaixo do mínimo.
+- Clientes inativos: última compra entre o limite configurado e 540 dias. Campanhas próximas: início dentro da antecedência configurada; atenção se ainda em ideia ou planejamento a 7 dias do início.
+- Tarefas atrasadas: prazo vencido e não concluídas. Recebimentos divergentes: baixas a menor em 30 dias e recebíveis de cartão/Pix vencidos há mais de 2 dias.
+
+## 90. Relatórios executivos
+- Diário: dia de referência; meta do dia = (meta do mês − realizado até ontem) ÷ dias de funcionamento restantes, incluindo hoje (dias da semana da empresa menos fechamentos do calendário).
+- Semanal: semana anterior completa, de segunda a domingo, comparada com a semana anterior a ela.
+- Faturamento = vendas concluídas da loja − devoluções + pedidos online pagos ou enviados.
+- Um relatório por tipo e período; gerar de novo substitui. Sem chave ou sem orçamento, o relatório sai só com os números.
+- Aviso de relatório pronto: destinatários configurados que tenham `ia.relatorios`; sem lista, os proprietários.
+
+## 91. Memória empresarial
+- A IA usa só registros ativos e dentro da validade, das categorias ligadas ao especialista. Registros restritos só são vistos e usados para quem tem `ia.memoria`.
+- Cada alteração registra quem e quando, e fica na auditoria geral.

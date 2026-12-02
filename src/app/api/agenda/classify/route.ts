@@ -4,7 +4,8 @@ import { getSession } from "@/lib/session";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/format";
-import { callClaude, extractJson } from "@/lib/ai/claude";
+import { extractJson } from "@/lib/ai/claude";
+import { trackedClaude } from "@/lib/intelligence/server";
 import { DEPARTMENTS, ruleSuggestion } from "@/lib/productivity";
 
 export const runtime = "nodejs";
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
 {"tipo":"tarefa|lembrete|anotacao|evento","titulo":"curto e acionável","departamento":"${DEPARTMENTS.map(([k]) => k).join("|")}|null","prioridade":"baixa|media|alta|urgente","prazo":"AAAA-MM-DD|null","responsavel_id":"id da lista|null","projeto_id":"id da lista|null","motivo":"uma frase"}
 Hoje é ${today}. Só use responsável e projeto das listas; na dúvida, null. Não invente prazos que o texto não sugere.`;
   const ctx = `Texto: ${p.data.text}\nPessoas: ${JSON.stringify(people)}\nProjetos: ${JSON.stringify(projs)}`;
-  const r = await callClaude({ system, messages: [{ role: "user", content: ctx }], maxTokens: 400 });
+  const r = await trackedClaude(supabase, s.org.id, s.user.id, "agenda", { system, messages: [{ role: "user", content: ctx }], maxTokens: 400 });
   const j = r.ok ? extractJson<Record<string, string | null>>(r.text) : null;
   const ok = (v: unknown, list: string[]) => (typeof v === "string" && list.includes(v) ? v : null);
   const sug = j ? {

@@ -4,7 +4,8 @@ import { getSession } from "@/lib/session";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/format";
-import { callClaude, extractJson } from "@/lib/ai/claude";
+import { extractJson } from "@/lib/ai/claude";
+import { trackedClaude } from "@/lib/intelligence/server";
 import { STAGE_LABEL, serviceWindow } from "@/lib/whatsapp";
 
 export const runtime = "nodejs";
@@ -54,7 +55,7 @@ Regras: português do Brasil, tom acolhedor e objetivo, até 500 caracteres cada
 Nunca invente produto, tamanho, preço, estoque, prazo, frete ou condição: use só os dados fornecidos; se faltar informação, a resposta deve perguntar ou dizer que vai verificar.
 Não peça dados sensíveis nem dados de crianças além do tamanho. Não diga que é IA.
 Responda SOMENTE com JSON: {"sugestoes": ["texto 1", "texto 2", "texto 3"]} — três abordagens diferentes (direta, consultiva, com pergunta).`;
-  const r = await callClaude({ system, messages: [{ role: "user", content: ctx }], maxTokens: 900 });
+  const r = await trackedClaude(supabase, s.org.id, s.user.id, "whatsapp", { system, messages: [{ role: "user", content: ctx }], maxTokens: 900 });
   if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
   const j = extractJson<{ sugestoes?: string[] }>(r.text);
   const sug = (j?.sugestoes ?? []).filter((x) => typeof x === "string" && x.trim()).slice(0, 3);

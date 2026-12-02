@@ -237,6 +237,13 @@ Funções: `ecommerce_status_group`, `ecommerce_reconcile_order_stock`, `ecommer
 - Funções: `is_partner(org)` (security definer: proprietário ativo + acesso não revogado), `partner_authorize`, `partner_revoke`, `partner_register_movement`, `partner_period_metrics`, `partner_balance_position`, `partner_owner_flows`, `get_partner_panel`, `get_growth_status`. Todas recusam quem não é sócio.
 - RLS: todas as tabelas do módulo com política única por `is_partner(org_id)`; `partner_movements` não permite excluir movimentação vinculada a título.
 
+### Inteligência Bambolê (v0.13.0) — migração `20261202002300_intelligence.sql`
+- Permissões `ia.conselho`, `ia.relatorios`, `ia.memoria`, `ia.configuracoes`. `tasks.source` aceita `ia`.
+- `ai_settings` (por empresa: ativação, modelo, orçamento, limite diário, preços, rotinas, limiares dos alertas), `ai_usage` (registro de chamadas; cada pessoa vê o seu, a gestão vê todos).
+- `ai_conversations`, `ai_messages` (privadas), `ai_council_sessions` (privadas de quem pediu), `ai_reports` (único por tipo e período), `ai_alerts` (um por regra; pessoas só mudam estado e tarefa vinculada), `knowledge_entries` (memória com auditoria).
+- Funções: `ai_budget(org)`, `ai_refresh_alerts(org)` (12 regras), `ai_report_facts(org, kind, ref)`; auxiliares internas sem acesso direto: `ai_cash_balance`, `ai_revenue`, `ai_workdays`.
+- RLS: alertas visíveis com `ia` e a permissão do módulo do alerta; relatórios com `ia.relatorios`; memória com `ia` (restritos com `ia.memoria`).
+
 ## Funções de autorização
 
 | Função | Uso |
@@ -291,6 +298,10 @@ Funções: `ecommerce_status_group`, `ecommerce_reconcile_order_stock`, `ecommer
 | notifications | dono | dono |
 | audit_logs | `configuracoes.auditoria.view` | ninguém |
 | tabelas do Espaço dos Sócios | `is_partner(org)` | `is_partner(org)` (ignora `has_perm`) |
+| ai_alerts | `ia.view` + permissão do módulo do alerta | só estado (mesma regra) |
+| ai_reports | `ia.relatorios.view` | `ia.relatorios.*` |
+| ai_conversations / ai_messages / ai_council_sessions | dono | dono |
+| knowledge_entries | `ia.view` (restritos: `ia.memoria.view`) | `ia.memoria.*` |
 
 ## Testes
 

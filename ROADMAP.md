@@ -9,7 +9,7 @@
 - Central de Comando com indicadores reais, gráficos, alertas
 - Cadastro rápido: venda (gera recebíveis), conta a pagar/receber, tarefa
 - Configurações: empresa, parâmetros, unidades, metas, canais, marcas, contas, usuários, permissões, auditoria
-- Inteligência Bambolê (consultor com IA sobre os dados da Central)
+- Inteligência Bambolê (primeira versão: consultor com IA sobre os dados da Central; ampliada na v0.13.0)
 
 ## Fase 2a — Financeiro ✅ (v0.2.0)
 - 14 submenus: visão, fluxo de caixa (projeções e calendário), contas a pagar/receber com pagamentos parciais e anexos, recebíveis de cartão (operadoras, taxas, divergências), contas bancárias, despesas, endividamento, renegociações, DRE competência/caixa, conciliação de extrato, planejamento (orçamento), 11 simuladores, relatórios Excel/CSV
@@ -76,6 +76,10 @@ Pendências:
 - Carrinho abandonado com dados do cliente: a listagem `/carts` da Tray devolve só a sessão; avaliar o recurso nativo da Tray.
 - Consolidar o faturamento online nos painéis gerais (Central de Comando e Comercial), que hoje mostram só as vendas registradas na loja.
 - Google Drive (OAuth `drive.file`) e busca no conteúdo de PDFs.
+
+## Fase 5d — Inteligência Bambolê ✅ (v0.13.0)
+- 11 especialistas, assistente global, conselho estratégico, relatórios diário e semanal, alertas proativos, memória empresarial, custos e registro
+- Próximos: envio dos relatórios por e-mail, respostas com gráficos, busca semântica na memória e na Biblioteca
 
 ## Fase 5c — Espaço dos Sócios ✅ (v0.12.0)
 - Acesso exclusivo de proprietários autorizados, protegido no banco

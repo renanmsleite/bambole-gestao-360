@@ -42,7 +42,7 @@ export function Header({ ctx }: { ctx: ShellContext }) {
       </div>
       {can(ctx.permissions, "ia") && (
         <Dialog open={aiOpen} onOpenChange={setAiOpen}>
-          <DialogContent title="Inteligência Bambolê" description="Consultor estratégico com os dados reais da Central" side="right" className="max-w-lg">
+          <DialogContent title="Inteligência Bambolê" description="Conselho estratégico virtual com os dados que o seu perfil pode ver" side="right" className="max-w-lg">
             <AiPanel compact />
           </DialogContent>
         </Dialog>
