@@ -2,6 +2,30 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.14.0] — 02/12/2026 — Central de integrações
+
+### Adicionado — Central de integrações (`/configuracoes/integracoes`)
+- **13 integrações** com página própria mostrando finalidade, status, dados sincronizados, última sincronização, configurações, credenciais necessárias (variáveis do servidor e credenciais da empresa), erros, histórico de execução, limitações, documentação oficial e sincronização manual: ERP, E-commerce (Tray), WhatsApp Business, Instagram, Meta Ads, Google Drive, Google Calendar, Canva, Bancos, Operadoras de cartão, Claude API, Geração de imagens (OpenAI) e n8n.
+- **Nenhuma integração simulada:** o banco impede marcar "conectada" pela interface; só o servidor grava esse estado depois de uma resposta válida da plataforma. Integrações por arquivo aparecem como "Por arquivo"; variáveis ausentes, como "faltam variáveis no servidor".
+- **Autenticação segura:** credenciais da empresa cifradas com AES-256-GCM (`INTEGRATIONS_ENCRYPTION_KEY`) numa tabela sem acesso de usuários; o usuário vê só a dica `…1234`. OAuth (Google e Canva com PKCE) com estado cifrado em cookie de 10 minutos, conferência de pessoa e empresa e revogação no Google ao desconectar.
+- **Conectores reais conforme a documentação oficial:** Meta Ads (Insights por campanha e dia, compras e receita atribuídas), Instagram (publicações, métricas por tipo de mídia, alcance diário e renovação do token), Google Calendar (syncToken incremental, sincronização completa em 410, importação privada e envio opcional), Google Drive (exportação de vendas, produtos e lançamentos para pasta própria com escopo `drive.file`), Canva Connect (designs), OpenAI Images (geração para download), Claude e WhatsApp (teste de conexão).
+- **Webhooks:** entrada assinada para ERP e n8n (HMAC-SHA256 de `timestamp.corpo`, janela de 5 minutos, idempotência) com eventos `vendas.importar`, `produtos.importar`, `clientes.importar` e `tarefa.criar`, executados com as permissões de quem gerou a chave. Saída para o n8n (alerta aberto, relatório pronto, sincronização concluída ou com falha) com Header Auth e assinatura.
+- **Importação assistida:** extrato OFX (SGML e XML, chave pelo FITID, prévia e duplicados riscados) e relatórios de operadoras de cartão em CSV/XLSX (reconhecimento automático de colunas, mapeamento manual, prévia).
+- **Conciliação de cartões:** liquidações importadas casam com recebíveis por data (±2 dias), operadora e valor (líquido, bruto ou bruto − taxa); situação conciliado, divergente ou sem correspondência; baixa dos conciliados só com confirmação, com diferença a menor registrada como divergência.
+- **Sincronização incremental e anti-duplicidade:** mapa de registros externos (`integration_record_map`), chaves únicas por origem, upsert por campanha e dia, sem eco entre importado e exportado.
+- **Logs e recuperação:** histórico de execuções e eventos; até 3 repetições imediatas para 429, 5xx e rede respeitando `Retry-After`; reagendamento automático em 15 min, 1 h, 6 h e 24 h; credencial recusada não é repetida.
+- **Gatilho de sincronização** `/api/integracoes/tick` (Bearer `CRON_SECRET`) para o n8n agendar com mais frequência; o cron diário roda as sincronizações automáticas devidas e envia eventos ao n8n.
+- **Análise técnica da arquitetura** em `docs/ARQUITETURA.md` e guia de ativação em `docs/INTEGRACOES.md`.
+
+### Alterado
+- Agenda e Biblioteca apontam para a central nas integrações com Google.
+
+### Banco
+- Migração `20261202002400_integrations.sql`.
+
+### Testes
+- `tests/db/integrations.test.ts` (5) e `tests/unit/integrations.test.ts` (14). Suíte: 379 testes em 29 arquivos.
+
 ## [0.13.0] — 02/12/2026 — Inteligência Bambolê
 
 ### Adicionado — Inteligência Bambolê (`/inteligencia`)

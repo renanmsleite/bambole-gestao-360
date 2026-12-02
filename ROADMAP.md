@@ -77,6 +77,11 @@ Pendências:
 - Consolidar o faturamento online nos painéis gerais (Central de Comando e Comercial), que hoje mostram só as vendas registradas na loja.
 - Google Drive (OAuth `drive.file`) e busca no conteúdo de PDFs.
 
+## Fase 5e — Central de integrações ✅ (v0.14.0)
+- 13 integrações com status real, credenciais cifradas, OAuth, webhooks assinados, sincronização incremental, logs e recuperação
+- Conectores: Meta Ads, Instagram, Google Calendar, Google Drive, Canva, OpenAI Images, n8n; importação OFX e conciliação de cartões
+- Próximos: migrar tokens da Tray para o cofre cifrado, conector do ERP quando ele for definido, sincronização Biblioteca ↔ Drive, publicação no Instagram com aprovação, CI com migrações e testes de interface (ver docs/ARQUITETURA.md)
+
 ## Fase 5d — Inteligência Bambolê ✅ (v0.13.0)
 - 11 especialistas, assistente global, conselho estratégico, relatórios diário e semanal, alertas proativos, memória empresarial, custos e registro
 - Próximos: envio dos relatórios por e-mail, respostas com gráficos, busca semântica na memória e na Biblioteca

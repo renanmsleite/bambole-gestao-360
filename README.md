@@ -32,6 +32,8 @@ Plataforma de gestão da Bambolê, loja de moda infantil.
    - **Redirect URLs:** adicione `SUA_URL/auth/callback`
 4. Em *Authentication › Emails*, configure um SMTP próprio (Resend, Brevo, SES…). O SMTP padrão do Supabase tem limite baixo de envios e **os convites de usuários dependem dele**.
 
+> **Atualização v0.14.0:** rode também `supabase/migrations/20261202002400_integrations.sql` (Central de integrações) e cadastre `INTEGRATIONS_ENCRYPTION_KEY` (`openssl rand -base64 32`). Google, Canva e demais conexões: veja `docs/INTEGRACOES.md`.
+>
 > **Atualização v0.13.0:** rode também `supabase/migrations/20261202002300_intelligence.sql` (Inteligência Bambolê). Para as respostas da IA, cadastre `ANTHROPIC_API_KEY`; para alertas e relatórios automáticos, `CRON_SECRET`. Orçamento e limites ficam em Inteligência › Configurações.
 >
 > **Atualização v0.12.0:** rode também `supabase/migrations/20261201002200_partners.sql` (Espaço dos Sócios). Os proprietários atuais já entram como sócios autorizados; outros proprietários são autorizados em Espaço dos Sócios › Acesso e auditoria.
@@ -62,13 +64,17 @@ Copie `.env.example` para `.env.local` e preencha (em *Project Settings › API*
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | navegador + servidor | URL do projeto |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | navegador + servidor | Pública por design; a proteção é o RLS |
-| `SUPABASE_SERVICE_ROLE_KEY` | **somente servidor** | Usada só para convidar usuários. Nunca expor. |
+| `SUPABASE_SERVICE_ROLE_KEY` | **somente servidor** | Convites, rotinas agendadas e integrações (cofre de credenciais, webhooks). Nunca expor. |
 | `NEXT_PUBLIC_SITE_URL` | servidor | Base dos links de e-mail |
 | `ANTHROPIC_API_KEY` | **somente servidor** | Inteligência Bambolê |
 | `ANTHROPIC_MODEL` | servidor | Padrão `claude-sonnet-5-5` |
 | `TRAY_CONSUMER_KEY` / `TRAY_CONSUMER_SECRET` | **somente servidor** | Chaves do aplicativo Tray (enviadas pela Tray ao parceiro). |
 | `TRAY_WEBHOOK_TOKEN` | **somente servidor** | Token da URL de notificações `/api/ecommerce/tray/webhook?token=…`. |
-| `CRON_SECRET` | **somente servidor** | Protege `/api/cron/daily` (lembretes e resumo diário). Gere com `openssl rand -hex 32`. |
+| `CRON_SECRET` | **somente servidor** | Protege `/api/cron/daily` e `/api/integracoes/tick`. Gere com `openssl rand -hex 32`. |
+| `INTEGRATIONS_ENCRYPTION_KEY` | **somente servidor** | Cifra as credenciais das integrações (32 bytes, `openssl rand -base64 32`). Não troque depois de salvar credenciais. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | **somente servidor** | OAuth do Google (Drive e Calendar). |
+| `CANVA_CLIENT_ID` / `CANVA_CLIENT_SECRET` | **somente servidor** | Integração Canva Connect. |
+| `META_GRAPH_VERSION` | servidor | Versão da Graph API (padrão v25.0). |
 
 ## 4. Rodar localmente
 

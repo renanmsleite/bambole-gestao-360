@@ -4,6 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { todayISO } from "@/lib/format";
 import { generateReport } from "@/lib/intelligence/server";
+import { emitN8n, runDueSyncs } from "@/lib/integrations/server";
 
 export const runtime = "nodejs";
 
@@ -42,17 +43,26 @@ export async function GET(req: NextRequest) {
   for (const st of sets ?? []) {
     const out: Record<string, unknown> = { org: st.org_id };
     try {
-      if (st.alerts_enabled) { const a = await admin.rpc("ai_refresh_alerts", { p_org: st.org_id }); out.alertas = a.error ? a.error.message : a.data; }
+      if (st.alerts_enabled) {
+        const a = await admin.rpc("ai_refresh_alerts", { p_org: st.org_id }); out.alertas = a.error ? a.error.message : a.data;
+        const { data: fresh } = await admin.from("ai_alerts").select("rule, severity, title, detail").eq("org_id", st.org_id).eq("status", "aberto").gte("first_seen_at", new Date(Date.now() - 864e5).toISOString());
+        for (const al of fresh ?? []) await emitN8n(admin, st.org_id, "alerta.aberto", al).catch(() => undefined);
+      }
       const kinds = [...(st.daily_report ? ["diario" as const] : []), ...(st.weekly_report && st.weekly_weekday === dow ? ["semanal" as const] : [])];
       for (const kind of kinds) {
         const r = await generateReport(admin, st.org_id, kind, null);
         out[kind] = r.ok ? r.status : r.error;
-        if (r.ok) await notifyReport(admin, st.org_id, (st.report_recipients ?? []) as string[], kind, r.id);
+        if (r.ok) {
+          await notifyReport(admin, st.org_id, (st.report_recipients ?? []) as string[], kind, r.id);
+          await emitN8n(admin, st.org_id, "relatorio.pronto", { tipo: kind, link: `/inteligencia/relatorios/${r.id}` }).catch(() => undefined);
+        }
       }
     } catch (err) { out.erro = err instanceof Error ? err.message : "erro"; }
     ia.push(out);
   }
-  return NextResponse.json({ lembretes: rem.data, resumos: dig.data, checklists: chk.data, ecommerce, ia });
+  // Central de integrações: sincronizações automáticas devidas (com reagendamento após falhas)
+  const integracoes = await runDueSyncs(admin).catch((e) => [{ erro: e instanceof Error ? e.message : "erro" }]);
+  return NextResponse.json({ lembretes: rem.data, resumos: dig.data, checklists: chk.data, ecommerce, ia, integracoes });
 }
 
 /** Avisa quem pode ver relatórios: a lista configurada (filtrada pela permissão) ou, sem lista, os proprietários. */

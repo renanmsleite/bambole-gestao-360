@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getSession } from "@/lib/session";
@@ -22,7 +23,7 @@ export default async function AgendaIntegrationsPage() {
         <CardContent className="grid gap-3 pt-2 text-[13px]">
           <FeedLink base={base} hasToken={Boolean(tok)} />
           <ol className="list-decimal space-y-1 pl-5 text-[12px] text-muted"><li>Gere o link e copie.</li><li>No Google Calendar (computador): Outras agendas › + › Do URL.</li><li>Cole o link e clique em Adicionar agenda. O Google atualiza a assinatura periodicamente (pode levar algumas horas).</li></ol>
-          <p className="text-[12px] text-muted">Sincronização nos dois sentidos (criar no Google e aparecer aqui) exige um projeto no Google Cloud com OAuth e a API do Calendar; a estrutura já guarda o ID do evento externo para isso. Veja ROADMAP.md.</p>
+          <p className="text-[12px] text-muted">Sincronização nos dois sentidos (trazer eventos de uma agenda do Google e enviar os eventos daqui) está na <Link href="/configuracoes/integracoes/google_calendar" className="underline">Central de integrações</Link>, para quem tem a permissão de integrações.</p>
         </CardContent></Card>
       <Card><CardHeader><div><CardTitle>Notificações</CardTitle><CardDescription>O que dispara notificação hoje (sino no topo da plataforma).</CardDescription></div></CardHeader>
         <CardContent className="grid gap-2 pt-2 text-[13px]">

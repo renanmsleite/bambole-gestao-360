@@ -624,3 +624,37 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 ## 91. Memória empresarial
 - A IA usa só registros ativos e dentro da validade, das categorias ligadas ao especialista. Registros restritos só são vistos e usados para quem tem `ia.memoria`.
 - Cada alteração registra quem e quando, e fica na auditoria geral.
+
+## 92. Central de integrações: estados e acesso
+- Ver e configurar integrações exige a permissão `integracoes` (administradores e proprietários). A conciliação de cartões usa as permissões do Financeiro; as métricas de Instagram, Meta Ads e Canva, as do Marketing.
+- Estados: não configurada, aguardando primeira comunicação, conectada, com erro e desativada. "Conectada" só é gravada pelo servidor após resposta válida da plataforma. Integrações por arquivo nunca aparecem como conectadas.
+- Desconectar apaga as credenciais e limpa o estado; os dados já sincronizados permanecem. Desativar suspende sincronizações sem apagar credenciais; reativar verifica de novo.
+
+## 93. Credenciais
+- Pede-se só o necessário para cada conexão (catálogo em `src/lib/integrations/catalog.ts`). Credenciais do aplicativo ficam em variáveis de ambiente; as da empresa, cifradas (AES-256-GCM) em `integration_secrets`, que nenhum usuário lê.
+- Sem `INTEGRATIONS_ENCRYPTION_KEY` o servidor recusa salvar credenciais. Campos vazios mantêm o valor salvo. Depois de salvar, a conexão é testada na hora.
+
+## 94. Webhooks
+- Entrada (ERP e n8n): cabeçalhos `x-bambole-org`, `x-bambole-timestamp`, `x-bambole-signature` (sha256= HMAC de `timestamp.corpo`) e chave de idempotência. Requisições com mais de 5 minutos de diferença são recusadas. Corpo até 2 MB.
+- Eventos aceitos: `vendas.importar`, `produtos.importar`, `clientes.importar` e `tarefa.criar`. Executam com as permissões de quem gerou a chave; se essa pessoa saiu da empresa ou perdeu a permissão, o evento é recusado e registrado.
+- A mesma chave de idempotência não é processada duas vezes: o reenvio devolve o resultado anterior.
+- Saída (n8n): alerta aberto, relatório pronto, sincronização concluída, sincronização com falha e teste, com o cabeçalho `X-Bambole-Token` e assinatura.
+
+## 95. Sincronização, duplicidades e recuperação
+- Manual (Sincronizar agora) ou automática (cron das 07h e `/api/integracoes/tick`). Só sincroniza o que estiver conectado e com a automática ligada.
+- Meta Ads: reprocessa os 3 dias anteriores ao último sincronizado (atribuição), primeira carga de 37 dias; upsert por campanha e dia. Instagram: publicações novas e métricas das publicações dos últimos 30 dias; token renovado a cada 30 dias. Google Calendar: syncToken; token inválido gera sincronização completa; eventos importados ficam privados de quem conectou; eventos enviados pela plataforma não voltam como importados.
+- Falhas transitórias (408, 425, 429, 5xx, rede): até 3 tentativas com espera crescente (máximo de 30 s) respeitando Retry-After. Sincronização automática com falha: novas tentativas em 15 min, 1 h, 6 h e 24 h; depois fica com erro aguardando ação manual. Credencial recusada não é repetida.
+
+## 96. Importação assistida
+- Bancos: OFX (SGML ou XML). Chave da linha = FITID do banco; sem FITID, data + valor + descrição + ocorrência. Valores zero são ignorados. Linhas já importadas aparecem riscadas e não são gravadas.
+- Operadoras de cartão: CSV ou XLSX do portal. Data de pagamento e valor líquido são obrigatórios (o líquido pode ser calculado por bruto − taxa). Estornos e valores negativos ficam de fora. Chave = NSU + autorização + data da venda + parcela (ou datas e valores, com contagem de ocorrências).
+- ERP: planilhas pelos assistentes de Vendas, Produtos e Clientes (já existentes) ou eventos assinados.
+
+## 97. Conciliação de cartões
+- Uma liquidação casa com um recebível de cartão/Pix em aberto com vencimento até 2 dias antes ou depois do pagamento, da mesma operadora (quando o título tem operadora) e com valor em aberto igual ao líquido, ao bruto ou ao bruto − taxa (tolerância de R$ 0,05). Cada recebível casa com uma única liquidação.
+- Conciliado: valor em aberto igual ao líquido. Divergente: casou pelo bruto, mas o líquido difere (diferença registrada). Sem correspondência: nenhum recebível compatível.
+- A baixa só acontece com confirmação: data e valor líquido pagos; diferença a menor fica registrada como divergência; recebido a maior não é baixado automaticamente.
+
+## 98. Exportação e geração de imagens
+- Google Drive: exporta vendas do mês, produtos com estoque e lançamentos do mês, como CSV, numa pasta criada pela plataforma; exige permissão de exportação do módulo correspondente. Nada é sobrescrito.
+- Imagens (OpenAI): descrição de 10 a 2.000 caracteres; resultado só para download; não usar para pessoas reais, crianças identificáveis ou como foto de produto.

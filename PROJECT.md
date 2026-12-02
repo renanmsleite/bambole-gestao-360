@@ -157,6 +157,13 @@ Navegador ──► Next.js (Vercel)
 - **Minimização antes do envio:** remoção de contatos, documentos, ids e segredos; nomes abreviados; listas cortadas por limite de caracteres.
 - **Limitações:** a qualidade depende dos lançamentos (sem vendas, custos e metas a IA responde "não registrado"); o roteamento por palavras-chave pode escolher um especialista menos adequado (dá para escolher manualmente); o custo é estimado pelos preços configurados.
 
+## Central de integrações: decisões
+- **Estado e segredo separados:** quem tem a permissão vê o estado; ninguém lê as credenciais (só o servidor, cifradas com AES-256-GCM).
+- **"Conectada" só por verificação real**, imposta por gatilho no banco.
+- **Eventos de entrada com as permissões de quem autorizou** (`integration_ingest`), em vez de uma conta técnica com acesso total.
+- **Por arquivo quando a API não é viável** (Open Finance, EDI das operadoras, ERP desconhecido), com deduplicação forte.
+- Análise completa da arquitetura, riscos e próximos passos em `docs/ARQUITETURA.md`.
+
 ## Limitações conhecidas (fase 1)
 
 - **Não foi testado contra um projeto Supabase real** neste ambiente: as migrations foram validadas em PostgreSQL real (PGlite) com um *stub* de `auth`/`storage`. Na primeira aplicação no Supabase, rode `npm run test:db` e confira o Advisor de segurança do painel.

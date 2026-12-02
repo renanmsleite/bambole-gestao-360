@@ -244,6 +244,12 @@ Funções: `ecommerce_status_group`, `ecommerce_reconcile_order_stock`, `ecommer
 - Funções: `ai_budget(org)`, `ai_refresh_alerts(org)` (12 regras), `ai_report_facts(org, kind, ref)`; auxiliares internas sem acesso direto: `ai_cash_balance`, `ai_revenue`, `ai_workdays`.
 - RLS: alertas visíveis com `ia` e a permissão do módulo do alerta; relatórios com `ia.relatorios`; memória com `ia` (restritos com `ia.memoria`).
 
+### Central de integrações (v0.14.0) — migração `20261202002400_integrations.sql`
+- Permissão `integracoes`. `integration_connections` (estado por empresa e integração; gatilho impede que usuários marquem "conectada" ou alterem cursores e carimbos), `integration_secrets` (cifrado, sem políticas), `integration_runs` (histórico), `integration_events` (caixa de entrada de webhooks, única por empresa, origem e chave de idempotência), `integration_record_map` (vínculo externo ↔ interno, hash de conteúdo), `integration_import_mappings` (mapeamentos de colunas).
+- `card_settlements` (liquidações de operadoras, única por empresa, operadora e chave) e `card_settlements_match(org)` (conciliação).
+- `instagram_media`, `instagram_account_daily`, `canva_designs`; `ad_campaigns.external_id` (índice único por plataforma); índice único de `calendar_events.google_event_id`.
+- `integration_ingest(org, provider, type, data)`: só service role; executa eventos assinados com as permissões de quem autorizou.
+
 ## Funções de autorização
 
 | Função | Uso |
@@ -302,6 +308,10 @@ Funções: `ecommerce_status_group`, `ecommerce_reconcile_order_stock`, `ecommer
 | ai_reports | `ia.relatorios.view` | `ia.relatorios.*` |
 | ai_conversations / ai_messages / ai_council_sessions | dono | dono |
 | knowledge_entries | `ia.view` (restritos: `ia.memoria.view`) | `ia.memoria.*` |
+| integration_connections / runs / events / record_map | `integracoes.view` | só configurações (`integracoes.edit`); estado pelo servidor |
+| integration_secrets | ninguém | ninguém (service role) |
+| card_settlements | `financeiro.view` | `financeiro.*` |
+| instagram_media / canva_designs | `marketing.view` | servidor |
 
 ## Testes
 

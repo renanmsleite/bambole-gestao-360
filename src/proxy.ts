@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 
 // Rotas públicas protegidas por segredo próprio: webhook (assinatura da Meta), feed ICS (token pessoal), cron (CRON_SECRET).
 // /api/whatsapp/webhook é chamado pela Meta: protegido pela assinatura X-Hub-Signature-256, não por sessão.
-const PUBLIC_PATHS = ["/login", "/cadastro", "/recuperar-senha", "/auth", "/configuracao-pendente", "/api/whatsapp/webhook", "/api/agenda/ics", "/api/cron/daily", "/api/ecommerce/tray/webhook"];
+const PUBLIC_PATHS = ["/login", "/cadastro", "/recuperar-senha", "/auth", "/configuracao-pendente", "/api/whatsapp/webhook", "/api/agenda/ics", "/api/cron/daily", "/api/ecommerce/tray/webhook", "/api/integracoes/entrada", "/api/integracoes/tick"];
 
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

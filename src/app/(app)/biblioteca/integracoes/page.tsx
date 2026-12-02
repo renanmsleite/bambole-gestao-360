@@ -1,5 +1,5 @@
+import Link from "next/link";
 import type { Metadata } from "next";
-import { publicEnv } from "@/lib/env";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -10,14 +10,8 @@ export default function LibraryIntegrations() {
     <div className="grid gap-3 lg:grid-cols-2">
       <Card><CardHeader><CardTitle>Google Drive</CardTitle><Badge variant="outline">preparada, não ativa</Badge></CardHeader>
         <CardContent className="grid gap-2 pt-2 text-[13px]">
-          <p>O banco já guarda o identificador do Drive em cada pasta e arquivo, para a sincronização futura não exigir migração de dados. Nenhum botão de conexão aparece enquanto a integração não estiver configurada.</p>
-          <p className="font-medium">Para ativar:</p>
-          <ol className="grid list-decimal gap-1 pl-4 text-[12px]">
-            <li>No Google Cloud, crie um projeto, ative a Google Drive API e configure a tela de consentimento OAuth (tipo interno, se a conta for Google Workspace).</li>
-            <li>Crie uma credencial OAuth (aplicativo da Web) com o redirecionamento <code className="break-all">{publicEnv.siteUrl.replace(/\/$/, "")}/api/biblioteca/google/callback</code>.</li>
-            <li>Use o escopo <code>drive.file</code> (acesso só aos arquivos criados ou abertos pela plataforma), e não acesso total ao Drive.</li>
-            <li>Cadastre <code>GOOGLE_CLIENT_ID</code> e <code>GOOGLE_CLIENT_SECRET</code> na Vercel. A implementação do OAuth e da cópia de arquivos (Biblioteca → Drive, mantendo as permissões daqui) é a próxima etapa.</li>
-          </ol>
+          <p>A conexão com o Google Drive fica na <Link href="/configuracoes/integracoes/google_drive" className="underline">Central de integrações</Link> (OAuth com escopo <code>drive.file</code>, que só enxerga a pasta criada pela plataforma). Ela já envia exportações de vendas, produtos e lançamentos para o Drive.</p>
+          <p>A sincronização da Biblioteca com o Drive (cópia dos arquivos mantendo as permissões daqui) ainda não está ativa. O banco já guarda o identificador do Drive em cada pasta e arquivo, para essa etapa não exigir migração de dados.</p>
         </CardContent></Card>
       <Card><CardHeader><CardTitle>Como a proteção funciona hoje</CardTitle></CardHeader>
         <CardContent className="grid gap-1 pt-2 text-[12px]">

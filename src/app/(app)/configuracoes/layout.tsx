@@ -7,7 +7,7 @@ import { SettingsNav } from "@/modules/configuracoes/ui/settings-nav";
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
   const s = await getSession();
   const p = s.permissions;
-  if (!can(p, "configuracoes") && !can(p, "configuracoes.metas") && !can(p, "configuracoes.usuarios") && !can(p, "configuracoes.auditoria")) {
+  if (!can(p, "configuracoes") && !can(p, "configuracoes.metas") && !can(p, "configuracoes.usuarios") && !can(p, "configuracoes.auditoria") && !can(p, "integracoes")) {
     return <EmptyState title="Sem acesso às configurações" />;
   }
   const tabs = [
@@ -17,6 +17,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
     { href: "/configuracoes/contas", label: "Contas e saldos", show: can(p, "financeiro") },
     { href: "/configuracoes/usuarios", label: "Usuários", show: can(p, "configuracoes.usuarios") },
     { href: "/configuracoes/permissoes", label: "Permissões", show: can(p, "configuracoes.usuarios") },
+    { href: "/configuracoes/integracoes", label: "Integrações", show: can(p, "integracoes") },
     { href: "/configuracoes/auditoria", label: "Auditoria", show: can(p, "configuracoes.auditoria") },
     { href: "/configuracoes/sobre", label: "Sobre e roadmap", show: true },
   ].filter((t) => t.show).map(({ href, label }) => ({ href, label }));
