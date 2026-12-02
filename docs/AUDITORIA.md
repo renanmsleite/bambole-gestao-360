@@ -75,5 +75,20 @@ Pedidos da Tray ficam em `ecommerce_orders` e aparecem no consolidado dos Sócio
 - A qualidade das respostas da IA não pôde ser avaliada em produção porque a `ANTHROPIC_API_KEY` não está configurada.
 - Verificação visual foi por varredura de código e build; não houve teste em dispositivos reais.
 
-## Verificação em produção
-Preenchido após aplicar a migração — ver CHANGELOG 0.15.0.
+## Verificação em produção (02/12/2026)
+Migração `20261202002500_hardening.sql` aplicada pelo SQL editor a partir do commit `5f3737a` (8.725 bytes conferidos). Deploy da Vercel concluído com sucesso.
+
+| Verificação | Antes | Depois |
+|---|---|---|
+| Funções de `public` executáveis por `anon` | 175 | **0** |
+| Funções `seed_*` executáveis por `authenticated` | — | **0** |
+| `register_sale` / `has_perm` executáveis por `authenticated` | sim | sim (uso normal preservado) |
+| `platform_settings.allow_org_creation` | — | `false` |
+| Políticas de INSERT em `ai_usage` | 1 | **0** |
+| WITH CHECK de `performance_reviews_update` | `true` | mesma regra do USING |
+| Gatilhos novos (auditoria, conta, trava de empresa, avaliação) | — | 4 de 4 |
+| Vendas à vista sem conta / tokens Tray em texto | 0 / 0 (sem dados) | — |
+
+Aplicação em produção (sessão autenticada): `/`, `/financeiro`, `/comercial`, `/equipe/avaliacoes`, `/inteligencia`, `/inteligencia/configuracoes`, `/configuracoes/integracoes`, `/socios`, `/estoque`, `/clientes`, `/ecommerce/integracoes` e `/configuracoes/sobre` respondem 200 sem erro de servidor; "Sobre" mostra 0.15.0; cabeçalhos HSTS e CSP presentes; webhook sem identificação é rejeitado (400/401).
+
+Pendências manuais do dono (não executáveis por aqui): desligar "Allow new users to sign up" no Supabase Auth e cadastrar `CRON_SECRET`, `INTEGRATIONS_ENCRYPTION_KEY` e, se for usar IA, `ANTHROPIC_API_KEY` na Vercel.
