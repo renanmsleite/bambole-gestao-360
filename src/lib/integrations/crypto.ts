@@ -28,3 +28,20 @@ export function decryptSecret(value: string, key: Buffer): string {
 
 /** Dica exibível de um segredo: só os 4 últimos caracteres. */
 export const secretHint = (v: string) => (v.length >= 8 ? `…${v.slice(-4)}` : "…");
+
+/**
+ * Sela um token para guardar no banco: cifra quando INTEGRATIONS_ENCRYPTION_KEY existe;
+ * sem chave mantém o texto (compatível com instalações antigas). Nulos passam direto.
+ */
+export function sealToken(v: string | null | undefined, key = encryptionKey()): string | null {
+  if (v == null || v === "") return v ?? null;
+  return key ? encryptSecret(v, key) : v;
+}
+
+/** Abre um token guardado: decifra o formato enc:v1, aceita texto legado. */
+export function openToken(v: string | null | undefined, key = encryptionKey()): string | null {
+  if (v == null || v === "") return v ?? null;
+  if (!v.startsWith("enc:v1:")) return v;
+  if (!key) throw new Error("INTEGRATIONS_ENCRYPTION_KEY ausente: não é possível abrir o token cifrado.");
+  return decryptSecret(v, key);
+}

@@ -36,22 +36,24 @@ describe("Inteligência: configurações, custos e registro de uso", () => {
   it("orçamento mensal e limite diário por pessoa bloqueiam novas consultas", async () => {
     const b0 = await as(seller, async (tx) => (await q1(tx, `select public.ai_budget($1) b`, [org])).b);
     expect(b0.allowed).toBe(true);
-    for (let i = 0; i < 2; i++) await as(seller, (tx) => tx.query(`insert into ai_usage (org_id, user_id, feature, status, cost_usd) values ($1, auth.uid(), 'assistente', 'ok', 0.01)`, [org]));
+    // o registro é feito pelo servidor (service_role) — v0.15.0
+    for (let i = 0; i < 2; i++) await raw(`insert into ai_usage (org_id, user_id, feature, status, cost_usd) values ($1, $2, 'assistente', 'ok', 0.01)`, [org, seller]);
     const b1 = await as(seller, async (tx) => (await q1(tx, `select public.ai_budget($1) b`, [org])).b);
     expect(b1.allowed).toBe(false);
     expect(b1.reason).toMatch(/limite diário/);
     expect((await as(adm, async (tx) => (await q1(tx, `select public.ai_budget($1) b`, [org])).b)).allowed).toBe(true);
-    await as(adm, (tx) => tx.query(`insert into ai_usage (org_id, user_id, feature, status, cost_usd) values ($1, auth.uid(), 'conselho', 'ok', 1.5)`, [org]));
+    await raw(`insert into ai_usage (org_id, user_id, feature, status, cost_usd) values ($1, $2, 'conselho', 'ok', 1.5)`, [org, adm]);
     const b2 = await as(adm, async (tx) => (await q1(tx, `select public.ai_budget($1) b`, [org])).b);
     expect(b2.allowed).toBe(false);
     expect(b2.reason).toMatch(/orçamento mensal/);
     await as(adm, (tx) => tx.query(`update ai_settings set monthly_budget_usd = 25, user_daily_limit = 40`));
   });
 
-  it("registro de uso: cada um vê o seu; gestão vê todos; ninguém registra em nome de outro", async () => {
+  it("registro de uso: cada um vê o seu; gestão vê todos; usuário não grava consumo (nem o próprio)", async () => {
     expect((await rows(seller, `select * from ai_usage`)).length).toBe(2);
     expect((await rows(adm, `select * from ai_usage`)).length).toBe(3);
     await expect(as(seller, (tx) => tx.query(`insert into ai_usage (org_id, user_id, feature, status) values ($1, $2, 'assistente', 'ok')`, [org, adm]))).rejects.toThrow(/row-level security/);
+    await expect(as(seller, (tx) => tx.query(`insert into ai_usage (org_id, user_id, feature, status) values ($1, auth.uid(), 'assistente', 'ok')`, [org]))).rejects.toThrow(/row-level security/);
   });
 });
 

@@ -56,11 +56,14 @@ Navegador ──► Next.js (Vercel)
 ## Segurança e LGPD
 
 - RLS habilitado em **todas** as tabelas públicas; funções de autorização `SECURITY DEFINER` com `search_path` fixo.
-- `EXECUTE` revogado de `public`/`anon` em todas as funções; liberado apenas para `authenticated`.
+- `EXECUTE` revogado de `public`/`anon` em todas as funções; liberado apenas para `authenticated` e `service_role`. **Correção da v0.15.0:** até a v0.14.0 esta linha não era verdadeira em produção — o Supabase concede `EXECUTE` ao `anon` por padrão e as revogações eram parciais (175 funções abertas). A migração `20261202002500_hardening.sql` revoga de forma geral e muda os privilégios padrão; o teste `hardening.test.ts` impede regressão.
+- Cadastro público fechado por padrão (`ALLOW_PUBLIC_SIGNUP` + `platform_settings.allow_org_creation`); acesso por convite.
+- Tokens e credenciais de integrações cifrados com AES-256-GCM; uso da IA registrado só pelo servidor.
+- Auditoria independente e checklist de produção: `docs/AUDITORIA.md`, `docs/CHECKLIST_PRODUCAO.md`.
 - Regras de governança no banco: só proprietário concede "Proprietário"; empresa nunca fica sem proprietário; ninguém altera o próprio perfil; matriz do proprietário não é editável.
 - Clientes: consentimento de marketing com data (`consent_at`), anonimização (`anonymize_customer`) preservando histórico de vendas. **Dados de crianças não são coletados** nesta fase (LGPD art. 14).
 - Recuperação de senha com resposta idêntica exista ou não o e-mail (evita enumeração).
-- Cabeçalhos de segurança (X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy); `robots: noindex`.
+- Cabeçalhos de segurança (HSTS, CSP mínima, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy); `robots: noindex`.
 - IA: recebe só o resumo que o próprio usuário pode ver; não executa ações; chave no servidor.
 
 ## Financeiro: decisões de modelagem

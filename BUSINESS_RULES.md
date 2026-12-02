@@ -658,3 +658,17 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 ## 98. Exportação e geração de imagens
 - Google Drive: exporta vendas do mês, produtos com estoque e lançamentos do mês, como CSV, numa pasta criada pela plataforma; exige permissão de exportação do módulo correspondente. Nada é sobrescrito.
 - Imagens (OpenAI): descrição de 10 a 2.000 caracteres; resultado só para download; não usar para pessoas reais, crianças identificáveis ou como foto de produto.
+
+## 99. Acesso à plataforma
+- O cadastro público fica fechado: colaboradores entram por convite. A criação de nova empresa depois da primeira exige `platform_settings.allow_org_creation = true` (ajuste manual pelo administrador técnico).
+- Nenhuma função do banco é executável sem login. Rotinas automáticas (cron, webhooks) usam o service role no servidor.
+- Avaliações de desempenho não mudam de colaborador depois de criadas.
+
+## 100. Conta das vendas à vista
+- Venda em dinheiro entra na conta do tipo **caixa** (a da unidade, se houver). PIX, transferência e débito liquidado entram na primeira conta **banco/carteira digital** ativa. Cartão de crédito segue a conta da adquirente.
+- Estorno de cancelamento e reembolso de devolução saem pela mesma conta em que o dinheiro da venda entrou.
+- Lançamentos avulsos não recebem conta automática: quem lança escolhe.
+- Pedidos do e-commerce ainda não geram títulos (ver ROADMAP, Fase 5f).
+
+## 101. Registro de uso da IA
+- Só o servidor registra consumo e custo da IA. Sem `SUPABASE_SERVICE_ROLE_KEY`, as chamadas não são registradas (o erro aparece no log do servidor).

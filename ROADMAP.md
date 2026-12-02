@@ -77,6 +77,11 @@ Pendências:
 - Consolidar o faturamento online nos painéis gerais (Central de Comando e Comercial), que hoje mostram só as vendas registradas na loja.
 - Google Drive (OAuth `drive.file`) e busca no conteúdo de PDFs.
 
+## Fase 5f — Auditoria e endurecimento ✅ (v0.15.0)
+- Correções de segurança (funções sem login, avaliações entre empresas, cadastro, tokens, consumo da IA, cabeçalhos), conta financeira nas vendas à vista e rolagem de tabelas no celular. Ver `docs/AUDITORIA.md`.
+- **Pendente (decisão do dono):** levar os pedidos do e-commerce ao financeiro (título por pedido pago ou entrada só pela conciliação bancária) e unificar a receita da Central com o site.
+- **Pendente:** CSP com nonce para scripts; teste de invasão externo; testes visuais automatizados (Playwright) nas telas principais.
+
 ## Fase 5e — Central de integrações ✅ (v0.14.0)
 - 13 integrações com status real, credenciais cifradas, OAuth, webhooks assinados, sincronização incremental, logs e recuperação
 - Conectores: Meta Ads, Instagram, Google Calendar, Google Drive, Canva, OpenAI Images, n8n; importação OFX e conciliação de cartões

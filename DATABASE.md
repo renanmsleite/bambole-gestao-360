@@ -316,3 +316,15 @@ Funções: `ecommerce_status_group`, `ecommerce_reconcile_order_stock`, `ecommer
 ## Testes
 
 `npm run test:db` cria um PostgreSQL em memória, simula `auth`/`storage` do Supabase, aplica as migrations reais e verifica isolamento entre empresas, permissões por perfil, exceções individuais, governança de proprietários, geração de recebíveis, cálculos da Central, auditoria, notificações, LGPD e busca.
+
+### Endurecimento (v0.15.0) — migração `20261202002500_hardening.sql`
+| Objeto | Descrição |
+|---|---|
+| Privilégios | `EXECUTE` revogado de `PUBLIC`/`anon` em todas as funções de `public`; `seed_*` revogadas de `authenticated`; privilégios padrão sem `PUBLIC`/`anon` |
+| `performance_reviews_update` | WITH CHECK igual ao USING; avaliador precisa ser membro; gatilho `tg_review_immutable` (colaborador imutável) |
+| `ai_usage` | sem política de INSERT (registro só pelo service role) |
+| `card_settlements` | gatilho de auditoria `tg_audit` |
+| `default_account_for(org, unit, método)` | conta padrão por forma de pagamento |
+| `tg_entries_sale_account` | antes do insert em `financial_entries`: conta das vendas à vista, estornos e reembolsos |
+| `platform_settings` | linha única; `allow_org_creation` (padrão `false`); RLS sem políticas |
+| `tg_org_creation_gate` | bloqueia nova empresa depois da primeira quando `allow_org_creation = false` |

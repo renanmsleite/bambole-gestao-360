@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createHash } from "node:crypto";
 import { getSession } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sealToken } from "@/lib/integrations/crypto";
 import { normalizeApiAddress, parseTokenResponse } from "@/lib/ecommerce/tray";
 import { trayAppConfig } from "@/lib/ecommerce/server";
 
@@ -34,7 +35,7 @@ export async function GET(req: NextRequest) {
     await admin.from("ecommerce_connections").upsert({ org_id: s.org.id, status: "erro", api_address: api, last_error: `Troca do código falhou (${r.status}).` }, { onConflict: "org_id" });
     return back("erro=token");
   }
-  await admin.from("ecommerce_credentials").upsert({ org_id: s.org.id, access_token: t.access_token, refresh_token: t.refresh_token, updated_at: new Date().toISOString() }, { onConflict: "org_id" });
+  await admin.from("ecommerce_credentials").upsert({ org_id: s.org.id, access_token: sealToken(t.access_token), refresh_token: sealToken(t.refresh_token), updated_at: new Date().toISOString() }, { onConflict: "org_id" });
   await admin.from("ecommerce_connections").upsert({ org_id: s.org.id, status: "conectado", api_address: api, store_id: t.store_id ?? req.nextUrl.searchParams.get("store"),
     store_host: req.nextUrl.searchParams.get("store_host"), token_expires_at: t.expires_at, refresh_expires_at: t.refresh_expires_at, connected_by: s.user.id,
     connected_at: new Date().toISOString(), last_error: null }, { onConflict: "org_id" });

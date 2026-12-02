@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { callClaude, type ClaudeContent, type ClaudeResult } from "@/lib/ai/claude";
 import { formatDate, todayISO } from "@/lib/format";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { compactJson } from "./sanitize";
 import { estimateCostUsd, extractTasks, MAX_TOKENS, reportSystem, type SuggestedTask } from "./prompts";
 import { KNOWLEDGE_LABEL, SCOPE_LABEL, type KnowledgeCategory, type Scope } from "./specialists";
@@ -111,7 +112,7 @@ export async function runAi(opts: {
   const { data: b, error } = await sb.rpc("ai_budget", { p_org: org });
   if (error || !b) return { ok: false, status: 500, error: "Não foi possível verificar o orçamento da IA.", blocked: true };
   const budget = b as Budget;
-  const log = (row: Record<string, unknown>) => sb.from("ai_usage").insert({ org_id: org, user_id: userId, feature: opts.feature, specialist: opts.specialist ?? null,
+  const log = (row: Record<string, unknown>) => logUsage({ org_id: org, user_id: userId, feature: opts.feature, specialist: opts.specialist ?? null,
     scopes: opts.scopes ?? [], question: opts.question?.slice(0, 300) ?? null, ...row });
   if (!budget.allowed) { await log({ status: "bloqueado", error: budget.reason?.slice(0, 300) }); return { ok: false, status: 429, error: budget.reason ?? "Uso da IA bloqueado.", blocked: true }; }
   if (!process.env.ANTHROPIC_API_KEY) return { ok: false, status: 503, error: "A IA ainda não foi configurada no servidor (ANTHROPIC_API_KEY). Os alertas e os números dos relatórios funcionam sem ela.", blocked: true };
@@ -144,12 +145,23 @@ export async function generateReport(sb: Sb, org: string, kind: "diario" | "sema
   return { ok: true as const, id: data.id as string, status };
 }
 
+/**
+ * Registro de uso/custo da IA. Só o servidor grava (service_role): o usuário não tem
+ * política de INSERT em ai_usage, para não poder forjar consumo e esgotar o orçamento.
+ */
+async function logUsage(row: Record<string, unknown>) {
+  const admin = createAdminClient();
+  if (!admin) { console.error("[ia] SUPABASE_SERVICE_ROLE_KEY ausente: uso da IA não registrado."); return; }
+  const { error } = await admin.from("ai_usage").insert(row);
+  if (error) console.error("[ia] falha ao registrar uso:", error.message);
+}
+
 /** Chamadas de IA dos módulos (marketing, CRM, WhatsApp, agenda, e-commerce) com o mesmo orçamento, limite e registro. */
 export async function trackedClaude(sb: Sb, org: string, userId: string, module: string,
   opts: { system: string; messages: { role: "user" | "assistant"; content: ClaudeContent }[]; maxTokens?: number }): Promise<ClaudeResult> {
   const { data: b } = await sb.rpc("ai_budget", { p_org: org });
   const budget = (b ?? null) as Budget | null;
-  const log = (row: Record<string, unknown>) => sb.from("ai_usage").insert({ org_id: org, user_id: userId, feature: "modulo", specialist: module, ...row });
+  const log = (row: Record<string, unknown>) => logUsage({ org_id: org, user_id: userId, feature: "modulo", specialist: module, ...row });
   if (budget && !budget.allowed) { await log({ status: "bloqueado", error: budget.reason?.slice(0, 300) }); return { ok: false, status: 429, error: budget.reason ?? "Uso da IA bloqueado." }; }
   if (!process.env.ANTHROPIC_API_KEY) return callClaude(opts);
   const started = Date.now();

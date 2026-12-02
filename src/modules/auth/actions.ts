@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { publicEnv } from "@/lib/env";
 import { fromZod, type ActionResult } from "@/lib/actions";
+import { publicSignupEnabled } from "@/modules/auth/signup-policy";
 
 const emailSchema = z.email("Informe um e-mail válido.").trim().toLowerCase();
 const passwordSchema = z.string().min(8, "A senha deve ter ao menos 8 caracteres.");
@@ -20,6 +21,7 @@ export async function signIn(_: ActionResult | null, form: FormData): Promise<Ac
 }
 
 export async function signUp(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  if (!publicSignupEnabled()) return { ok: false, error: "O cadastro público está fechado. Peça um convite ao administrador." };
   const parsed = z.object({
     full_name: z.string().trim().min(2, "Informe seu nome."),
     email: emailSchema,

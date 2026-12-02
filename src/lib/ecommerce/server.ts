@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { openToken, sealToken } from "@/lib/integrations/crypto";
 import {
   couponToTray, matchLocal, normalizeCategory, normalizeCoupon, normalizeOrder, normalizeProduct, normalizeVariant, parseList, parseTokenResponse,
   trackingToTray, TRAY_MIN_INTERVAL_MS, TRAY_PAGE_LIMIT,
@@ -32,8 +33,11 @@ export async function trayClient(orgId: string) {
   const { data: conn } = await admin.from("ecommerce_connections").select("org_id, api_address, status, token_expires_at, refresh_expires_at, store_id").eq("org_id", orgId).maybeSingle();
   if (!conn || !conn.api_address || conn.status === "desconectado") throw new TrayError("Loja virtual não conectada.");
   const c = conn as Conn;
-  let { data: cred } = await admin.from("ecommerce_credentials").select("access_token, refresh_token").eq("org_id", orgId).maybeSingle();
-  if (!cred) throw new TrayError("Credenciais ausentes. Conecte a loja novamente.");
+  const { data: stored } = await admin.from("ecommerce_credentials").select("access_token, refresh_token").eq("org_id", orgId).maybeSingle();
+  if (!stored) throw new TrayError("Credenciais ausentes. Conecte a loja novamente.");
+  let cred: { access_token: string; refresh_token: string | null };
+  try { cred = { access_token: openToken(stored.access_token) ?? "", refresh_token: openToken(stored.refresh_token) }; }
+  catch (e) { throw new TrayError((e as Error).message); }
 
   const refresh = async () => {
     if (!cred?.refresh_token) throw new TrayError("Sem refresh token. Conecte a loja novamente.");
@@ -45,7 +49,7 @@ export async function trayClient(orgId: string) {
       await admin.from("ecommerce_connections").update({ status: "expirado", last_error: `Renovação do token falhou (${r.status}).` }).eq("org_id", orgId);
       throw new TrayError("O acesso à Tray expirou. Conecte a loja novamente.", r.status);
     }
-    await admin.from("ecommerce_credentials").update({ access_token: t.access_token, refresh_token: t.refresh_token ?? cred.refresh_token, updated_at: new Date().toISOString() }).eq("org_id", orgId);
+    await admin.from("ecommerce_credentials").update({ access_token: sealToken(t.access_token), refresh_token: sealToken(t.refresh_token ?? cred.refresh_token), updated_at: new Date().toISOString() }).eq("org_id", orgId);
     await admin.from("ecommerce_connections").update({ status: "conectado", token_expires_at: t.expires_at, refresh_expires_at: t.refresh_expires_at ?? c.refresh_expires_at, last_error: null }).eq("org_id", orgId);
     cred = { access_token: t.access_token, refresh_token: t.refresh_token ?? cred.refresh_token };
   };

@@ -2,6 +2,28 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.15.0] — 02/12/2026 — Auditoria independente e endurecimento
+
+Relatório completo com severidades e evidências: `docs/AUDITORIA.md`. Checklist de implantação: `docs/CHECKLIST_PRODUCAO.md`.
+
+### Segurança
+- **(Alto) Funções sem login:** nenhuma função do schema `public` é mais executável pelo papel `anon` (eram 175 em produção). Funções de semeadura de permissões deixam de ser executáveis por usuários logados. Funções novas não nascem abertas.
+- **(Alto) Avaliações entre empresas:** a política de atualização de avaliações tinha `WITH CHECK (true)`; agora exige as mesmas condições da leitura, o avaliador precisa ser membro e o colaborador avaliado é imutável.
+- **(Médio) Cadastro fechado por padrão:** `ALLOW_PUBLIC_SIGNUP` controla a tela de cadastro; no banco, `platform_settings.allow_org_creation` impede criar uma segunda empresa pela API.
+- **(Médio) Tokens da Tray cifrados** (AES-256-GCM) quando `INTEGRATIONS_ENCRYPTION_KEY` existe; tokens antigos continuam legíveis.
+- **(Médio) Consumo da IA só registrado pelo servidor:** membros não conseguem mais inserir `ai_usage` e esgotar o orçamento.
+- **(Baixo)** HSTS e CSP mínima; trilha de auditoria na conciliação de cartões.
+
+### Financeiro
+- **(Alto) Conta financeira nas vendas à vista:** dinheiro entra no caixa, PIX/transferência na conta bancária; estornos e reembolsos saem pela mesma conta da venda. Antes, o saldo por conta não refletia essas entradas e divergia do fluxo de caixa.
+- Teste de ponta a ponta da cadeia venda → parcelas com taxa → pagamento parcial e juros → DRE competência × caixa → saldos → cancelamento com estorno e devolução de estoque.
+
+### Interface
+- Tabelas largas rolam dentro do card no celular (antes estouravam a largura em ~18 telas).
+
+### Testes
+- `tests/db/hardening.test.ts` (11 casos) e tokens selados em `tests/unit/integrations.test.ts`. Suíte: 391 testes em 30 arquivos, lint, typecheck e build sem erros.
+
 ## [0.14.0] — 02/12/2026 — Central de integrações
 
 ### Adicionado — Central de integrações (`/configuracoes/integracoes`)

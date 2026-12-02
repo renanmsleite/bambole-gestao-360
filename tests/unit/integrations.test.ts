@@ -144,3 +144,17 @@ describe("normalizadores", () => {
     expect(canvaDesignRow({ id: "D1", title: "Post Natal", urls: { edit_url: "e" }, updated_at: 1_800_000_000 })).toMatchObject({ design_id: "D1", edit_url: "e", remote_updated_at: "2027-01-15T08:00:00.000Z" });
   });
 });
+
+describe("tokens selados (v0.15.0)", () => {
+  it("cifra com chave, abre de volta e aceita texto legado", async () => {
+    const { sealToken, openToken } = await import("@/lib/integrations/crypto");
+    const key = Buffer.alloc(32, 7);
+    const sealed = sealToken("tok-123", key)!;
+    expect(sealed.startsWith("enc:v1:")).toBe(true);
+    expect(openToken(sealed, key)).toBe("tok-123");
+    expect(openToken("legado-texto", key)).toBe("legado-texto");
+    expect(sealToken("x", null)).toBe("x");
+    expect(sealToken(null, key)).toBeNull();
+    expect(() => openToken(sealed, null)).toThrow(/INTEGRATIONS_ENCRYPTION_KEY/);
+  });
+});

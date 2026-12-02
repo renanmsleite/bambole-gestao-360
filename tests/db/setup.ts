@@ -51,6 +51,8 @@ export async function createTestDb() {
     }
   }
   await db.exec(GRANTS);
+  // Os testes criam várias empresas; a trava de criação (v0.15.0) é testada à parte.
+  await db.exec(`update public.platform_settings set allow_org_creation = true`);
   return db;
 }
 
