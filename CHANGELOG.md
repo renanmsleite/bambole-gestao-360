@@ -2,6 +2,23 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.16.0] — 03/12/2026 — Cashback de ponta a ponta (loja física)
+
+### Adicionado
+- **Uso do cashback no registro da venda:** ao escolher o cliente, o caixa mostra o saldo, o vencimento mais próximo e o máximo permitido naquela compra. O valor usado entra como desconto da venda; o financeiro recebe só o líquido e a DRE mostra o cashback em "Descontos".
+- **Limite por compra** (`Uso máximo por compra (%)` do programa) validado na tela e no banco.
+- **A parte paga com cashback não gera cashback novo.**
+- **Cancelamento** estorna o cashback ganho e devolve ao cliente o que ele usou (novo prazo de validade). **Devolução parcial** faz o mesmo de forma proporcional ao valor devolvido.
+- **Passivo de cashback** em Clientes › Fidelidade: total que a loja deve, clientes com saldo, quanto vence em 7 dias, concedido e usado no mês, e lista por cliente ordenada pelo vencimento com botão "Avisar no WhatsApp" (abre a conversa com a mensagem pronta; nada é enviado automaticamente).
+- A venda mostra "Pago com cashback" e "Cashback gerado para o cliente".
+
+### Corrigido
+- **Saldo de cashback** agora é calculado por lotes com vencimento. Antes, usos de créditos que já venceram eram descontados dos créditos novos, e o cliente podia perder saldo válido.
+- **Uso avulso de cashback** (registrado na ficha do cliente, fora de uma venda) foi removido: o desconto não aparecia na venda nem no financeiro.
+
+### Testes
+- `tests/db/cashback.test.ts` (9 casos). Suíte: 400 testes em 31 arquivos.
+
 ## [0.15.0] — 02/12/2026 — Auditoria independente e endurecimento
 
 Relatório completo com severidades e evidências: `docs/AUDITORIA.md`. Checklist de implantação: `docs/CHECKLIST_PRODUCAO.md`.

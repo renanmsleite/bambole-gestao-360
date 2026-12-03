@@ -50,7 +50,7 @@ export function TaskQuickActions({ id }: { id: string }) {
 export function RedeemButton({ customerId, coupons, balance }: { customerId: string; coupons: { id: string; code: string }[]; balance: { pontos: number; cashback: number } }) {
   const run = useCrmRun();
   const [open, setOpen] = React.useState(false);
-  const [kind, setKind] = React.useState("cashback_uso");
+  const [kind, setKind] = React.useState("pontos_resgate");
   const [busy, setBusy] = React.useState(false);
   return (<>
     <Button size="sm" variant="outline" onClick={() => setOpen(true)}><Gift />Registrar uso</Button>
@@ -60,12 +60,12 @@ export function RedeemButton({ customerId, coupons, balance }: { customerId: str
         setBusy(true); const r = await run(redeemLoyalty({ ...f, customer_id: customerId, kind })); setBusy(false); if (r.ok) setOpen(false);
       }}>
         <Field label="Benefício" htmlFor="rd-kind"><NativeSelect id="rd-kind" value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="cashback_uso">Cashback (saldo R$ {String(balance.cashback).replace(".", ",")})</option><option value="pontos_resgate">Pontos (saldo {balance.pontos})</option>
+          <option value="pontos_resgate">Pontos (saldo {balance.pontos})</option>
           {coupons.length > 0 && <option value="cupom_uso">Cupom</option>}</NativeSelect></Field>
         {kind === "cupom_uso" ? <Field label="Cupom" htmlFor="rd-c"><NativeSelect id="rd-c" name="coupon_id">{coupons.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}</NativeSelect></Field>
           : <Field label={kind === "pontos_resgate" ? "Pontos" : "Valor (R$)"} htmlFor="rd-v"><Input id="rd-v" name="value" inputMode="decimal" /></Field>}
         <Field label="Observação" htmlFor="rd-n"><Input id="rd-n" name="notes" placeholder="Ex.: venda 1234" /></Field>
-        <p className="text-[12px] text-muted">Registra o uso e abate o saldo. O desconto em si é dado na venda.</p>
+        <p className="text-[12px] text-muted">Registra o uso e abate o saldo. O desconto em si é dado na venda. Cashback (saldo R$ {String(balance.cashback).replace(".", ",")}) é usado direto no registro da venda, em Comercial.</p>
         <div className="flex justify-end"><Button type="submit" loading={busy}>Registrar</Button></div>
       </form></DialogContent>}</Dialog>
   </>);

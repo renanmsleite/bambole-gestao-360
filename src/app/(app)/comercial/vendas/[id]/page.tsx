@@ -40,6 +40,8 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
   const allEntries = [...(entries.data ?? []), ...refundEntries] as { id: string; kind: string; description: string; due_date: string; amount: number; fee_amount: number; open_amount: number; display_status: string }[];
   const tz = "America/Sao_Paulo";
   const saleDate = new Date(sale.sold_at).toLocaleDateString("sv-SE", { timeZone: tz });
+  const { data: cbRows } = await supabase.from("loyalty_ledger").select("amount").eq("sale_id", id).eq("kind", "cashback_credito");
+  const cbEarned = (cbRows ?? []).reduce((a, r) => a + Number(r.amount), 0);
   const factor = Number(sale.subtotal) > 0 ? (Number(sale.subtotal) - Number(sale.discount)) / Number(sale.subtotal) : 0;
   const paid = allEntries.filter((e) => e.kind === "receber").reduce((a, e) => a + (Number(e.amount) - Number(e.open_amount)), 0);
   const prof = !sale.salesperson_id && sale.seller_id
@@ -92,7 +94,9 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
               </tbody>
               <tfoot className="text-sm">
                 <tr><td colSpan={6} className="pt-3 text-right text-muted">Subtotal</td><td className="pt-3 text-right tabular">{formatBRL(sale.subtotal)}</td></tr>
-                {Number(sale.discount) > 0 && <tr><td colSpan={6} className="text-right text-muted">Desconto</td><td className="text-right tabular">{formatBRL(-Number(sale.discount))}</td></tr>}
+                {Number(sale.discount) - Number(sale.cashback_used ?? 0) > 0 && <tr><td colSpan={6} className="text-right text-muted">Desconto</td><td className="text-right tabular">{formatBRL(-(Number(sale.discount) - Number(sale.cashback_used ?? 0)))}</td></tr>}
+                {Number(sale.cashback_used ?? 0) > 0 && <tr><td colSpan={6} className="text-right text-muted">Pago com cashback</td><td className="text-right tabular">{formatBRL(-Number(sale.cashback_used))}</td></tr>}
+                {cbEarned > 0 && <tr><td colSpan={6} className="text-right text-muted">Cashback gerado para o cliente</td><td className="text-right tabular">{formatBRL(cbEarned)}</td></tr>}
                 {Number(sale.credit_used) > 0 && <tr><td colSpan={6} className="text-right text-muted">Pago com vale-troca</td><td className="text-right tabular">{formatBRL(-Number(sale.credit_used))}</td></tr>}
                 <tr><td colSpan={6} className="text-right font-semibold">Total</td><td className="text-right font-semibold tabular">{formatBRL(sale.total)}</td></tr>
               </tfoot>

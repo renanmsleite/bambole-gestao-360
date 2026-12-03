@@ -26,13 +26,25 @@ export async function registerSale(input: SaleInput): Promise<ActionResult<{ id:
       org_id: s.org.id, unit_id: d.unit_id, sold_at: localToISO(d.date, d.time), channel_id: d.channel_id,
       customer_id: d.customer_id, customer_name: d.customer_name, customer_phone: d.customer_phone,
       seller_id: d.seller_id ?? s.user.id, salesperson_id: d.salesperson_id, campaign_id: d.campaign_id,
-      credit_return_id: d.credit_return_id, credit_used: d.credit_used,
+      credit_return_id: d.credit_return_id, credit_used: d.credit_used, cashback_used: d.cashback_used,
       payment_method: d.payment_method, installments: d.installments, discount: d.discount, notes: d.notes, items: d.items,
     },
   });
   if (error) return fromDbError(error);
   revalidatePath("/", "layout");
   return { ok: true, message: "Venda registrada.", data: { id: String(data) } };
+}
+
+export interface CashbackInfo { ativo: boolean; saldo: number; max_pct: number; proximo_vencimento: string | null }
+
+/** Saldo de cashback que o cliente pode usar no caixa (regras validadas de novo no banco ao registrar). */
+export async function getCashbackForSale(customerId: string): Promise<ActionResult<CashbackInfo>> {
+  if (!uuid.safeParse(customerId).success) return { ok: false, error: "Cliente inválido." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("cashback_for_sale", { p_customer: customerId });
+  if (error) return fromDbError(error);
+  const d = (data ?? {}) as Record<string, unknown>;
+  return { ok: true, data: { ativo: Boolean(d.ativo), saldo: Number(d.saldo ?? 0), max_pct: Number(d.max_pct ?? 0), proximo_vencimento: (d.proximo_vencimento as string) ?? null } };
 }
 
 export async function cancelSale(id: string, reason: string, refund = true): Promise<ActionResult> {

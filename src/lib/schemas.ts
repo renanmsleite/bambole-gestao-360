@@ -54,6 +54,7 @@ export const saleSchema = z.object({
   campaign_id: optionalUuid,
   credit_return_id: optionalUuid,
   credit_used: money("Crédito inválido.").default(0),
+  cashback_used: money("Cashback inválido.").default(0),
   payment_method: paymentMethod,
   installments: z.coerce.number().int().min(1).max(24).default(1),
   discount: money("Desconto inválido.").default(0),
@@ -62,7 +63,9 @@ export const saleSchema = z.object({
 }).superRefine((s, ctx) => {
   const subtotal = s.items.reduce((a, i) => a + i.quantity * i.unit_price, 0);
   if (s.discount > subtotal) ctx.addIssue({ code: "custom", path: ["discount"], message: "Desconto maior que o subtotal." });
-  if (s.credit_used > subtotal - s.discount + 0.001) ctx.addIssue({ code: "custom", path: ["credit_used"], message: "Crédito maior que o total da venda." });
+  if (s.cashback_used > 0 && !s.customer_id) ctx.addIssue({ code: "custom", path: ["cashback_used"], message: "Selecione o cliente para usar o cashback." });
+  if (s.cashback_used > subtotal - s.discount + 0.001) ctx.addIssue({ code: "custom", path: ["cashback_used"], message: "Cashback maior que o total da venda." });
+  if (s.credit_used > subtotal - s.discount - s.cashback_used + 0.001) ctx.addIssue({ code: "custom", path: ["credit_used"], message: "Crédito maior que o total da venda." });
   if (s.credit_used > 0 && !s.credit_return_id) ctx.addIssue({ code: "custom", path: ["credit_return_id"], message: "Selecione o vale-troca." });
 });
 export type SaleInput = z.input<typeof saleSchema>;

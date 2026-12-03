@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, NativeSelect, Textarea } from "@/components/ui/input";
-import { registerSale } from "@/modules/comercial/actions";
+import { getCashbackForSale, registerSale, type CashbackInfo } from "@/modules/comercial/actions";
+import { Switch } from "@/components/ui/switch";
 import { PAYMENT_METHODS } from "@/lib/schemas";
 import { formatBRL, formatDate, parseBRL, todayISO } from "@/lib/format";
 import type { QuickOptions } from "@/modules/shell/actions";
@@ -23,6 +24,10 @@ export function SaleForm({ options, onDone, initialCreditId, redirectBase }: { o
   const [discount, setDiscount] = React.useState("");
   const [creditId, setCreditId] = React.useState(initialCreditId && options.credits.some((c) => c.return_id === initialCreditId) ? initialCreditId : "");
   const [creditUsed, setCreditUsed] = React.useState("");
+  const [customerId, setCustomerId] = React.useState("");
+  const [cb, setCb] = React.useState<CashbackInfo | null>(null);
+  const [useCb, setUseCb] = React.useState(false);
+  const [cbInput, setCbInput] = React.useState("");
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [busy, setBusy] = React.useState(false);
   const [newCustomer, setNewCustomer] = React.useState(false);
@@ -30,7 +35,12 @@ export function SaleForm({ options, onDone, initialCreditId, redirectBase }: { o
   const productById = React.useMemo(() => new Map(options.products.map((p) => [p.id, p])), [options.products]);
 
   const subtotal = items.reduce((a, i) => a + (Number(i.quantity) || 0) * (parseBRL(i.unit_price) ?? 0), 0);
-  const total = Math.max(subtotal - (parseBRL(discount) ?? 0), 0);
+  const manualDiscount = parseBRL(discount) ?? 0;
+  const cbBase = Math.max(subtotal - manualDiscount, 0);
+  // Limite: saldo do cliente e % máximo da compra (mesma regra do banco)
+  const cbMax = cb?.ativo ? Math.min(cb.saldo, Math.floor(cbBase * cb.max_pct) / 100) : 0;
+  const cashbackValue = useCb && cbMax > 0 ? Math.round(Math.min(parseBRL(cbInput) ?? cbMax, cbMax) * 100) / 100 : 0;
+  const total = Math.max(cbBase - cashbackValue, 0);
   const credit = creditId ? options.credits.find((c) => c.return_id === creditId) ?? null : null;
   const creditValue = credit ? Math.min(parseBRL(creditUsed) ?? Math.min(credit.balance, total), credit.balance, total) : 0;
   const toReceive = Math.max(total - creditValue, 0);
@@ -43,6 +53,13 @@ export function SaleForm({ options, onDone, initialCreditId, redirectBase }: { o
       unit_price: money(p.sale_price), list_price: money(p.sale_price), unit_cost: money(p.cost_price) });
   };
 
+  async function pickCustomer(id: string) {
+    setCustomerId(id); setCb(null); setUseCb(false); setCbInput("");
+    if (!id) return;
+    const r = await getCashbackForSale(id);
+    if (r.ok && r.data) setCb(r.data);
+  }
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -53,7 +70,7 @@ export function SaleForm({ options, onDone, initialCreditId, redirectBase }: { o
       channel_id: String(f.get("channel_id") ?? ""), customer_id: String(f.get("customer_id") ?? ""),
       customer_name: String(f.get("customer_name") ?? ""), customer_phone: String(f.get("customer_phone") ?? ""),
       seller_id: String(f.get("seller_id") ?? ""), salesperson_id: String(f.get("salesperson_id") ?? ""), campaign_id: String(f.get("campaign_id") ?? ""),
-      credit_return_id: creditId, credit_used: creditValue,
+      credit_return_id: creditId, credit_used: creditValue, cashback_used: cashbackValue,
       payment_method: method as never, installments: Number(f.get("installments") ?? 1), discount: discount || "0", notes: String(f.get("notes") ?? ""),
       items: items.map((i) => ({ product_id: i.product_id, brand_id: i.brand_id, description: i.description, category: i.category, size: i.size, color: i.color, sku: i.sku,
         quantity: Number(i.quantity), unit_price: i.unit_price, list_price: i.list_price, unit_cost: i.unit_cost })),
@@ -107,8 +124,8 @@ export function SaleForm({ options, onDone, initialCreditId, redirectBase }: { o
           {newCustomer ? (
             <Input id="customer_name" name="customer_name" placeholder="Nome do cliente" autoFocus />
           ) : (
-            <NativeSelect id="customer_id" name="customer_id" defaultValue=""
-              onChange={(e) => { if (e.target.value === "__novo") { setNewCustomer(true); } }}>
+            <NativeSelect id="customer_id" name="customer_id" value={customerId}
+              onChange={(e) => { if (e.target.value === "__novo") { setNewCustomer(true); setCustomerId(""); setCb(null); setUseCb(false); return; } pickCustomer(e.target.value); }}>
               <option value="">Não identificado</option>
               <option value="__novo">+ Novo cliente</option>
               {options.customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -181,6 +198,20 @@ export function SaleForm({ options, onDone, initialCreditId, redirectBase }: { o
         <Field label="Desconto na venda (R$)" htmlFor="discount" error={errors.discount}>
           <Input id="discount" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="0,00" />
         </Field>
+        {cb?.ativo && cb.saldo > 0 && (
+          <div className="grid gap-2 rounded-md border border-border p-3 sm:col-span-3">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <Switch checked={useCb} onCheckedChange={setUseCb} aria-label="Usar cashback" />
+              Usar cashback · saldo {formatBRL(cb.saldo)}{cb.proximo_vencimento ? ` (vence ${formatDate(cb.proximo_vencimento)})` : ""}
+            </label>
+            {useCb && (
+              <Field label="Valor do cashback a usar" htmlFor="cashback_used" error={errors.cashback_used}
+                hint={`Máximo nesta compra: ${formatBRL(cbMax)} (até ${String(cb.max_pct).replace(".", ",")}% da compra). A parte paga com cashback não gera cashback novo.`}>
+                <Input id="cashback_used" inputMode="decimal" value={cbInput} onChange={(e) => setCbInput(e.target.value)} placeholder={money(cbMax)} />
+              </Field>
+            )}
+          </div>
+        )}
         {options.credits.length > 0 && (
           <>
             <Field label="Vale-troca" htmlFor="credit" error={errors.credit_return_id} className="sm:col-span-2">
@@ -202,6 +233,7 @@ export function SaleForm({ options, onDone, initialCreditId, redirectBase }: { o
       <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-sm">
           <span className="text-muted">Subtotal {formatBRL(subtotal)}</span>
+          {cashbackValue > 0 && <span className="ml-3 text-muted">Cashback {formatBRL(-cashbackValue)}</span>}
           {creditValue > 0 && <span className="ml-3 text-muted">Vale {formatBRL(-creditValue)}</span>}
           <span className="ml-3 text-base font-semibold tabular">{creditValue > 0 ? `A receber ${formatBRL(toReceive)}` : `Total ${formatBRL(total)}`}</span>
         </div>

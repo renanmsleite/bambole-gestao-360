@@ -328,3 +328,17 @@ Funções: `ecommerce_status_group`, `ecommerce_reconcile_order_stock`, `ecommer
 | `tg_entries_sale_account` | antes do insert em `financial_entries`: conta das vendas à vista, estornos e reembolsos |
 | `platform_settings` | linha única; `allow_org_creation` (padrão `false`); RLS sem políticas |
 | `tg_org_creation_gate` | bloqueia nova empresa depois da primeira quando `allow_org_creation = false` |
+
+### Cashback (v0.16.0) — migração `20261203002600_cashback.sql`
+| Objeto | Descrição |
+|---|---|
+| `sales.cashback_used` | parte do `discount` paga com cashback (`cashback_used <= discount`) |
+| `loyalty_ledger.kind` | novo tipo `cashback_restituido` (cashback devolvido em cancelamento/devolução) |
+| `cashback_position(cliente, data)` | saldo por lotes (FIFO por vencimento): disponível, vence em 7 dias, próximo vencimento, débito |
+| `loyalty_balance` | cashback passa a vir de `cashback_position` |
+| `cashback_for_sale(cliente)` | saldo e limite para a tela do caixa (`comercial.create`) |
+| `register_sale` | aceita `cashback_used`: valida programa ativo, cliente, saldo e limite; soma ao desconto; grava `cashback_uso` ligado à venda |
+| `tg_loyalty_no_loose_cashback` | bloqueia `cashback_uso` sem venda |
+| `tg_sales_loyalty` | cancelamento estorna o ganho líquido e restitui o usado |
+| `tg_returns_loyalty` | devolução: estorno e restituição proporcionais |
+| `cashback_liability(org)` | passivo de cashback por cliente (`crm.fidelidade` ou `financeiro` view) |

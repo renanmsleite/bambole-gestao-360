@@ -59,9 +59,10 @@ describe("pós-venda e fidelidade na venda", () => {
   it("resgate não passa do saldo; cupom só ativa com proprietário", async () => {
     await asOwner((tx) => sale(tx, { customer_id: joana, items: [{ description: "Saia", quantity: 1, unit_price: 100 }] }));
     await expect(asOwner((tx) => tx.query(`select public.redeem_loyalty($1, 'cashback_uso', 50)`, [joana]))).rejects.toThrow(/insuficiente/);
-    await asOwner((tx) => tx.query(`select public.redeem_loyalty($1, 'cashback_uso', 5)`, [joana]));
+    // v0.16.0: cashback só é usado dentro de uma venda (cashback.test.ts); uso avulso é bloqueado
+    await expect(asOwner((tx) => tx.query(`select public.redeem_loyalty($1, 'cashback_uso', 5)`, [joana]))).rejects.toThrow(/registro da venda/);
     const b = await asOwner(async (tx) => (await q1(tx, `select public.loyalty_balance($1) b`, [joana])).b);
-    expect(Number(b.cashback)).toBe(5);
+    expect(Number(b.cashback)).toBe(10);   // duas compras de R$ 100 a 5%, saldo intacto
     await expect(asUser(db, admin, (tx) => tx.query(`insert into loyalty_coupons (org_id, code, kind, value, valid_from, valid_until, status) values ($1, 'VIP10', 'percentual', 10, current_date, current_date + 30, 'ativo')`, [org])))
       .rejects.toThrow(/proprietários/);
   });

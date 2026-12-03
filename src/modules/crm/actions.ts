@@ -231,7 +231,7 @@ export async function removeCoupon(id: string): Promise<ActionResult> {
   return { ok: true, message: "Cupom excluído." };
 }
 
-const redeemSchema = z.object({ customer_id: z.uuid(), kind: z.enum(["pontos_resgate", "cashback_uso", "cupom_uso"]), value: money.transform((v) => v ?? 0), coupon_id: uuidOpt, notes: txt(300) });
+const redeemSchema = z.object({ customer_id: z.uuid(), kind: z.enum(["pontos_resgate", "cupom_uso"]), value: money.transform((v) => v ?? 0), coupon_id: uuidOpt, notes: txt(300) });
 export async function redeemLoyalty(input: Record<string, unknown>): Promise<ActionResult> {
   const p = redeemSchema.safeParse(input);
   if (!p.success) return fromZod(p.error);

@@ -672,3 +672,12 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 
 ## 101. Registro de uso da IA
 - Só o servidor registra consumo e custo da IA. Sem `SUPABASE_SERVICE_ROLE_KEY`, as chamadas não são registradas (o erro aparece no log do servidor).
+
+## 102. Cashback
+- Regras da Bambolê (decididas em 03/12/2026): **5%** sobre o valor pago, **validade de 30 dias**, uso de **no máximo 30%** de cada nova compra, **só na loja física**. Configuração em Clientes › Fidelidade; vale só depois da ativação por um proprietário.
+- Gera cashback toda venda concluída com cliente identificado, sobre `subtotal − desconto − vale-troca`. O cashback usado faz parte do desconto, então **a parte paga com cashback não gera cashback**.
+- O uso acontece só no registro da venda, com cliente selecionado; limite = menor entre o saldo e `max_redeem_pct` de (subtotal − desconto manual). Não existe mais uso avulso pela ficha do cliente.
+- Contabilidade: cashback usado = desconto concedido (aparece em "Descontos" na DRE); o financeiro registra só o valor efetivamente recebido. O saldo em aberto é um passivo com clientes, exibido em Fidelidade.
+- Saldo por lotes: cada crédito vence na própria data; usos consomem primeiro o crédito que vence antes.
+- Cancelamento: estorna o cashback ganho e devolve o usado, com nova validade (30 dias). Devolução parcial: estorno e devolução proporcionais ao valor devolvido sobre o valor pago.
+- Avisos de vencimento: o botão abre o WhatsApp com a mensagem pronta; quem envia é a pessoa. A tela sinaliza clientes sem consentimento de marketing.
