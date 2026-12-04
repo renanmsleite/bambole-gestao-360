@@ -32,6 +32,8 @@ Plataforma de gestão da Bambolê, loja de moda infantil.
    - **Redirect URLs:** adicione `SUA_URL/auth/callback`
 4. Em *Authentication › Emails*, configure um SMTP próprio (Resend, Brevo, SES…). O SMTP padrão do Supabase tem limite baixo de envios e **os convites de usuários dependem dele**.
 
+> **Atualização v0.17.0:** app instalável (PWA). Sem migração. Para instalar: no celular, abra o sistema e use "Instalar app" no menu do perfil (no iPhone, pelo Safari: Compartilhar › Adicionar à Tela de Início).
+>
 > **Atualização v0.16.0:** rode `supabase/migrations/20261203002600_cashback.sql` (cashback no caixa, passivo e saldo por lotes). As regras ficam em Clientes › Fidelidade e só valem depois que um proprietário ativa.
 >
 > **Atualização v0.15.0:** rode `supabase/migrations/20261202002500_hardening.sql` (endurecimento pós-auditoria) e siga `docs/CHECKLIST_PRODUCAO.md`. O cadastro público fica fechado: para o primeiro acesso de uma instalação nova, defina `ALLOW_PUBLIC_SIGNUP=true`, crie a conta e remova a variável; no Supabase, desligue "Allow new users to sign up".

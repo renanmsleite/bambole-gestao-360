@@ -2,6 +2,20 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.17.0] — 04/12/2026 — App instalável (PWA)
+
+### Adicionado
+- A Bambolê 360 pode ser instalada como app no celular (iPhone e Android) e no computador: ícone na tela inicial, abre em tela cheia direto no painel, atalhos para Vendas, Agenda e Financeiro (segurar o ícone no Android).
+- "Instalar app" no menu do perfil: usa o convite do navegador no Chrome/Edge/Android e mostra o passo a passo do Safari no iPhone/iPad. Some quando o app já está instalado.
+- Tela "Sem conexão com a internet" no lugar da página de erro do navegador, que recarrega sozinha quando a internet volta.
+- Ícones da marca para tela inicial (incluindo versão "maskable" para Android e ícone do iPhone).
+
+### Privacidade
+- O service worker não guarda páginas nem dados da empresa no aparelho: só a tela sem conexão, os ícones e os arquivos estáticos versionados. Celular perdido não expõe dados além do que a sessão já permite (sair da conta encerra o acesso).
+
+### Verificação
+- Chromium: manifesto sem erros, zero impedimentos de instalação (`Page.getInstallabilityErrors`), service worker ativo e tela sem conexão exibida ao navegar offline.
+
 ## [0.16.0] — 03/12/2026 — Cashback de ponta a ponta (loja física)
 
 ### Adicionado

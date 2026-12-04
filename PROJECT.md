@@ -53,6 +53,8 @@ Navegador ──► Next.js (Vercel)
 | Paginação | Cliente em tabelas pequenas (configurações); cursor no servidor na auditoria | Tabelas grandes (vendas, lançamentos) terão paginação no servidor nos seus módulos. |
 | Gráficos | Paleta derivada da marca, saturada | Os pastéis da marca não têm contraste para dados; ver `docs/DESIGN_SYSTEM.md`. |
 
+- **App instalável (PWA) em vez de app de loja:** a ferramenta é interna; o PWA dá ícone, tela cheia e atualização imediata sem custo de loja nem revisão da Apple. O service worker (`public/sw.js`) não guarda páginas nem dados — só a tela sem conexão, ícones e estáticos versionados. Publicação em loja fica para um eventual app voltado às clientes.
+
 ## Segurança e LGPD
 
 - RLS habilitado em **todas** as tabelas públicas; funções de autorização `SECURITY DEFINER` com `search_path` fixo.

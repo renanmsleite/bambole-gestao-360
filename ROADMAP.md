@@ -77,6 +77,11 @@ Pendências:
 - Consolidar o faturamento online nos painéis gerais (Central de Comando e Comercial), que hoje mostram só as vendas registradas na loja.
 - Google Drive (OAuth `drive.file`) e busca no conteúdo de PDFs.
 
+## Fase 5h — App instalável ✅ (v0.17.0)
+- PWA com ícone, tela cheia, atalhos e tela sem conexão.
+- **Próximo:** notificações no celular (Web Push: alertas, tarefas, cashback vencendo), com consentimento por usuário.
+- **Não planejado:** publicar a ferramenta interna na App Store/Google Play (custo e revisão sem benefício para uso interno). Um app nas lojas só faz sentido para clientes.
+
 ## Fase 5g — Cashback ✅ (v0.16.0)
 - Uso no caixa com limite por compra, base sem cashback, estorno/devolução em cancelamentos e devoluções, passivo e avisos de vencimento.
 - **Pendente:** cashback no e-commerce (Tray); envio automático de aviso de vencimento pelo WhatsApp (exige modelo de mensagem aprovado pela Meta e consentimento do cliente); pontos ainda usam o cálculo de saldo antigo (programa de pontos não está em uso).

@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useTransition } from "react";
-import { Check, LogOut, Monitor, Moon, Settings, Sun, Building2 } from "lucide-react";
+import { Check, Download, LogOut, Monitor, Moon, Settings, Sun, Building2 } from "lucide-react";
+import { useInstallApp } from "@/components/pwa/pwa";
 import * as Avatar from "@radix-ui/react-avatar";
 import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
 import { signOut } from "@/modules/auth/actions";
@@ -14,7 +15,9 @@ import type { ShellContext } from "./types";
 export function UserMenu({ ctx }: { ctx: ShellContext }) {
   const { theme, setTheme } = useTheme();
   const [, start] = useTransition();
-  return (
+  const app = useInstallApp();
+  return (<>
+    {app.help}
     <Dropdown>
       <DropdownTrigger className="ml-1 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Perfil do usuário">
         <Avatar.Root className="flex size-8 items-center justify-center overflow-hidden rounded-full bg-accent text-[12px] font-semibold text-accent-foreground">
@@ -45,11 +48,12 @@ export function UserMenu({ ctx }: { ctx: ShellContext }) {
           </DropdownItem>
         ))}
         <DropdownSeparator />
+        {app.canInstall && <DropdownItem onSelect={() => void app.install()}><Download />Instalar app</DropdownItem>}
         {can(ctx.permissions, "configuracoes") && (
           <DropdownItem asChild><Link href="/configuracoes"><Settings />Configurações</Link></DropdownItem>
         )}
         <DropdownItem onSelect={() => start(() => signOut())}><LogOut />Sair</DropdownItem>
       </DropdownContent>
     </Dropdown>
-  );
+  </>);
 }

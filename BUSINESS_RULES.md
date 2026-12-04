@@ -681,3 +681,8 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 - Saldo por lotes: cada crédito vence na própria data; usos consomem primeiro o crédito que vence antes.
 - Cancelamento: estorna o cashback ganho e devolve o usado, com nova validade (30 dias). Devolução parcial: estorno e devolução proporcionais ao valor devolvido sobre o valor pago.
 - Avisos de vencimento: o botão abre o WhatsApp com a mensagem pronta; quem envia é a pessoa. A tela sinaliza clientes sem consentimento de marketing.
+
+## 103. App instalável
+- O app instalado é o mesmo sistema web: mesmas permissões, mesma sessão, atualizações automáticas.
+- Funciona só com internet. Nada da empresa fica guardado no aparelho; sem conexão aparece a tela "Sem conexão".
+- No iPhone/iPad a instalação é feita pelo Safari (Compartilhar › Adicionar à Tela de Início).
