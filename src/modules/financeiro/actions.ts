@@ -326,34 +326,47 @@ export async function previewTitlesImport(form: FormData): Promise<ActionResult<
   }
 }
 
-export async function confirmTitlesImport(kind: "pagar" | "receber", rows: TitleRow[]): Promise<ActionResult<{ inserted: number; skipped: number }>> {
+export async function confirmTitlesImport(kind: "pagar" | "receber", rows: TitleRow[], defaultAccountId?: string | null): Promise<ActionResult<{ inserted: number; skipped: number }>> {
   const s = await getSession();
   if (!can(s.permissions, "financeiro.importacao", "create")) return { ok: false, error: "Sem permissão para importar." };
   if (rows.length > 2000) return { ok: false, error: "Máximo de 2.000 linhas." };
   const supabase = await createClient();
-  const [cats, sups] = await Promise.all([
+  const [cats, sups, accs] = await Promise.all([
     supabase.from("financial_categories").select("id, name").eq("org_id", s.org.id).eq("kind", kind),
     supabase.from("suppliers").select("id, name").eq("org_id", s.org.id),
+    supabase.from("financial_accounts").select("id, name").eq("org_id", s.org.id).eq("active", true),
   ]);
-  const norm = (x: string) => x.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  const norm = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const catMap = new Map((cats.data ?? []).map((c) => [norm(c.name), c.id]));
   const supMap = new Map((sups.data ?? []).map((c) => [norm(c.name), c.id]));
-  let inserted = 0, skipped = 0;
+  const accMap = new Map((accs.data ?? []).map((c) => [norm(c.name), c.id]));
+  const fallbackAccount = defaultAccountId && (accs.data ?? []).some((a) => a.id === defaultAccountId) ? defaultAccountId : "";
+  let skipped = 0;
+  const payload: Record<string, unknown>[] = [];
   for (const r of rows) {
     // Revalida no servidor: a prévia veio do navegador
     const v = validateTitles([{ descricao: r.description, valor: String(r.amount), vencimento: r.due_date, emissao: r.issue_date ?? "",
-      competencia: r.competence_date ?? "", fornecedor: r.counterparty ?? "", documento: r.document_number ?? "" }], kind)[0]!;
+      competencia: r.competence_date ?? "", fornecedor: r.counterparty ?? "", documento: r.document_number ?? "",
+      pago_em: r.paid_at ?? "", conta: r.account ?? "", forma_pagamento: r.payment_method ?? "" }], kind)[0]!;
     if (v.status !== "ok" || v.data!.hash !== r.hash) { skipped++; continue; }
-    const { error } = await supabase.rpc("create_financial_entries", { p: {
-      org_id: s.org.id, kind, description: r.description, amount: r.amount, first_due_date: r.due_date,
+    payload.push({
+      kind, description: r.description, amount: r.amount, first_due_date: r.due_date,
       issue_date: r.issue_date ?? "", competence_date: r.competence_date ?? "", counterparty: r.counterparty ?? "",
       supplier_id: r.counterparty ? supMap.get(norm(r.counterparty)) ?? "" : "",
       category_id: r.category ? catMap.get(norm(r.category)) ?? "" : "",
-      document_number: r.document_number ?? "", barcode: r.barcode ?? "", notes: r.notes ?? "", import_hash: r.hash } });
-    if (error) skipped++; else inserted++;   // hash duplicado (corrida) é recusado pelo índice único
+      document_number: r.document_number ?? "", barcode: r.barcode ?? "", notes: r.notes ?? "", import_hash: r.hash,
+      payment_method: r.payment_method ?? "",
+      ...(r.paid_at ? { paid: true, paid_at: r.paid_at, account_id: (r.account ? accMap.get(norm(r.account)) : undefined) ?? fallbackAccount } : {}),
+    });
   }
+  if (payload.length === 0) return { ok: false, error: "Nenhuma linha válida para importar." };
+  // Uma única chamada grava o lote (rápido e sem estourar o tempo do servidor)
+  const { data, error } = await supabase.rpc("import_financial_titles", { p_org: s.org.id, p_rows: payload });
+  if (error) return fromDbError(error);
+  const res = data as { inserted: number; skipped: number };
+  skipped += res.skipped;
   refresh();
-  return { ok: true, message: `${inserted} lançamento(s) importado(s)${skipped ? `, ${skipped} ignorado(s)` : ""}.`, data: { inserted, skipped } };
+  return { ok: true, message: `${res.inserted} lançamento(s) importado(s)${skipped ? `, ${skipped} ignorado(s) (já importados ou alterados)` : ""}.`, data: { inserted: res.inserted, skipped } };
 }
 
 // ------------------------------------------------------------------ Conciliação (extrato)

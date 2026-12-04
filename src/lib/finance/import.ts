@@ -81,6 +81,20 @@ export interface TitleRow {
   line: number; description: string; amount: number; due_date: string; issue_date: string | null; competence_date: string | null;
   counterparty: string | null; category: string | null; cost_center: string | null; document_number: string | null;
   barcode: string | null; notes: string | null; hash: string;
+  /** Histórico: já pago/recebido nesta data (entra como liquidado, sem virar conta em atraso). */
+  paid_at: string | null; account: string | null; payment_method: string | null;
+}
+
+const METHODS: Record<string, string> = {
+  dinheiro: "dinheiro", especie: "dinheiro", pix: "pix", debito: "cartao_debito", cartao_debito: "cartao_debito", cartao_de_debito: "cartao_debito",
+  credito: "cartao_credito", cartao_credito: "cartao_credito", cartao_de_credito: "cartao_credito", cartao: "cartao_credito",
+  boleto: "boleto", transferencia: "transferencia", ted: "transferencia", doc: "transferencia", deposito: "transferencia",
+  crediario: "crediario", outro: "outro", outros: "outro",
+};
+/** Forma de pagamento escrita na planilha → valor do sistema (null se vazio; "?" se não reconhecida). */
+export function parseMethod(v: string): string | null {
+  if (!v) return null;
+  return METHODS[normalizeHeader(v)] ?? "?";
 }
 export interface PreviewRow<T> { line: number; status: "ok" | "erro" | "duplicado"; errors: string[]; data: T | null; raw: RawRow }
 
@@ -91,21 +105,28 @@ export function validateTitles(rows: RawRow[], kind: "pagar" | "receber"): Previ
     const errors: string[] = [];
     const description = pick(r, "descricao", "historico", "description");
     const amount = parseBRL(pick(r, "valor", "valor_original", "amount"));
-    const due = parseAnyDate(pick(r, "vencimento", "data_vencimento", "due_date"));
+    const paidRaw = pick(r, "pago_em", "data_pagamento", "data_de_pagamento", "recebido_em", "data_recebimento", "data_de_recebimento", "pagamento", "recebimento");
+    const paid = parseAnyDate(paidRaw);
+    // No histórico o vencimento é opcional: sem ele, vale a data do pagamento
+    const due = parseAnyDate(pick(r, "vencimento", "data_vencimento", "due_date")) ?? paid;
+    const method = parseMethod(pick(r, "forma_pagamento", "forma_de_pagamento", "forma", "meio_de_pagamento"));
     const issue = parseAnyDate(pick(r, "emissao", "data_emissao"));
     const comp = parseAnyDate(pick(r, "competencia", "data_competencia"));
     if (description.length < 2) errors.push("Descrição obrigatória");
     if (amount === null || amount <= 0) errors.push("Valor inválido");
-    if (!due) errors.push("Vencimento inválido (use DD/MM/AAAA)");
+    if (paidRaw && !paid) errors.push("Data de pagamento inválida (use DD/MM/AAAA)");
+    if (!due) errors.push("Informe o vencimento ou a data de pagamento (DD/MM/AAAA)");
+    if (method === "?") errors.push("Forma de pagamento não reconhecida (use dinheiro, pix, débito, crédito, boleto, transferência)");
     if (pick(r, "emissao", "data_emissao") && !issue) errors.push("Data de emissão inválida");
     if (pick(r, "competencia", "data_competencia") && !comp) errors.push("Competência inválida");
     if (errors.length) return { line, status: "erro", errors, data: null, raw: r };
     const counterparty = pick(r, "fornecedor", "cliente", "favorecido", "pagador") || null;
     const document_number = pick(r, "documento", "nota", "nf", "numero_documento") || null;
-    const hash = sha([kind, due, amount!.toFixed(2), description.toLowerCase(), (document_number ?? "").toLowerCase(), (counterparty ?? "").toLowerCase()].join("|"));
+    const hash = sha([kind, due, amount!.toFixed(2), description.toLowerCase(), (document_number ?? "").toLowerCase(), (counterparty ?? "").toLowerCase()].join("|") + (paid ? `|pago:${paid}` : ""));
     const data: TitleRow = { line, description, amount: amount!, due_date: due!, issue_date: issue, competence_date: comp, counterparty,
       category: pick(r, "categoria") || null, cost_center: pick(r, "centro_de_custo", "centro_custo") || null, document_number,
-      barcode: pick(r, "codigo_de_barras", "codigo_barras", "linha_digitavel") || null, notes: pick(r, "observacoes", "obs") || null, hash };
+      barcode: pick(r, "codigo_de_barras", "codigo_barras", "linha_digitavel") || null, notes: pick(r, "observacoes", "obs") || null, hash,
+      paid_at: paid, account: pick(r, "conta", "conta_bancaria", "banco", "caixa") || null, payment_method: method };
     if (seen.has(hash)) return { line, status: "duplicado", errors: ["Repetida no próprio arquivo"], data, raw: r };
     seen.add(hash);
     return { line, status: "ok", errors: [], data, raw: r };

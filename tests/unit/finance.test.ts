@@ -167,7 +167,7 @@ describe("importação de planilhas", () => {
     const v = validateTitles(rows, "pagar");
     expect(v.map((x) => x.status)).toEqual(["ok", "erro", "duplicado", "erro"]);
     expect(v[0]!.data).toMatchObject({ amount: 1234.56, due_date: "2026-12-10", counterparty: "Kyly", document_number: "NF 123" });
-    expect(v[3]!.errors.join()).toMatch(/Vencimento/);
+    expect(v[3]!.errors.join()).toMatch(/vencimento/);
   });
 
   it("XLSX com datas reais do Excel", async () => {
@@ -193,5 +193,29 @@ describe("importação de planilhas", () => {
     expect(parseAnyDate("2027-01-05T00:00:00")).toBe("2027-01-05");
     expect(parseAnyDate("46392")).toBe("2027-01-05");
     expect(parseAnyDate("abc")).toBeNull();
+  });
+});
+
+describe("histórico financeiro na planilha (v0.18.0)", () => {
+  it("pago_em vira liquidado; vencimento opcional; forma e conta reconhecidas", async () => {
+    const { validateTitles } = await import("@/lib/finance/import");
+    const [a, b, c] = validateTitles([
+      { descricao: "Aluguel", valor: "3.200,00", pago_em: "10/03/2025", conta: "Banco do Brasil", forma_pagamento: "PIX" },
+      { descricao: "Luz", valor: "410,90", vencimento: "15/03/2025", data_pagamento: "16/03/2025", forma_pagamento: "Cartão de crédito" },
+      { descricao: "Fornecedor", valor: "100,00", pago_em: "32/13/2025" },
+    ], "pagar");
+    expect([a!.status, a!.data!.due_date, a!.data!.paid_at, a!.data!.account, a!.data!.payment_method]).toEqual(["ok", "2025-03-10", "2025-03-10", "Banco do Brasil", "pix"]);
+    expect([b!.data!.due_date, b!.data!.paid_at, b!.data!.payment_method]).toEqual(["2025-03-15", "2025-03-16", "cartao_credito"]);
+    expect(c!.status).toBe("erro");
+  });
+  it("mesma linha paga e em aberto geram chaves diferentes; forma desconhecida é erro", async () => {
+    const { validateTitles } = await import("@/lib/finance/import");
+    const [x, y, z] = validateTitles([
+      { descricao: "Boleto", valor: "50,00", vencimento: "01/04/2025" },
+      { descricao: "Boleto", valor: "50,00", vencimento: "01/04/2025", pago_em: "01/04/2025" },
+      { descricao: "Outro", valor: "10,00", vencimento: "01/04/2025", forma_pagamento: "cheque" },
+    ], "pagar");
+    expect(x!.data!.hash).not.toBe(y!.data!.hash);
+    expect(z!.status).toBe("erro");
   });
 });

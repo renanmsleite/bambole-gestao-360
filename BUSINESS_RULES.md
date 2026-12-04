@@ -686,3 +686,12 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 - O app instalado é o mesmo sistema web: mesmas permissões, mesma sessão, atualizações automáticas.
 - Funciona só com internet. Nada da empresa fica guardado no aparelho; sem conexão aparece a tela "Sem conexão".
 - No iPhone/iPad a instalação é feita pelo Safari (Compartilhar › Adicionar à Tela de Início).
+
+## 105. Importação do histórico financeiro
+- Em Financeiro › Importar histórico (permissão Financeiro › Importação de planilhas). Saídas viram contas a pagar; entradas, contas a receber.
+- Linha com `pago_em` (ou `data_pagamento`, `recebido_em`, `data_recebimento`) entra **liquidada** naquela data, com o pagamento lançado na conta da coluna `conta` (pelo nome) ou na conta escolhida na tela. Sem essa data, entra em aberto, como qualquer título.
+- Vencimento é opcional quando há data de pagamento (vale a data do pagamento). Competência: coluna `competencia` ou, se vazia, o vencimento.
+- Categorias, fornecedores e contas são associados pelo nome exato já cadastrado; nome não encontrado fica vazio (sem categoria/sem fornecedor).
+- `forma_pagamento` aceita dinheiro, pix, débito, crédito, boleto, transferência, crediário e outro; outra palavra é erro na prévia.
+- Deduplicação: cada linha tem uma chave (tipo, vencimento, valor, descrição, documento, favorecido e data de pagamento); reimportar não duplica.
+- Para os saldos baterem com o banco, o saldo inicial de cada conta precisa ser o do dia em que o histórico começa. Vendas já registradas no Comercial não devem ser importadas de novo como entradas.

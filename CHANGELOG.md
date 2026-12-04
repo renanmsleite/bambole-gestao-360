@@ -2,6 +2,20 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.18.0] — 04/12/2026 — Importação do histórico financeiro
+
+### Adicionado
+- **Financeiro › Importar histórico** (também em destaque na Visão financeira enquanto houver pouco lançamento): importa por planilha (CSV/XLSX) tudo o que a loja já pagou (saídas) e recebeu (entradas) desde a abertura.
+- Novas colunas na importação de contas a pagar/receber: `pago_em`/`recebido_em` (a linha entra **já liquidada**, sem virar atraso), `conta` (associada pelo nome) e `forma_pagamento`. O vencimento passa a ser opcional quando há data de pagamento.
+- Escolha da conta para os valores sem coluna "conta"; prévia mostra categoria e data de liquidação de cada linha; modelos de planilha atualizados com exemplos de histórico.
+- A página mostra o que já foi importado (quantidade, totais e período) e as orientações: saldo inicial das contas, nomes exatos das categorias e não importar vendas que já estão no Comercial.
+
+### Alterado
+- A confirmação grava o lote inteiro numa única chamada ao banco (`import_financial_titles`), em vez de uma chamada por linha: rápido para 2.000 linhas e sem estourar o tempo do servidor. Linhas já importadas continuam sendo ignoradas.
+
+### Testes
+- `tests/db/finance-history.test.ts` (5 casos) e novos casos em `tests/unit/finance.test.ts`. Suíte: 407 testes em 32 arquivos.
+
 ## [0.17.0] — 04/12/2026 — App instalável (PWA)
 
 ### Adicionado

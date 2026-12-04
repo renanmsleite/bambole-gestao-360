@@ -13,4 +13,5 @@ export const FIN_NAV = [
   { href: "/financeiro/planejamento", label: "Planejamento", perm: "financeiro" },
   { href: "/financeiro/simuladores", label: "Simuladores", perm: "financeiro" },
   { href: "/financeiro/relatorios", label: "Relatórios", perm: "financeiro" },
+  { href: "/financeiro/importar", label: "Importar histórico", perm: "financeiro.importacao" },
 ] as const;

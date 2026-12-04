@@ -342,3 +342,8 @@ Funções: `ecommerce_status_group`, `ecommerce_reconcile_order_stock`, `ecommer
 | `tg_sales_loyalty` | cancelamento estorna o ganho líquido e restitui o usado |
 | `tg_returns_loyalty` | devolução: estorno e restituição proporcionais |
 | `cashback_liability(org)` | passivo de cashback por cliente (`crm.fidelidade` ou `financeiro` view) |
+
+### Histórico financeiro (v0.18.0) — migração `20261204002700_finance_history_import.sql`
+| Objeto | Descrição |
+|---|---|
+| `import_financial_titles(org, linhas)` | grava o lote de títulos (até 2.000) numa chamada, via `create_financial_entries`; linhas com `paid`/`paid_at`/`account_id` entram liquidadas; `import_hash` repetido é ignorado. Exige `financeiro.importacao` (create) |

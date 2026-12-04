@@ -31,9 +31,18 @@ export default async function FinanceOverviewPage() {
   const reserve = toNumber(o.working_capital.despesas_fixas_media);
   const p60 = o.cash.projecoes.find((p) => p.days === 60);
   const capacity = reserve > 0 && p60 ? toNumber(p60.saldo) - reserve : null;
+  // Pouco histórico lançado: mostra o caminho para importar o passado da loja
+  const { count: entriesCount } = await supabase.from("financial_entries").select("id", { count: "exact", head: true }).eq("org_id", s.org.id);
+  const showImport = (entriesCount ?? 0) < 50 && can(s.permissions, "financeiro.importacao", "create");
 
   return (
     <div>
+      {showImport && (
+        <Link href="/financeiro/importar" className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-border bg-accent px-4 py-3 text-[13px] text-accent-foreground hover:border-border-strong">
+          <span><strong>Tem o histórico da loja em planilhas?</strong> Importe o que já foi pago e recebido desde a abertura para a DRE e o fluxo de caixa mostrarem o passado.</span>
+          <span className="shrink-0 font-medium">Importar histórico →</span>
+        </Link>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Kpi label="Saldo disponível" value={formatBRL(o.cash.saldo_disponivel)} tone={toNumber(o.cash.saldo_disponivel) < 0 ? "danger" : undefined} hint="contas + realizado" href="/financeiro/contas-bancarias" />
         <Kpi label="Saldo comprometido" value={formatBRL(o.cash.saldo_comprometido)} hint="a pagar vencido e até 30 dias" href="/financeiro/contas-a-pagar" />
