@@ -2,6 +2,16 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.20.0] — 05/12/2026 — Importação do histórico de permutas
+
+### Adicionado
+- **Permutas das influencers › Importar dados antigos:** planilha (XLSX/CSV) com uma linha por pacote, divulgação, retirada ou crédito (colunas influencer, tipo, data, fim, valor, descricao, formato, link), com modelo para baixar, prévia validada e confirmação.
+- Pacotes são gravados primeiro; divulgações, retiradas e créditos são ligados ao pacote da influencer que cobre a data. Influencer que não existe é cadastrada pelo nome. Linhas de divulgação sem pacote na data voltam listadas como erro.
+- Reimportar a mesma planilha não duplica (chave por linha).
+
+### Testes
+- `tests/db/influencer-barter-import.test.ts`. Suíte: 415 testes em 35 arquivos.
+
 ## [0.19.0] — 05/12/2026 — Permutas das influencers
 
 ### Adicionado

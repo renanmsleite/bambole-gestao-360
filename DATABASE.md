@@ -353,3 +353,9 @@ Funções: `ecommerce_status_group`, `ecommerce_reconcile_order_stock`, `ecommer
 |---|---|
 | `influencer_barter_moves` | retiradas de produtos e créditos extras por influencer (data, tipo, valor > 0, descrição, pacote opcional); RLS do Marketing; auditoria |
 | `tg_barter_move_consistency` | influencer e pacote precisam ser da mesma empresa e o pacote, da mesma influencer |
+
+### Importação das permutas (v0.20.0) — migração `20261205002900_influencer_barter_import.sql`
+| Objeto | Descrição |
+|---|---|
+| `import_hash` em `influencer_partnerships`, `influencer_deliverables`, `influencer_barter_moves` | chave única por empresa para não duplicar importações |
+| `import_influencer_barter(org, linhas)` | grava o lote (até 3.000): cria influencers novas, pacotes, divulgações e movimentos ligados ao pacote da data; devolve contagens e erros por linha. Exige `marketing` (create) |

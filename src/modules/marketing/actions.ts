@@ -191,3 +191,44 @@ export async function saveMarketingSettings(input: { store_anniversary: string; 
   const { error } = await supabase.from("organizations").update({ store_anniversary: input.store_anniversary || null, marketing_min_margin_pct: margin, stale_stock_days: days }).eq("id", s.org.id);
   return error ? fromDbError(error) : done("Parâmetros salvos.");
 }
+
+// ------------------------------------------------------------------ Histórico de permutas (planilha)
+export interface BarterImportPreview { rows: import("@/lib/finance/import").PreviewRow<import("@/lib/marketing/barter-import").BarterImportRow>[]; summary: { ok: number; erro: number; duplicado: number } }
+
+export async function previewBarterImport(form: FormData): Promise<ActionResult<BarterImportPreview>> {
+  const s = await getSession();
+  if (!can(s.permissions, "marketing", "create")) return { ok: false, error: "Sem permissão para importar." };
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Selecione um arquivo." };
+  try {
+    const { readSpreadsheet } = await import("@/lib/finance/import");
+    const { validateBarterRows } = await import("@/lib/marketing/barter-import");
+    const rows = validateBarterRows(await readSpreadsheet(file.name, await file.arrayBuffer(), 3000));
+    const summary = { ok: rows.filter((r) => r.status === "ok").length, erro: rows.filter((r) => r.status === "erro").length, duplicado: rows.filter((r) => r.status === "duplicado").length };
+    return { ok: true, data: { rows, summary } };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+}
+
+export async function confirmBarterImport(rows: import("@/lib/marketing/barter-import").BarterImportRow[]): Promise<ActionResult<{ erros: { linha: number; erro: string }[] }>> {
+  const s = await getSession();
+  if (!can(s.permissions, "marketing", "create")) return { ok: false, error: "Sem permissão para importar." };
+  if (rows.length === 0 || rows.length > 3000) return { ok: false, error: "Envie de 1 a 3.000 linhas." };
+  const { validateBarterRows } = await import("@/lib/marketing/barter-import");
+  // Revalida no servidor (a prévia veio do navegador)
+  const checked = rows.filter((r) => {
+    const v = validateBarterRows([{ influencer: r.influencer, tipo: r.tipo, data: r.data, fim: r.fim ?? "", valor: r.valor === null ? "" : String(r.valor),
+      descricao: r.descricao, formato: r.formato ?? "", link: r.link ?? "" }])[0]!;
+    return v.status === "ok" && v.data!.hash === r.hash;
+  });
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("import_influencer_barter", { p_org: s.org.id, p_rows: checked });
+  if (error) return fromDbError(error);
+  const d = data as { influencers_novas: number; pacotes: number; divulgacoes: number; movimentos: number; ignoradas: number; erros: { linha: number; erro: string }[] };
+  revalidate("influencer_barter_moves");
+  const parts = [`${d.pacotes} pacote(s)`, `${d.divulgacoes} divulgação(ões)`, `${d.movimentos} retirada(s)/crédito(s)`];
+  if (d.influencers_novas) parts.push(`${d.influencers_novas} influencer(s) nova(s)`);
+  const skipped = d.ignoradas + (rows.length - checked.length);
+  return { ok: true, message: `Importado: ${parts.join(", ")}${skipped ? `; ${skipped} já existia(m)` : ""}${d.erros.length ? `; ${d.erros.length} com erro` : ""}.`, data: { erros: d.erros } };
+}

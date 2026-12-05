@@ -1,7 +1,9 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { ExternalLink, Megaphone, Minus, Pencil, Plus, ShoppingBag } from "lucide-react";
+import { ExternalLink, FileUp, Megaphone, Minus, Pencil, Plus, ShoppingBag } from "lucide-react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { BarterImport } from "./barter-import";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatBRL, formatDate } from "@/lib/format";
@@ -78,6 +80,7 @@ export function BarterControl({ rows, selectedId, today, canCreate, canEdit, can
   rows: BarterInfluencer[]; selectedId?: string; today: string; canCreate: boolean; canEdit: boolean; canDelete: boolean;
 }) {
   const [form, setForm] = React.useState<FormState | null>(null);
+  const [importing, setImporting] = React.useState(false);
   const sel = rows.find((r) => r.id === selectedId) ?? null;
   const opts = (i: BarterInfluencer): [string, string][] => i.packages.map((p) => [p.id, `${period(p)} · ${formatBRL(p.barter_value)}`]);
   const newPost = (i: BarterInfluencer, pkg?: BarterPackage | null) => setForm({ k: "post", inf: i, defaults: { status: "entregue", delivered_at: today, partnership_id: (pkg ?? currentPackage(i, today))?.id ?? "" } });
@@ -94,7 +97,10 @@ export function BarterControl({ rows, selectedId, today, canCreate, canEdit, can
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="max-w-2xl text-[13px] text-muted">Cada influencer tem um pacote por mês com o valor da permuta. As retiradas de produtos vão descontando; o saldo mostra se ela ainda tem crédito ou se está devendo à loja.</p>
-        {canCreate && <Button size="sm" onClick={() => setForm({ k: "inf", row: null, defaults: { accepts_barter: "true" } })}><Plus />Nova influencer</Button>}
+        {canCreate && <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={() => setImporting(true)}><FileUp />Importar dados antigos</Button>
+          <Button size="sm" onClick={() => setForm({ k: "inf", row: null, defaults: { accepts_barter: "true" } })}><Plus />Nova influencer</Button>
+        </div>}
       </div>
 
       {rows.length === 0 ? <p className="text-[13px] text-muted">Nenhuma influencer cadastrada.</p> : (
@@ -133,6 +139,9 @@ export function BarterControl({ rows, selectedId, today, canCreate, canEdit, can
         title={form?.k === "inf" ? "Nova influencer" : form?.k === "pkg" ? "Pacote mensal" : form?.k === "post" ? "Registrar divulgação" : form?.k === "move" && form.defaults.kind === "credito" ? "Crédito extra na permuta" : "Retirada de produtos (desconta da permuta)"}
         fields={form?.k === "inf" ? influencerFields : form?.k === "pkg" ? packageFields : form?.k === "post" ? postFields(opts(form.inf)) : form?.k === "move" ? moveFields(opts(form.inf)) : []}
         row={form && "row" in form ? (form.row as never) : null} defaults={form?.defaults} open={form !== null} onOpenChange={(o) => !o && setForm(null)} />
+      <Dialog open={importing} onOpenChange={setImporting}>
+        {importing && <DialogContent title="Importar histórico de permutas" className="max-w-4xl"><BarterImport onDone={() => setImporting(false)} /></DialogContent>}
+      </Dialog>
     </div>
   );
 }
