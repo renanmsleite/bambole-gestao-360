@@ -40,7 +40,7 @@ export async function InfluencersSummary({ orgId, today }: { orgId: string; toda
           <table className="w-full text-sm">
             <thead className="text-left text-[12px] text-muted"><tr>
               <th className="py-2 font-medium">Influencer</th><th className="py-2 font-medium">Pacote do mês</th><th className="py-2 text-right font-medium">Permuta</th>
-              <th className="py-2 text-right font-medium">Retirado</th><th className="py-2 text-right font-medium">Divulgações</th><th className="py-2 font-medium">Última</th><th className="py-2 text-right font-medium">Saldo</th></tr></thead>
+              <th className="py-2 text-right font-medium">Retirado</th><th className="py-2 pl-4 text-right font-medium">Divulgações no mês</th><th className="py-2 pl-6 font-medium">Última divulgação</th><th className="py-2 text-right font-medium">Saldo</th></tr></thead>
             <tbody className="divide-y divide-border">{rows.map((r) => (
               <tr key={r.id}>
                 <td className="py-2.5"><Link href={`/influencers?id=${r.id}`} className="hover:underline">{r.name}</Link></td>
@@ -48,7 +48,7 @@ export async function InfluencersSummary({ orgId, today }: { orgId: string; toda
                 <td className="py-2.5 text-right tabular">{r.cur ? formatBRL(r.cur.barter_value) : "—"}</td>
                 <td className="py-2.5 text-right tabular">{r.cur ? formatBRL(r.usedMonth) : "—"}</td>
                 <td className="py-2.5 text-right tabular">{r.cur ? r.postsMonth : "—"}</td>
-                <td className="py-2.5 text-muted">{r.last ? formatDate(r.last) : "nenhuma"}</td>
+                <td className="py-2.5 pl-6 text-muted">{r.last ? formatDate(r.last) : "nenhuma"}</td>
                 <td className={cn("py-2.5 text-right font-medium tabular", r.balance > 0 ? "text-success" : r.balance < 0 ? "text-danger" : "text-muted")}>{formatBRL(r.balance)}</td>
               </tr>))}</tbody>
           </table>
