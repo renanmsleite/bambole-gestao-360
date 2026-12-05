@@ -32,6 +32,8 @@ Plataforma de gestão da Bambolê, loja de moda infantil.
    - **Redirect URLs:** adicione `SUA_URL/auth/callback`
 4. Em *Authentication › Emails*, configure um SMTP próprio (Resend, Brevo, SES…). O SMTP padrão do Supabase tem limite baixo de envios e **os convites de usuários dependem dele**.
 
+> **Atualização v0.19.0:** rode `supabase/migrations/20261205002800_influencer_barter.sql`. Nova aba Marketing › Permutas das influencers.
+>
 > **Atualização v0.18.0:** rode `supabase/migrations/20261204002700_finance_history_import.sql`. Nova tela Financeiro › Importar histórico.
 >
 > **Atualização v0.17.0:** app instalável (PWA). Sem migração. Para instalar: no celular, abra o sistema e use "Instalar app" no menu do perfil (no iPhone, pelo Safari: Compartilhar › Adicionar à Tela de Início).

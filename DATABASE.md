@@ -347,3 +347,9 @@ Funções: `ecommerce_status_group`, `ecommerce_reconcile_order_stock`, `ecommer
 | Objeto | Descrição |
 |---|---|
 | `import_financial_titles(org, linhas)` | grava o lote de títulos (até 2.000) numa chamada, via `create_financial_entries`; linhas com `paid`/`paid_at`/`account_id` entram liquidadas; `import_hash` repetido é ignorado. Exige `financeiro.importacao` (create) |
+
+### Permutas das influencers (v0.19.0) — migração `20261205002800_influencer_barter.sql`
+| Objeto | Descrição |
+|---|---|
+| `influencer_barter_moves` | retiradas de produtos e créditos extras por influencer (data, tipo, valor > 0, descrição, pacote opcional); RLS do Marketing; auditoria |
+| `tg_barter_move_consistency` | influencer e pacote precisam ser da mesma empresa e o pacote, da mesma influencer |

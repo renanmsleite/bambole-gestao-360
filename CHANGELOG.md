@@ -2,6 +2,18 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.19.0] — 05/12/2026 — Permutas das influencers
+
+### Adicionado
+- **Marketing › Permutas das influencers:** quadro com todas as influencers (pacote atual, permuta do mês, retirado no mês, última divulgação e saldo geral) e a ficha de cada uma.
+- **Pacote mensal** com início, fim e valor da permuta (sugere o mês seguinte com o mesmo valor).
+- **Divulgações** com a data e o que ela divulgou (formato e link opcionais), ligadas ao pacote do mês.
+- **Retiradas de produtos** que descontam da permuta e **créditos extras**; **saldo** por pacote e geral: verde = crédito da influencer, vermelho = devendo à loja.
+- Influencers cadastradas: Jéssica Tomé, Lilian Crispolini, Suelen Del Vecchio e Lari/Bárbara; botão "Nova influencer" para incluir outras.
+
+### Testes
+- `tests/db/influencer-barter.test.ts` e `tests/unit/barter.test.ts`. Suíte: 412 testes em 34 arquivos.
+
 ## [0.18.0] — 04/12/2026 — Importação do histórico financeiro
 
 ### Adicionado

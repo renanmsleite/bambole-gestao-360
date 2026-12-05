@@ -77,6 +77,11 @@ Pendências:
 - Consolidar o faturamento online nos painéis gerais (Central de Comando e Comercial), que hoje mostram só as vendas registradas na loja.
 - Google Drive (OAuth `drive.file`) e busca no conteúdo de PDFs.
 
+## Fase 5j — Permutas das influencers ✅ (v0.19.0)
+- Pacote mensal, divulgações com data e conteúdo, retiradas descontando a permuta e saldo por influencer.
+
+## Fase 5i — Importação do histórico financeiro ✅ (v0.18.0)
+
 ## Fase 5h — App instalável ✅ (v0.17.0)
 - PWA com ícone, tela cheia, atalhos e tela sem conexão.
 - **Próximo:** notificações no celular (Web Push: alertas, tarefas, cashback vencendo), com consentimento por usuário.

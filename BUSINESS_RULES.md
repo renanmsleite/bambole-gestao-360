@@ -695,3 +695,10 @@ CTR = cliques ÷ impressões; CPC = gasto ÷ cliques; CPM = gasto ÷ impressões
 - `forma_pagamento` aceita dinheiro, pix, débito, crédito, boleto, transferência, crediário e outro; outra palavra é erro na prévia.
 - Deduplicação: cada linha tem uma chave (tipo, vencimento, valor, descrição, documento, favorecido e data de pagamento); reimportar não duplica.
 - Para os saldos baterem com o banco, o saldo inicial de cada conta precisa ser o do dia em que o histórico começa. Vendas já registradas no Comercial não devem ser importadas de novo como entradas.
+
+## 106. Permutas das influencers
+- Cada mês da influencer é um **pacote** (parceria do tipo permuta) com início, fim e valor da permuta em produtos.
+- **Divulgação** = entrega registrada com a data em que foi feita e o que foi divulgado; exige a data.
+- **Retirada** = produtos que ela levou, em valor; desconta do pacote. **Crédito extra** soma ao saldo (ex.: bônus combinado).
+- **Saldo geral** = soma das permutas dos pacotes fechados/em entrega/concluídos + créditos extras − retiradas. Positivo: crédito dela com a loja. Negativo: retirou mais do que a permuta e está devendo à loja. O saldo de cada pacote considera só as retiradas ligadas a ele.
+- Pacotes em negociação ou cancelados não geram crédito.

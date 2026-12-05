@@ -42,7 +42,10 @@ const SCHEMAS = {
     start_date: date, end_date: date, fee: moneyZero, barter_description: txt(), barter_value: moneyZero, coupon_code: txt(40), contract_signed: bool,
     reach: int, impressions: int, engagements: int, link_clicks: int, coupon_orders: int, attributed_revenue: money, results_notes: txt(), notes: txt() }),
   influencer_deliverables: z.object({ partnership_id: z.uuid(), description: req("a entrega", 200), format: txt(40), due_date: date, delivered_at: date, url: txt(500),
-    status: z.enum(["pendente", "entregue", "cancelada"]).default("pendente") }),
+    status: z.enum(["pendente", "entregue", "cancelada"]).default("pendente") })
+    .refine((d) => d.status !== "entregue" || d.delivered_at, { path: ["delivered_at"], message: "Informe a data da divulgação." }),
+  influencer_barter_moves: z.object({ influencer_id: z.uuid(), partnership_id: uuidOpt, move_date: reqDate, kind: z.enum(["retirada", "credito"]),
+    amount: money.refine((v) => v !== null && v > 0, "Informe o valor."), description: req("o que foi retirado ou creditado", 500) }),
   vip_messages: z.object({ planned_at: dt, kind: z.enum(["oferta", "lancamento", "relacionamento", "conteudo", "aquecimento", "aquisicao", "enquete", "outro"]), title: req("o título"),
     content: z.string().trim().min(2, "Escreva a mensagem.").max(5000), campaign_id: uuidOpt, offer_valid_until: date, notes: txt() }),
   vip_group_snapshots: z.object({ day: reqDate, members: int.refine((v) => v !== null, "Informe o número de membros."), joins: int, leaves: int, notes: txt() }),
@@ -58,7 +61,7 @@ export type MkEntity = keyof typeof SCHEMAS;
 
 const PATH: Record<MkEntity, string> = { marketing_plans: "/marketing/planejamento", campaigns: "/marketing/campanhas", campaign_tasks: "/marketing/campanhas", creative_pieces: "/marketing",
   editorial_posts: "/marketing/calendario", influencers: "/marketing/influenciadoras", influencer_partnerships: "/marketing/influenciadoras", influencer_deliverables: "/marketing/influenciadoras",
-  vip_messages: "/marketing/grupo-vip", vip_group_snapshots: "/marketing/grupo-vip", ad_campaigns: "/marketing/trafego", ad_results: "/marketing/trafego", competitors: "/marketing/concorrencia",
+  influencer_barter_moves: "/marketing/permutas", vip_messages: "/marketing/grupo-vip", vip_group_snapshots: "/marketing/grupo-vip", ad_campaigns: "/marketing/trafego", ad_results: "/marketing/trafego", competitors: "/marketing/concorrencia",
   competitor_observations: "/marketing/concorrencia" };
 function revalidate(e?: MkEntity) { revalidatePath(e ? PATH[e] : "/marketing", "layout"); revalidatePath("/marketing", "layout"); }
 const done = (m: string, e?: MkEntity): ActionResult => { revalidate(e); return { ok: true, message: m }; };
