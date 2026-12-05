@@ -157,7 +157,7 @@ function Detail({ i, today, canCreate, canEdit, canDelete, onPkg, onEditPkg, onP
       <div className="flex flex-wrap items-end justify-between gap-3 rounded-lg border border-border bg-surface p-4">
         <div>
           <p className="text-base font-semibold">{i.name}</p>
-          <p className="text-[13px] text-muted">{[i.instagram, i.phone].filter(Boolean).join(" · ") || "—"} · <Link href={`/marketing/influenciadoras?id=${i.id}`} className="underline">cadastro completo</Link></p>
+          <p className="text-[13px] text-muted">{[i.instagram, i.phone].filter(Boolean).join(" · ") || "—"} · <Link href={`/influencers/cadastro?id=${i.id}`} className="underline">cadastro completo</Link></p>
           <p className="mt-2 text-[12px] text-muted">Total de permuta {formatBRL(b.credit)} · retirado {formatBRL(b.used)}</p>
         </div>
         <div className="text-right"><p className="text-[12px] text-muted">Saldo geral</p><BalanceTag value={b.balance} big /></div>

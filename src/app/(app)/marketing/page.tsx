@@ -53,7 +53,7 @@ export default async function MarketingDashboard() {
           hint={mc ? `equilíbrio com margem de ${mc.toFixed(0)}%: ${(100 / mc).toFixed(2).replace(".", ",")}` : "margem indisponível"} href="/marketing/trafego" />
         <Kpi label="Grupo VIP" value={o.vip.membros !== null ? `${o.vip.membros} membros` : "—"} hint={o.vip.ultimo_envio ? `último envio ${formatDateTime(o.vip.ultimo_envio)}` : "nenhum envio registrado"} href="/marketing/grupo-vip" />
         <Kpi label="Influenciadoras" value={`${o.influenciadoras.parcerias_ativas} parceria(s) ativa(s)`} hint={o.influenciadoras.entregas_atrasadas ? `${o.influenciadoras.entregas_atrasadas} entrega(s) atrasada(s)` : `${o.influenciadoras.entregas_semana} entrega(s) nesta semana`}
-          tone={o.influenciadoras.entregas_atrasadas ? "danger" : undefined} href="/marketing/influenciadoras" />
+          tone={o.influenciadoras.entregas_atrasadas ? "danger" : undefined} href="/influencers" />
       </div>
 
       <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_400px]">

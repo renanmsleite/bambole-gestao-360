@@ -60,10 +60,10 @@ const SCHEMAS = {
 export type MkEntity = keyof typeof SCHEMAS;
 
 const PATH: Record<MkEntity, string> = { marketing_plans: "/marketing/planejamento", campaigns: "/marketing/campanhas", campaign_tasks: "/marketing/campanhas", creative_pieces: "/marketing",
-  editorial_posts: "/marketing/calendario", influencers: "/marketing/influenciadoras", influencer_partnerships: "/marketing/influenciadoras", influencer_deliverables: "/marketing/influenciadoras",
-  influencer_barter_moves: "/marketing/permutas", vip_messages: "/marketing/grupo-vip", vip_group_snapshots: "/marketing/grupo-vip", ad_campaigns: "/marketing/trafego", ad_results: "/marketing/trafego", competitors: "/marketing/concorrencia",
+  editorial_posts: "/marketing/calendario", influencers: "/influencers", influencer_partnerships: "/influencers", influencer_deliverables: "/influencers",
+  influencer_barter_moves: "/influencers", vip_messages: "/marketing/grupo-vip", vip_group_snapshots: "/marketing/grupo-vip", ad_campaigns: "/marketing/trafego", ad_results: "/marketing/trafego", competitors: "/marketing/concorrencia",
   competitor_observations: "/marketing/concorrencia" };
-function revalidate(e?: MkEntity) { revalidatePath(e ? PATH[e] : "/marketing", "layout"); revalidatePath("/marketing", "layout"); }
+function revalidate(e?: MkEntity) { revalidatePath(e ? PATH[e] : "/marketing", "layout"); revalidatePath("/marketing", "layout"); revalidatePath("/influencers", "layout"); revalidatePath("/"); }
 const done = (m: string, e?: MkEntity): ActionResult => { revalidate(e); return { ok: true, message: m }; };
 
 function alignPlanStart(type: string, iso: string) {

@@ -4,7 +4,7 @@
  */
 import {
   LayoutDashboard, Wallet, ShoppingBag, Megaphone, Users, MessageCircle, Package, Truck, Globe,
-  UserCog, CalendarCheck, Library, Lock, Sparkles, ChartColumn, Settings, type LucideIcon,
+  UserCog, CalendarCheck, Library, Lock, Sparkles, ChartColumn, Settings, Star, type LucideIcon,
 } from "lucide-react";
 
 export type ModuleStatus = "ativo" | "parcial" | "planejado";
@@ -31,8 +31,10 @@ export const MODULES: AppModule[] = [
     summary: "Vendas, metas, desempenho de vendedores e comissões.",
     planned: ["Lista de vendas com filtros e exportação", "Metas por vendedor e comissões", "Trocas e devoluções", "Importação de vendas do PDV/ERP"] },
   { slug: "marketing", href: "/marketing", label: "Marketing Studio", permission: "marketing", icon: Megaphone, status: "ativo", phase: 2,
-    summary: "Campanhas, calendário editorial, influenciadoras e tráfego pago.",
+    summary: "Campanhas, calendário editorial, criação, Grupo VIP e tráfego pago.",
     planned: ["Calendário editorial", "Campanhas com orçamento e ROI", "Gestão de influenciadoras", "Produção audiovisual", "Lançamento de coleções"] },
+  { slug: "influencers", href: "/influencers", label: "Influencers", permission: "marketing", icon: Star, status: "ativo", phase: 5,
+    summary: "Pacotes mensais de permuta, divulgações, retiradas e saldo de cada influencer.", planned: ["Retirada de permuta direto no caixa (baixa estoque e desconta a permuta)"] },
   { slug: "clientes", href: "/clientes", label: "Clientes e CRM", permission: "crm", icon: Users, status: "ativo", phase: 3,
     summary: "Relacionamento, recompra, fidelização, segmentos, RFM e LGPD.",
     planned: ["Ficha do cliente com histórico", "Segmentação RFM", "Fila diária de relacionamento", "Fidelidade com aprovação dos proprietários", "Consentimento e anonimização (LGPD)"] },

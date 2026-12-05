@@ -111,7 +111,7 @@ export default async function CampaignDetailPage({ params }: { params: Promise<{
               : <ul>{(ads.data ?? []).map((a) => <li key={a.id}><Link href="/marketing/trafego" className="hover:underline">{a.name}</Link> <span className="text-muted">· {a.platform} · {a.status}</span></li>)}</ul>}</div>
             <div><p className="mb-1 font-medium">Influenciadoras</p>{(partners.data ?? []).length === 0 ? <p className="text-muted">Nenhuma parceria vinculada.</p>
               : <ul>{(partners.data ?? []).map((p) => { const inf = (Array.isArray(p.influencers) ? p.influencers[0] : p.influencers) as { name: string; instagram: string | null } | null;
-                  return <li key={p.id}><Link href="/marketing/influenciadoras" className="hover:underline">{inf?.name}</Link> <span className="text-muted">· {p.kind} · {p.status} · {formatBRL(Number(p.fee) + Number(p.barter_value))}</span></li>; })}</ul>}</div>
+                  return <li key={p.id}><Link href="/influencers/cadastro" className="hover:underline">{inf?.name}</Link> <span className="text-muted">· {p.kind} · {p.status} · {formatBRL(Number(p.fee) + Number(p.barter_value))}</span></li>; })}</ul>}</div>
           </CardContent></Card>
       </div>
 

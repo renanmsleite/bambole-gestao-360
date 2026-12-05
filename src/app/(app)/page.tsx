@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Kpi, NoAccess, SectionTitle } from "@/modules/central/kpi";
 import { CashFlowChart, DailySalesChart, GoalTrackingChart, MonthlySalesChart, RankingBars } from "@/modules/central/charts";
 import { PriorityTasks, UpcomingEntries } from "@/modules/central/lists";
+import { InfluencersSummary } from "@/modules/central/influencers";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Central de Comando" };
@@ -237,6 +238,14 @@ export default async function CommandCenterPage({ searchParams }: { searchParams
               )}
             </CardContent>
           </Card>
+        </>
+      )}
+
+      {/* ----------------------------------------------------- Influencers */}
+      {can(s.permissions, "marketing") && (
+        <>
+          <SectionTitle>Influencers</SectionTitle>
+          <InfluencersSummary orgId={s.org.id} today={today} />
         </>
       )}
 

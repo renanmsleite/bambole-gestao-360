@@ -2,6 +2,15 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.21.0] — 05/12/2026 — Área própria das influencers
+
+### Alterado
+- **Influencers** virou um item próprio no menu lateral, fora do Marketing Studio, com duas abas: **Controle e permutas** (pacotes, divulgações, retiradas, saldo e importação) e **Cadastro e parcerias** (ficha completa, contratos e resultados). Os endereços antigos do Marketing Studio redirecionam para a nova área.
+- Permissões: continuam as do Marketing (quem vê o Marketing vê as influencers).
+
+### Adicionado
+- **Central de Comando › Influencers:** quadro com o pacote do mês de cada influencer, permuta, retirado, divulgações no mês, última divulgação e saldo (verde = crédito dela, vermelho = devendo à loja), com total de quem está devendo e quem está sem pacote.
+
 ## [0.20.0] — 05/12/2026 — Importação do histórico de permutas
 
 ### Adicionado
