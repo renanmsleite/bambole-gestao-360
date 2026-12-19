@@ -12,7 +12,7 @@ export default async function UsersPage() {
   if (!can(s.permissions, "configuracoes.usuarios")) return <EmptyState title="Sem acesso a usuários" />;
   const supabase = await createClient();
   const [{ data: members }, { data: catalog }, { data: overrides }] = await Promise.all([
-    supabase.from("memberships").select("id, user_id, role, unit_id, job_title, active, created_at, profiles:user_id(full_name, email)").eq("org_id", s.org.id).order("created_at"),
+    supabase.from("memberships").select("id, user_id, role, unit_id, job_title, active, created_at, profiles:user_id(full_name, email)").eq("org_id", s.org.id).eq("is_api", false).order("created_at"),
     supabase.from("permission_catalog").select("key, label, module").order("sort_order"),
     supabase.from("member_permissions").select("membership_id, permission_key, can_view, can_create, can_edit, can_delete, can_export"),
   ]);

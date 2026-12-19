@@ -22,7 +22,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
   const s = await getSession();
   const supabase = await createClient();
   const [emps, roles, sellers, people, members] = await Promise.all([loadEmployees(s.org.id, sp.todos === "1"), loadJobRoles(s.org.id), loadSellers(s.org.id), loadPeople(s.org.id),
-    supabase.from("memberships").select("user_id, role").eq("org_id", s.org.id)]);
+    supabase.from("memberships").select("user_id, role").eq("org_id", s.org.id).eq("is_api", false)]);
   const q = (sp.q ?? "").toLowerCase();
   const rows = emps.filter((e) => !q || nameOf(e).toLowerCase().includes(q) || e.full_name.toLowerCase().includes(q) || (e.job_roles?.name ?? "").toLowerCase().includes(q));
   const roleOf = new Map((members.data ?? []).map((m) => [m.user_id, m.role]));

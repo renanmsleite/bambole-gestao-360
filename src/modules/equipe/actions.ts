@@ -65,7 +65,7 @@ export async function saveEmployee(input: Record<string, unknown>, id?: string) 
 export async function importMembers(): Promise<ActionResult> {
   const { s, supabase } = await ctx();
   const [m, e, sl] = await Promise.all([
-    supabase.from("memberships").select("user_id, unit_id, profiles(full_name, email)").eq("org_id", s.org.id).eq("active", true),
+    supabase.from("memberships").select("user_id, unit_id, profiles(full_name, email)").eq("org_id", s.org.id).eq("is_api", false).eq("active", true),
     supabase.from("employees").select("user_id, seller_id").eq("org_id", s.org.id),
     supabase.from("sellers").select("id, user_id").eq("org_id", s.org.id)]);
   const have = new Set((e.data ?? []).map((x) => x.user_id)), sellerTaken = new Set((e.data ?? []).map((x) => x.seller_id));

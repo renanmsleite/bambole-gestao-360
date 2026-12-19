@@ -67,7 +67,7 @@ export async function GET(req: NextRequest) {
 
 /** Avisa quem pode ver relatórios: a lista configurada (filtrada pela permissão) ou, sem lista, os proprietários. */
 async function notifyReport(admin: NonNullable<ReturnType<typeof createAdminClient>>, org: string, recipients: string[], kind: "diario" | "semanal", id: string) {
-  const { data: members } = await admin.from("memberships").select("user_id, role").eq("org_id", org).eq("active", true);
+  const { data: members } = await admin.from("memberships").select("user_id, role").eq("org_id", org).eq("is_api", false).eq("active", true);
   let users = (members ?? []).filter((m) => m.role === "proprietario").map((m) => m.user_id as string);
   if (recipients.length) {
     const active = new Set((members ?? []).map((m) => m.user_id as string));

@@ -50,7 +50,7 @@ export async function createTaskFromAi(input: Record<string, unknown>): Promise<
 export async function listAssignees(): Promise<[string, string][]> {
   const s = await getSession();
   const supabase = await createClient();
-  const { data } = await supabase.from("memberships").select("user_id, profiles(full_name, email)").eq("org_id", s.org.id).eq("active", true);
+  const { data } = await supabase.from("memberships").select("user_id, profiles(full_name, email)").eq("org_id", s.org.id).eq("is_api", false).eq("active", true);
   return (data ?? []).map((m) => { const p = m.profiles as unknown as { full_name: string | null; email: string } | null; return [m.user_id as string, p?.full_name || p?.email || "Usuário"] as [string, string]; })
     .sort((a, b) => a[1].localeCompare(b[1]));
 }

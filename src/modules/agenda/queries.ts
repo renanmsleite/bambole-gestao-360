@@ -9,7 +9,7 @@ export const TASK_SELECT = "id, title, description, status, priority, due_date, 
 
 export async function loadPeople(orgId: string): Promise<Person[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("memberships").select("user_id, profiles(full_name, email)").eq("org_id", orgId).eq("active", true);
+  const { data } = await supabase.from("memberships").select("user_id, profiles(full_name, email)").eq("org_id", orgId).eq("is_api", false).eq("active", true);
   return (data ?? []).map((m) => { const p = m.profiles as unknown as { full_name: string | null; email: string } | null; return { id: m.user_id, name: p?.full_name || p?.email || "Usuário" }; })
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 }

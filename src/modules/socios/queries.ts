@@ -69,7 +69,7 @@ export async function loadPartners(orgId: string) {
 
 export async function loadOwners(orgId: string) {
   const supabase = await createClient();
-  const { data } = await supabase.from("memberships").select("user_id, profiles(full_name, email)").eq("org_id", orgId).eq("role", "proprietario").eq("active", true);
+  const { data } = await supabase.from("memberships").select("user_id, profiles(full_name, email)").eq("org_id", orgId).eq("is_api", false).eq("role", "proprietario").eq("active", true);
   return (data ?? []).map((m) => { const p = m.profiles as unknown as { full_name: string | null; email: string } | null; return { id: m.user_id as string, name: p?.full_name || p?.email || "Usuário" }; });
 }
 

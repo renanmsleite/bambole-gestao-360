@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ sugestao: base });
   }
   const [members, projects] = await Promise.all([
-    supabase.from("memberships").select("user_id, role, profiles(full_name)").eq("org_id", s.org.id).eq("active", true),
+    supabase.from("memberships").select("user_id, role, profiles(full_name)").eq("org_id", s.org.id).eq("is_api", false).eq("active", true),
     supabase.from("projects").select("id, name").eq("org_id", s.org.id).in("status", ["planejado", "em_andamento"]).limit(30),
   ]);
   const people = (members.data ?? []).map((m) => ({ id: m.user_id, nome: (m.profiles as unknown as { full_name: string | null } | null)?.full_name ?? "—", papel: m.role }));

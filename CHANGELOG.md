@@ -2,6 +2,24 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.22.0] — 19/12/2026 — IAs conectadas por API
+
+### Adicionado
+- **Configurações › IAs e API:** chaves para conectar IAs (Claude, ChatGPT, Muse) e automações (n8n) direto aos dados, sem passar pelas telas. Cada chave tem nome, validade opcional e permissões por módulo (ver, criar, editar, excluir, exportar), com atalhos "só leitura" e "ler e escrever". A chave aparece uma única vez, junto com o passo a passo de conexão de cada IA. Mostra último uso, número de chamadas e as últimas chamadas; dá para mudar as permissões ou revogar a qualquer momento.
+- **Conector MCP** em `/api/mcp` (chave no cabeçalho) e `/api/mcp/{chave}` (para conectores que só pedem a URL, como claude.ai e ChatGPT). Ferramentas: contexto, listar_tabelas, descrever_tabela, consultar, inserir, atualizar, excluir, listar_funcoes e executar_funcao.
+- **API REST** em `/api/v1` (contexto, esquema, tabelas e funções, com a sintaxe de filtros do PostgREST) e especificação OpenAPI pública em `/api/v1/openapi.json` (GPTs personalizados, n8n).
+- Guia em `docs/API_IA.md`.
+
+### Segurança
+- Cada chave é um usuário de integração próprio (`memberships.is_api`), com exceções de permissão iguais às da chave. Toda chamada passa pelo RLS e pelas funções do banco como uma pessoa com essas permissões; nada roda com a chave de serviço. A auditoria registra o que cada IA alterou.
+- A chave nunca é guardada (só o hash SHA-256). A credencial do usuário de integração fica cifrada (AES-256-GCM, `INTEGRATIONS_ENCRYPTION_KEY`).
+- Quem cria a chave não concede mais do que tem. IAs nunca recebem Usuários e permissões nem a Central de integrações, para não criar outras chaves nem ampliar o próprio acesso. O Espaço dos Sócios segue a regra própria dos sócios e não fica ao alcance das IAs.
+- Vínculos e permissões de IA só mudam pela tela de chaves. Atualizar e excluir pela API exigem filtro.
+- Usuários de integração não aparecem nas listas de pessoas (usuários, responsáveis, equipe, avisos do cron).
+
+### Testes
+- `tests/db/api-keys.test.ts` e `tests/unit/api-keys.test.ts`. Suíte: 425 testes em 37 arquivos.
+
 ## [0.21.0] — 05/12/2026 — Área própria das influencers
 
 ### Alterado

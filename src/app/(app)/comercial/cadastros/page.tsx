@@ -12,7 +12,7 @@ export default async function CommercialRegistriesPage() {
   const supabase = await createClient();
   const [sellers, members, org, cal, traffic, channels] = await Promise.all([
     supabase.from("sellers").select("id, name, active, user_id, commission_pct").eq("org_id", s.org.id).order("active", { ascending: false }).order("name"),
-    supabase.from("memberships").select("user_id, profiles:user_id(full_name, email)").eq("org_id", s.org.id).eq("active", true),
+    supabase.from("memberships").select("user_id, profiles:user_id(full_name, email)").eq("org_id", s.org.id).eq("is_api", false).eq("active", true),
     supabase.from("organizations").select("working_weekdays").eq("id", s.org.id).single(),
     supabase.from("business_calendar").select("id, day, is_open, description, unit_id").eq("org_id", s.org.id).order("day", { ascending: false }).limit(60),
     supabase.from("store_traffic").select("id, day, attendances, visitors, unit_id, channel_id, notes").eq("org_id", s.org.id).order("day", { ascending: false }).limit(30),

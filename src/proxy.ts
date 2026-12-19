@@ -2,8 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
 // Rotas públicas protegidas por segredo próprio: webhook (assinatura da Meta), feed ICS (token pessoal), cron (CRON_SECRET).
+// /api/v1 e /api/mcp: API para IAs, protegida pela chave bmb_… (cada chamada passa pelo RLS com as permissões da chave).
 // /api/whatsapp/webhook é chamado pela Meta: protegido pela assinatura X-Hub-Signature-256, não por sessão.
-const PUBLIC_PATHS = ["/login", "/cadastro", "/recuperar-senha", "/auth", "/configuracao-pendente", "/api/whatsapp/webhook", "/api/agenda/ics", "/api/cron/daily", "/api/ecommerce/tray/webhook", "/api/integracoes/entrada", "/api/integracoes/tick"];
+const PUBLIC_PATHS = ["/login", "/cadastro", "/recuperar-senha", "/auth", "/configuracao-pendente", "/api/whatsapp/webhook", "/api/agenda/ics", "/api/cron/daily", "/api/ecommerce/tray/webhook", "/api/integracoes/entrada", "/api/integracoes/tick", "/api/v1", "/api/mcp"];
 
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

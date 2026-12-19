@@ -77,7 +77,7 @@ export async function getQuickOptions(): Promise<QuickOptions> {
   const [channels, brands, members, categories, accounts, customers] = await Promise.all([
     supabase.from("sales_channels").select("id, name").eq("org_id", org).eq("active", true).order("sort_order"),
     supabase.from("brands").select("id, name").eq("org_id", org).eq("active", true).order("name"),
-    supabase.from("memberships").select("user_id, profiles:user_id(full_name, email)").eq("org_id", org).eq("active", true),
+    supabase.from("memberships").select("user_id, profiles:user_id(full_name, email)").eq("org_id", org).eq("is_api", false).eq("active", true),
     can(s.permissions, "financeiro", "view")
       ? supabase.from("financial_categories").select("id, name, kind").eq("org_id", org).eq("active", true).order("name")
       : Promise.resolve({ data: [] }),
