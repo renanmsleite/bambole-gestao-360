@@ -3,16 +3,25 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { MODULES, type AppModule } from "@/lib/modules";
+import { COCKPIT_NAV, MODULES, SETTINGS_NAV, type NavItem } from "@/lib/modules";
 import { can, type PermissionMap } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { BrandLockup } from "./brand";
 
-export function visibleModules(permissions: PermissionMap) {
-  return MODULES.filter((m) => can(permissions, m.permission, "view"));
+/** Menu principal: as 5 telas do cockpit + Configurações (os demais módulos ficam em Configurações → Arquivo). */
+export function mainNav(permissions: PermissionMap): NavItem[] {
+  return [...COCKPIT_NAV, SETTINGS_NAV].filter((n) => n.anyOf.some((k) => can(permissions, k, "view")));
 }
 
-function isActive(pathname: string, m: AppModule) {
+/** Para a busca (Ctrl+K): telas do cockpit + todos os módulos que a pessoa pode abrir, inclusive os arquivados. */
+export function visibleModules(permissions: PermissionMap): NavItem[] {
+  const main = COCKPIT_NAV.filter((n) => n.anyOf.some((k) => can(permissions, k, "view")));
+  const rest = MODULES.filter((m) => m.slug !== "central" && can(permissions, m.permission, "view"))
+    .map((m) => ({ slug: m.slug, href: m.href, label: m.label, icon: m.icon, anyOf: [m.permission] }));
+  return [...main, ...rest];
+}
+
+function isActive(pathname: string, m: NavItem) {
   return m.href === "/" ? pathname === "/" : pathname === m.href || pathname.startsWith(m.href + "/");
 }
 
@@ -20,7 +29,7 @@ export function NavList({ permissions, collapsed, onNavigate }: { permissions: P
   const pathname = usePathname();
   return (
     <nav aria-label="Menu principal" className="flex flex-col gap-0.5">
-      {visibleModules(permissions).map((m) => {
+      {mainNav(permissions).map((m) => {
         const active = isActive(pathname, m);
         const link = (
           <Link key={m.slug} href={m.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
@@ -31,7 +40,6 @@ export function NavList({ permissions, collapsed, onNavigate }: { permissions: P
             )}>
             <m.icon className={cn("size-[17px] shrink-0", active ? "text-primary" : "text-subtle group-hover:text-muted")} aria-hidden />
             {!collapsed && <span className="truncate">{m.label}</span>}
-            {!collapsed && m.status === "planejado" && <span className="ml-auto size-1.5 rounded-full bg-border-strong" title="Em breve" />}
           </Link>
         );
         if (!collapsed) return link;
@@ -53,7 +61,7 @@ export function Sidebar({ permissions, collapsed, onToggle }: { permissions: Per
     <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-200 lg:flex",
       collapsed ? "w-[68px]" : "w-64")}>
       <div className={cn("flex h-14 items-center border-b border-border", collapsed ? "justify-center" : "justify-between px-4")}>
-        <Link href="/" aria-label="Central de Comando"><BrandLockup collapsed={collapsed} /></Link>
+        <Link href="/" aria-label="Hoje"><BrandLockup collapsed={collapsed} /></Link>
         {!collapsed && (
           <button onClick={onToggle} className="rounded-md p-1.5 text-subtle hover:bg-surface-2 hover:text-foreground" aria-label="Recolher menu">
             <PanelLeftClose className="size-4" />

@@ -2,6 +2,33 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.23.0] — 20/12/2026 — Cockpit diário
+
+A Gestão 360° virou apoio de marketing, CRM/WhatsApp e tarefas. O operacional (produto, variação, estoque, pedido e financeiro) mora no ERP Tray; o atendimento no Kommo; a grade de posts na mLabs. A Gestão mostra o resumo e o que precisa de ação.
+
+### Alterado
+- **Menu principal com 5 telas + Configurações:** Hoje, WhatsApp/Kommo, Conteúdo, Tráfego e Estoque crítico. Os demais módulos (Central antiga, Financeiro, Comercial, Estoque, Compras, E-commerce, WhatsApp, Marketing Studio, Influencers, Clientes e CRM, Agenda, Equipe, Biblioteca, Sócios, Inteligência, Relatórios) saíram do menu, **sem apagar nada**: abrem em **Configurações › Arquivo**, pelo endereço e pela busca (Ctrl+K).
+- Abas ocultas (continuam no Arquivo): Concorrência e Identidade visual (Marketing), Segmentos e RFM (Clientes), Anotações (Agenda), Templates e Respostas/etiquetas (WhatsApp). A antiga Central de Comando segue em `/central`.
+
+### Adicionado
+- **Hoje** (`/`): vendas do dia com valor lançado (ERP/Tray ou, sem ele, vendas ganhas no Kommo, sem somar as duas), leads aguardando resposta, follow-ups, tarefas de hoje com conclusão em um toque, próximo post e próximo compromisso. Pensada para o celular.
+- **WhatsApp/Kommo** (`/atendimento`): aguardando resposta (com tempo de espera e etapa), follow-ups atrasados/de hoje/próximos e conversões dos últimos 30 dias com preço, ticket médio e origem (anúncio). Não recria caixa de entrada.
+- **Conteúdo** (`/conteudo`): grade da semana (navegável), o que falta gravar nos próximos 14 dias e o que performou no Instagram nos últimos 30 dias.
+- **Tráfego** (`/trafego`): por campanha, gasto, conversas, custo por conversa e venda atribuída (pixel da Meta + vendas do Kommo com etiqueta de anúncio). ROAS só aparece quando há venda atribuída.
+- **Estoque crítico** (`/estoque-critico`): só exceções: o que está acabando (abaixo do mínimo ou com menos de 15 dias de venda) e grades inteiras encalhadas (≥ 80% das variações com estoque, nenhuma venda em 90 dias, mais velhas que o limite de estoque parado).
+- **Integração Kommo** (somente leitura): funis e etapas, leads (nome, preço, etapa, responsável, etiquetas, datas) e tarefas abertas, a cada 5 min ao abrir as telas e no cron. Configurável: etapas que contam como "aguardando" e etiquetas que indicam anúncio.
+- **Meta Ads:** passa a guardar as conversas iniciadas por campanha (`ad_results.conversations`).
+- Cada número mostra a fonte e quando foi atualizado. Sem fonte conectada ou sem registro aparece "Fonte não conectada" / "Sem dado", nunca 0.
+
+### Banco
+- `20261220003100_cockpit_kommo.sql`: só acrescenta (tabelas `kommo_stages`, `kommo_leads`, `kommo_tasks` com RLS por organização; coluna `ad_results.conversations`; `kommo` na lista de provedores). Nenhuma tabela, coluna ou dado é apagado ou renomeado.
+
+### Sem mudança
+- API para IAs (`/api/v1`, `/api/mcp`), chaves existentes, permissões e isolamento por organização/unidade.
+
+### Testes
+- `tests/unit/cockpit.test.ts` e `tests/db/cockpit-kommo.test.ts`. Suíte: 437 testes em 39 arquivos.
+
 ## [0.22.0] — 19/12/2026 — IAs conectadas por API
 
 ### Adicionado

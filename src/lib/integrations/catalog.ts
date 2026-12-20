@@ -1,7 +1,7 @@
 // Catálogo da Central de integrações: o que cada conexão faz, o que pede e o que NÃO faz.
 // Fontes: documentação oficial de cada plataforma (links em `docs`), conferida em 02/12/2026.
 
-export type ProviderId = "erp" | "ecommerce" | "whatsapp" | "instagram" | "meta_ads" | "google_drive" | "google_calendar" | "canva" | "bancos" | "adquirentes" | "claude" | "imagens" | "n8n";
+export type ProviderId = "erp" | "ecommerce" | "whatsapp" | "instagram" | "meta_ads" | "google_drive" | "google_calendar" | "canva" | "bancos" | "adquirentes" | "claude" | "imagens" | "n8n" | "kommo";
 export type Mode = "api" | "oauth" | "webhook_entrada" | "webhook_saida" | "arquivo";
 export type Field = { name: string; label: string; secret?: boolean; required?: boolean; placeholder?: string; hint?: string; type?: "text" | "select" | "checkbox"; options?: [string, string][] };
 
@@ -162,6 +162,25 @@ export const PROVIDERS: Provider[] = [
     webhooks: "Não se aplica.", incremental: "Não se aplica.",
     limitations: ["Cada imagem tem custo cobrado pela OpenAI na sua conta.", "Não substitui fotos reais dos produtos: o e-commerce não aceita características inventadas.", "Não gerar pessoas reais nem crianças identificáveis."],
     docs: [{ label: "Image generation", url: "https://developers.openai.com/api/docs/guides/image-generation" }],
+  },
+  {
+    id: "kommo", name: "Kommo (WhatsApp e CRM)", category: "Vendas",
+    purpose: "Leads aguardando atendimento, follow-ups e conversões com valor do Kommo, para o cockpit de WhatsApp e a tela Hoje.",
+    dataIn: ["Funis e etapas", "Leads (nome, valor, etapa, responsável, etiquetas, datas)", "Tarefas abertas (follow-ups)"], dataOut: [],
+    modes: ["api"], env: [],
+    credentials: [{ name: "access_token", label: "Token de longa duração do Kommo", secret: true, required: true,
+      hint: "No Kommo: Configurações › Integrações › Criar integração (privada) › Chaves e escopos › Gerar token de longa duração." }],
+    settings: [
+      { name: "subdomain", label: "Endereço da conta Kommo", placeholder: "bambole.kommo.com", required: true, hint: "O endereço que aparece no navegador quando você abre o Kommo." },
+      { name: "waiting_stages", label: "Etapas que contam como \"aguardando\" (opcional)", placeholder: "Leads de entrada, Novo contato", hint: "Nomes separados por vírgula. Em branco: a entrada e a primeira etapa de cada funil." },
+      { name: "ad_tags", label: "Etiquetas de lead vindo de anúncio (opcional)", placeholder: "anuncio, trafego, meta ads", hint: "Vendas ganhas com essas etiquetas contam como venda atribuída ao tráfego." },
+    ],
+    fileImport: null, manualSync: true,
+    webhooks: "Não utilizado: a plataforma lê o Kommo (sem alterar nada lá).",
+    incremental: "Leads alterados desde a última sincronização (120 dias na primeira); tarefas abertas recarregadas a cada vez. O cockpit atualiza sozinho quando os dados têm mais de 5 minutos.",
+    limitations: ["Somente leitura: mensagens, respostas e mudanças de etapa continuam no Kommo.", "Limite da API do Kommo: 7 requisições por segundo.",
+      "\"Aguardando\" é por etapa do funil; o Kommo não informa pela API quem mandou a última mensagem."],
+    docs: [{ label: "API do Kommo", url: "https://developers.kommo.com/reference/kommo-api-reference" }, { label: "Token de longa duração", url: "https://developers.kommo.com/docs/long-lived-token" }],
   },
   {
     id: "n8n", name: "n8n", category: "Automação",

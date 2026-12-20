@@ -20,6 +20,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
     { href: "/configuracoes/integracoes", label: "Integrações", show: can(p, "integracoes") },
     { href: "/configuracoes/ias", label: "IAs e API", show: can(p, "integracoes") },
     { href: "/configuracoes/auditoria", label: "Auditoria", show: can(p, "configuracoes.auditoria") },
+    { href: "/configuracoes/arquivo", label: "Arquivo", show: true },
     { href: "/configuracoes/sobre", label: "Sobre e roadmap", show: true },
   ].filter((t) => t.show).map(({ href, label }) => ({ href, label }));
   return (

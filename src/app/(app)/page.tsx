@@ -1,283 +1,116 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertCircle, Info, ShoppingBag, TriangleAlert, Megaphone } from "lucide-react";
+import { CalendarClock, Clapperboard } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions";
-import { resolvePeriod } from "@/lib/period";
-import { computeGoalStatus, workingDaysInMonth } from "@/lib/goals";
-import { buildAlerts, type AlertLevel } from "@/lib/alerts";
-import { formatBRL, formatDate, formatNumber, formatPercent, todayISO, toNumber } from "@/lib/format";
-import type { CommandCenterData } from "@/types/command-center";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatBRL, formatDateTime, todayISO } from "@/lib/format";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
-import { Kpi, NoAccess, SectionTitle } from "@/modules/central/kpi";
-import { CashFlowChart, DailySalesChart, GoalTrackingChart, MonthlySalesChart, RankingBars } from "@/modules/central/charts";
-import { PriorityTasks, UpcomingEntries } from "@/modules/central/lists";
-import { InfluencersSummary } from "@/modules/central/influencers";
-import { cn } from "@/lib/utils";
+import { CockpitHeader, ConnectHint, NO_DATA, NO_SOURCE, Panel, Stat, sourceText, waitLabel } from "@/modules/cockpit/blocks";
+import { KommoRefresh, TaskChecklist } from "@/modules/cockpit/ui";
+import { FORMAT_LABEL, POST_STATUS, kommoConnection, kommoSnapshot, nextEvent, nextPost, openTasks, salesToday, sourceStates } from "@/modules/cockpit/queries";
 
-export const metadata: Metadata = { title: "Central de Comando" };
+export const metadata: Metadata = { title: "Hoje" };
+export const dynamic = "force-dynamic";
 
-const ALERT_STYLE: Record<AlertLevel, { icon: typeof AlertCircle; cls: string; label: string }> = {
-  critico: { icon: AlertCircle, cls: "border-danger/30 bg-danger/6 text-danger", label: "Crítico" },
-  atencao: { icon: TriangleAlert, cls: "border-warning/30 bg-warning/6 text-warning", label: "Atenção" },
-  info: { icon: Info, cls: "border-info/30 bg-info/6 text-info", label: "Informação" },
+const greeting = () => {
+  const h = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).format(new Date()));
+  return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
 };
 
-export default async function CommandCenterPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function TodayPage() {
   const s = await getSession();
-  const sp = await searchParams;
+  if (!can(s.permissions, "central")) return <EmptyState title="Sem acesso à tela Hoje" description="Peça a um proprietário para liberar o acesso." />;
   const today = todayISO();
-  const period = resolvePeriod(sp, today);
-  const supabase = await createClient();
+  const db = await createClient();
+  const p = s.permissions;
+  const [conn, src] = await Promise.all([kommoConnection(s.org.id), sourceStates(s.org.id)]);
+  const [sales, kommo, tasks, post, event] = await Promise.all([
+    can(p, "comercial") ? salesToday(db, s.org.id, s.unitId, today) : Promise.resolve(null),
+    conn ? kommoSnapshot(db, s.org.id, conn, today) : Promise.resolve(null),
+    can(p, "agenda") ? openTasks(db, s.org.id, today) : Promise.resolve([]),
+    can(p, "marketing") ? nextPost(db, s.org.id) : Promise.resolve(null),
+    can(p, "agenda") ? nextEvent(db, s.org.id) : Promise.resolve(null),
+  ]);
+  const mine = tasks.filter((t) => !t.assigned_to || t.assigned_to === s.user.id);
+  const late = mine.filter((t) => t.due_date && t.due_date < today).length;
+  const dateLabel = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" }).format(new Date());
 
-  if (!can(s.permissions, "central")) {
-    return <EmptyState title="Sem acesso à Central de Comando" description="Peça a um proprietário para liberar o acesso." />;
-  }
-
-  const { data, error } = await supabase.rpc("get_command_center", {
-    p_org: s.org.id, p_unit: s.unitId, p_today: today, p_from: period.from, p_to: period.to,
-  });
-  if (error || !data) {
-    return <EmptyState icon={AlertCircle} title="Não foi possível carregar a Central" description="Verifique a conexão e recarregue a página. Se persistir, confira se as migrations do banco foram aplicadas." />;
-  }
-  const d = data as CommandCenterData;
-  const goal = computeGoalStatus({
-    goal: d.goal ? toNumber(d.goal.amount) : null, achieved: toNumber(d.sales?.month), today,
-    monthStart: d.reference.month_start, weekdays: d.working_weekdays, openDays: d.open_days_month,
-  });
-  const alerts = buildAlerts(d, goal);
-  const ticket = d.sales && d.sales.month_count > 0 ? toNumber(d.sales.month) / d.sales.month_count : null;
-  const hasSales = Boolean(d.sales?.has_any);
-  const firstName = s.user.name.split(" ")[0];
-
-  // Resultado operacional do mês (BUSINESS_RULES §4)
-  const opResult = d.sales && d.finance ? (() => {
-    const revenue = toNumber(d.sales.month), cogs = toNumber(d.sales.cogs_month);
-    const fees = toNumber(d.finance.card_fees_month), expenses = toNumber(d.finance.expenses_month);
-    // Preferência: resultado operacional do DRE gerencial (mesma regra da tela de DRE)
-    const fromDre = d.finance.operating_result_month;
-    return { revenue, cogs, fees, expenses, result: fromDre !== null && fromDre !== undefined ? toNumber(fromDre) : revenue - cogs - fees - expenses };
-  })() : null;
+  // Fontes: Kommo sincronizado ao menos uma vez; vendas do ERP/Tray com ao menos um registro recebido.
+  const kommoReady = Boolean(kommo && conn?.lastSync);
+  const kommoSrc = sourceText("Kommo", conn?.lastSync);
+  const erp = src.erp?.connected ? src.erp : src.ecommerce?.connected ? src.ecommerce : null;
+  const salesReady = Boolean(sales?.lastRecord);
+  const useErp = salesReady; // venda faturada no ERP/Tray tem prioridade; senão, vendas ganhas no Kommo
+  const salesEmpty = useErp ? null : kommoReady ? null : (erp || conn ? NO_DATA : NO_SOURCE);
 
   return (
     <div>
-      <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Olá, {firstName}</h1>
-          <p className="text-sm text-muted">
-            {formatDate(today)} · {s.unitId ? s.units.find((u) => u.id === s.unitId)?.name : s.units.length > 1 ? "Todas as unidades" : s.units[0]?.name}
-            {" · "}Período: {period.preset === "personalizado" ? `${formatDate(period.from)} a ${formatDate(period.to)}` : period.label}
-          </p>
+      <CockpitHeader title={`${greeting()}, ${s.user.name.split(" ")[0]}`} description={`${dateLabel[0]!.toUpperCase()}${dateLabel.slice(1)}`}
+        aside={<KommoRefresh lastSync={conn?.lastSync ?? null} connected={Boolean(conn)} />} />
+
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+        {/* ERP/Tray e Kommo não são somados: uma venda do WhatsApp também é faturada no ERP. */}
+        <Stat label="Vendas hoje" empty={salesEmpty}
+          value={useErp ? formatBRL(sales!.value) : kommo ? formatBRL(kommo.totals.today.value) : undefined}
+          hint={useErp ? `${sales!.count} venda(s)${kommoReady ? ` · WhatsApp ${formatBRL(kommo!.totals.today.value)}` : ""}` : `${kommo?.totals.today.count ?? 0} conversão(ões) no WhatsApp`}
+          tone={(useErp ? sales!.value : kommo?.totals.today.value ?? 0) > 0 ? "success" : undefined}
+          source={useErp ? sourceText(src.erp?.connected ? "ERP Tray" : erp ? "Tray" : "Lançamento manual", sales!.lastRecord) : kommoReady ? kommoSrc : undefined}
+          href={kommoReady ? "/atendimento#conversoes" : undefined} />
+        <Stat label="Aguardando resposta" empty={kommoReady ? null : conn ? NO_DATA : NO_SOURCE} value={kommo?.waiting.length}
+          tone={kommo && kommo.waiting.length > 0 ? "warning" : undefined}
+          hint={kommo?.waiting.length ? `Mais antigo: ${waitLabel(kommo.waiting[0]!.updated_at_k ?? kommo.waiting[0]!.created_at_k)}` : "Ninguém esperando"}
+          source={kommoReady ? kommoSrc : undefined} href="/atendimento" />
+        <Stat label="Follow-ups hoje" empty={kommoReady ? null : conn ? NO_DATA : NO_SOURCE} value={kommo ? kommo.dueToday + kommo.overdue : undefined}
+          tone={kommo && kommo.overdue > 0 ? "danger" : undefined} hint={kommo ? `${kommo.overdue} atrasado(s)` : undefined}
+          source={kommoReady ? kommoSrc : undefined} href="/atendimento#follow-ups" />
+        <Stat label="Tarefas de hoje" empty={can(p, "agenda") ? null : "Sem acesso"} value={mine.length} tone={late > 0 ? "danger" : undefined}
+          hint={late ? `${late} atrasada(s)` : "Nada atrasado"} source="Agenda da Gestão" href="/agenda" />
+      </div>
+
+      <div className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-3">
+        <Panel title="Tarefas de hoje" href="/agenda" className="lg:col-span-2">
+          {can(p, "agenda") ? <TaskChecklist tasks={mine} today={today} limit={6} /> : <p className="text-[13px] text-muted">Sem acesso à agenda.</p>}
+        </Panel>
+        <div className="grid gap-3 sm:gap-4">
+          <Panel title="Próximo post" href="/conteudo" source="Calendário editorial">
+            {post ? (
+              <div className="flex gap-3"><Clapperboard className="mt-0.5 size-4 shrink-0 text-subtle" />
+                <div className="min-w-0"><p className="truncate font-medium">{post.title || `${FORMAT_LABEL[post.format] ?? post.format} sem título`}</p>
+                  <p className="text-[12px] text-muted">{formatDateTime(post.scheduled_at)} · {FORMAT_LABEL[post.format] ?? post.format}</p>
+                  <Badge className="mt-1" variant={post.status === "aprovado" ? "success" : post.status === "ideia" || post.status === "producao" ? "warning" : "default"}>{POST_STATUS[post.status] ?? post.status}</Badge></div></div>
+            ) : <p className="text-[13px] text-muted">{NO_DATA}: nenhum post agendado. <Link href="/marketing/calendario" className="underline">Agendar</Link></p>}
+          </Panel>
+          <Panel title="Próximo compromisso" href="/agenda/semana" source={src.google_calendar?.connected ? sourceText("Agenda + Google Calendar", src.google_calendar.lastSync) : "Agenda da Gestão"}>
+            {event ? (
+              <div className="flex gap-3"><CalendarClock className="mt-0.5 size-4 shrink-0 text-subtle" />
+                <div className="min-w-0"><p className="truncate font-medium">{event.title}</p>
+                  <p className="text-[12px] text-muted">{event.all_day ? `${formatDateTime(event.starts_at).split(" às")[0]} · dia todo` : formatDateTime(event.starts_at)}{event.location ? ` · ${event.location}` : ""}</p></div></div>
+            ) : <p className="text-[13px] text-muted">{NO_DATA}: nenhum compromisso agendado.</p>}
+          </Panel>
         </div>
       </div>
 
-      {alerts.length > 0 && (
-        <section aria-label="Alertas estratégicos" className="mb-6 grid gap-2 md:grid-cols-2">
-          {alerts.slice(0, 6).map((a) => {
-            const st = ALERT_STYLE[a.level];
-            const inner = (
-              <div className={cn("flex h-full gap-3 rounded-lg border px-4 py-3", st.cls)}>
-                <st.icon className="mt-0.5 size-4 shrink-0" aria-label={st.label} />
-                <div>
-                  <p className="text-sm font-medium">{a.title}</p>
-                  <p className="mt-0.5 text-[13px] text-foreground/75">{a.detail}</p>
-                </div>
-              </div>
-            );
-            return a.href ? <Link key={a.id} href={a.href}>{inner}</Link> : <div key={a.id}>{inner}</div>;
-          })}
-        </section>
-      )}
-
-      {/* ----------------------------------------------------- Faturamento */}
-      <SectionTitle>Faturamento</SectionTitle>
-      {!d.sales ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {["Hoje", "Semana", "Mês", "Ano"].map((l) => <NoAccess key={l} label={`Faturamento · ${l}`} />)}
-        </div>
-      ) : !hasSales ? (
-        <EmptyState icon={ShoppingBag} title="Nenhuma venda registrada ainda"
-          description="Os indicadores de faturamento, ticket médio, metas e gráficos são calculados a partir das vendas. Registre a primeira em Novo › Venda." />
-      ) : (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Kpi label="Hoje" value={formatBRL(d.sales.today)} />
-          <Kpi label="Semana" value={formatBRL(d.sales.week)} hint={`desde ${formatDate(d.reference.week_start)}`} />
-          <Kpi label="Mês" value={formatBRL(d.sales.month)} hint={`${formatNumber(d.sales.month_count)} vendas`} />
-          <Kpi label="Ano" value={formatBRL(d.sales.year)} />
-        </div>
-      )}
-
-      {/* ----------------------------------------------------- Meta */}
-      {d.sales && (
-        <div className="mt-3 grid gap-3 lg:grid-cols-3">
-          <Card className="lg:col-span-2">
-            <CardHeader>
-              <div>
-                <CardTitle>Meta mensal</CardTitle>
-                <CardDescription>{d.goal ? `${formatBRL(d.goal.amount)} · ${goal.workingDaysLeft} dia(s) útil(eis) restante(s)` : "Nenhuma meta cadastrada para este mês"}</CardDescription>
-              </div>
-              {d.goal && (
-                <Badge variant={goal.pace === "abaixo" ? "warning" : goal.pace === "acima" ? "success" : "default"}>
-                  {goal.pace === "abaixo" ? "Abaixo do ritmo" : goal.pace === "acima" ? "Acima do ritmo" : "No ritmo"}
-                </Badge>
-              )}
-            </CardHeader>
-            <CardContent>
-              {d.goal ? (
-                <>
-                  <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
-                    <div><p className="text-[12px] text-muted">Atingido</p><p className="text-2xl font-semibold tabular">{formatPercent(goal.progress)}</p></div>
-                    <div><p className="text-[12px] text-muted">Falta</p><p className="text-lg font-semibold tabular">{formatBRL(goal.remaining)}</p></div>
-                    <div><p className="text-[12px] text-muted">Meta diária necessária</p><p className="text-lg font-semibold tabular">{goal.dailyNeeded === null ? "—" : formatBRL(goal.dailyNeeded)}</p></div>
-                    <div><p className="text-[12px] text-muted">Projeção no ritmo atual</p><p className="text-lg font-semibold tabular">{goal.projection === null ? "—" : formatBRL(goal.projection)}</p></div>
-                  </div>
-                  <div className="relative mt-4 h-2.5 rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.round(goal.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da meta">
-                    <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(goal.progress, 1) * 100}%` }} />
-                    <div className="absolute -top-1 h-4.5 w-0.5 bg-foreground/50" style={{ left: `${goal.expectedByNow * 100}%` }} title="Esperado até hoje" />
-                  </div>
-                  <p className="mt-2 text-[12px] text-subtle">Marcador: esperado até hoje ({formatPercent(goal.expectedByNow)}), considerando os dias de funcionamento.</p>
-                  <div className="mt-4"><GoalTrackingChart daily={d.sales.daily_month} goal={goal.goal} today={today}
-                    workingDays={d.open_days_month ?? workingDaysInMonth(d.reference.month_start, d.working_weekdays)} /></div>
-                </>
-              ) : (
-                <EmptyState compact title="Cadastre a meta do mês" description="Com a meta, a Central calcula percentual atingido, meta diária necessária e ritmo."
-                  action={can(s.permissions, "comercial.metas", "create") ? <Link href="/comercial/metas" className="text-sm font-medium underline">Cadastrar meta</Link> : undefined} />
-              )}
-            </CardContent>
-          </Card>
-          <div className="grid gap-3">
-            <Kpi label="Ticket médio (mês)" value={ticket === null ? "—" : formatBRL(ticket)} hint={ticket === null ? "Sem vendas no mês" : `${d.sales.month_count} vendas`} />
-            <Kpi label={`Faturamento no período`} value={formatBRL(d.sales.period)} hint={`${formatNumber(d.sales.period_count)} vendas · ${period.label.toLowerCase()}`} />
-            {d.customers ? (
-              <Kpi label="Clientes ativos" value={formatNumber(d.customers.active)} hint={`compraram nos últimos ${d.customers.active_days} dias · ${formatNumber(d.customers.total)} cadastrados`} />
-            ) : <NoAccess label="Clientes ativos" />}
-          </div>
-        </div>
-      )}
-
-      {/* ----------------------------------------------------- Financeiro */}
-      <SectionTitle>Financeiro</SectionTitle>
-      {!d.finance ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-          {["Saldo", "Contas a pagar", "Contas a receber", "Recebíveis de cartão", "Dívidas em atraso", "Resultado operacional"].map((l) => <NoAccess key={l} label={l} />)}
-        </div>
-      ) : (
-        <>
-          {!d.finance.has_any && (
-            <p className="mb-3 text-[13px] text-muted">Nenhum lançamento financeiro ainda. Vendas geram recebíveis automaticamente; despesas entram por Novo › Conta a pagar. Para o saldo refletir a realidade, informe o saldo inicial das contas em Configurações.</p>
-          )}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-            <Kpi label="Saldo financeiro" value={formatBRL(d.finance.balance)} tone={toNumber(d.finance.balance) < 0 ? "danger" : undefined} hint="saldo inicial + realizado" />
-            <Kpi label="Contas a pagar" value={formatBRL(d.finance.payable_pending)} hint={`${d.finance.payable_count} em aberto · ${formatBRL(d.finance.payable_next7)} em 7 dias`} />
-            <Kpi label="Contas a receber" value={formatBRL(d.finance.receivable_pending)} hint="exceto cartões" />
-            <Kpi label="Recebíveis de cartão" value={formatBRL(d.finance.card_receivables)} hint="líquido de taxas" />
-            <Kpi label="Dívidas em atraso" value={formatBRL(d.finance.overdue_total)} tone={toNumber(d.finance.overdue_total) > 0 ? "danger" : undefined} hint={`${d.finance.overdue_count} conta(s)`} />
-            <Kpi label="Resultado operacional (mês)" value={opResult ? formatBRL(opResult.result) : "—"}
-              tone={opResult && opResult.result < 0 ? "danger" : opResult && opResult.result > 0 ? "success" : undefined}
-              hint={d.sales?.cogs_coverage !== null && d.sales?.cogs_coverage !== undefined ? `custo informado em ${toNumber(d.sales.cogs_coverage).toLocaleString("pt-BR")}% das vendas` : "requer vendas e despesas"} />
-          </div>
-          <div className="mt-3 grid gap-3 lg:grid-cols-2">
-            <Card>
-              <CardHeader><div><CardTitle>Fluxo de caixa realizado</CardTitle><CardDescription>Entradas e saídas pagas, últimos 6 meses</CardDescription></div></CardHeader>
-              <CardContent>{d.finance.has_any ? <CashFlowChart months={d.finance.cash_flow_6m} /> : <EmptyState compact title="Sem movimentação registrada" />}</CardContent>
-            </Card>
-            <Card>
-              <CardHeader><div><CardTitle>Próximos vencimentos</CardTitle><CardDescription>Atrasados e próximos 7 dias</CardDescription></div></CardHeader>
-              <CardContent className="pt-2"><UpcomingEntries items={d.finance.upcoming} today={today} canSettle={can(s.permissions, "financeiro", "edit")} /></CardContent>
-            </Card>
-          </div>
-        </>
-      )}
-
-      {/* ----------------------------------------------------- Vendas */}
-      {d.sales && hasSales && (
-        <>
-          <SectionTitle>Desempenho comercial</SectionTitle>
-          <div className="grid gap-3 lg:grid-cols-2">
-            <Card>
-              <CardHeader><div><CardTitle>Vendas por dia</CardTitle><CardDescription>Mês corrente</CardDescription></div></CardHeader>
-              <CardContent><DailySalesChart daily={d.sales.daily_month} today={today} /></CardContent>
-            </Card>
-            <Card>
-              <CardHeader><div><CardTitle>Evolução de vendas</CardTitle><CardDescription>Últimos 12 meses</CardDescription></div></CardHeader>
-              <CardContent><MonthlySalesChart months={d.sales.monthly_12} /></CardContent>
-            </Card>
-            <Card>
-              <CardHeader><div><CardTitle>Vendas por canal</CardTitle><CardDescription>{period.label}</CardDescription></div></CardHeader>
-              <CardContent>{d.sales.by_channel.length ? <RankingBars items={d.sales.by_channel} /> : <EmptyState compact title="Sem vendas no período" />}</CardContent>
-            </Card>
-            <Card>
-              <CardHeader><div><CardTitle>Vendas por marca</CardTitle><CardDescription>{period.label} · desconto rateado entre os itens</CardDescription></div></CardHeader>
-              <CardContent>{d.sales.by_brand.length ? <RankingBars items={d.sales.by_brand} color="var(--chart-2)" /> : <EmptyState compact title="Sem vendas no período" />}</CardContent>
-            </Card>
-          </div>
-          <Card className="mt-3">
-            <CardHeader><div><CardTitle>Vendedores</CardTitle><CardDescription>{period.label}</CardDescription></div></CardHeader>
-            <CardContent className="overflow-x-auto pt-2">
-              {d.sales.by_seller.length === 0 ? <EmptyState compact title="Sem vendas no período" /> : (
-                <table className="w-full text-sm">
-                  <thead className="text-left text-[12px] text-muted"><tr>
-                    <th className="py-2 font-medium">Vendedor(a)</th><th className="py-2 text-right font-medium">Vendas</th>
-                    <th className="py-2 text-right font-medium">Ticket médio</th><th className="py-2 text-right font-medium">Faturamento</th>
-                    <th className="py-2 text-right font-medium">Participação</th></tr></thead>
-                  <tbody className="divide-y divide-border">
-                    {d.sales.by_seller.map((v) => (
-                      <tr key={v.user_id ?? "none"}>
-                        <td className="py-2.5">{v.name}</td>
-                        <td className="py-2.5 text-right tabular">{formatNumber(v.count)}</td>
-                        <td className="py-2.5 text-right tabular">{formatBRL(v.ticket)}</td>
-                        <td className="py-2.5 text-right font-medium tabular">{formatBRL(v.total)}</td>
-                        <td className="py-2.5 text-right tabular text-muted">{formatPercent(toNumber(v.total) / (toNumber(d.sales!.period) || 1))}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </CardContent>
-          </Card>
-        </>
-      )}
-
-      {/* ----------------------------------------------------- Influencers */}
-      {can(s.permissions, "marketing") && (
-        <>
-          <SectionTitle>Influencers</SectionTitle>
-          <InfluencersSummary orgId={s.org.id} today={today} />
-        </>
-      )}
-
-      {/* ----------------------------------------------------- Operação */}
-      <SectionTitle>Operação</SectionTitle>
-      <div className="grid gap-3 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader><div><CardTitle>Tarefas prioritárias</CardTitle><CardDescription>Abertas, por prioridade e prazo</CardDescription></div></CardHeader>
-          <CardContent className="pt-2"><PriorityTasks tasks={d.tasks} today={today} canEdit={can(s.permissions, "agenda", "edit")} userId={s.user.id} /></CardContent>
-        </Card>
-        <div className="grid content-start gap-3">
-          {d.stock ? (
-            toNumber(d.stock.units) > 0 ? (<>
-              <Kpi label="Estoque a preço de custo" value={formatBRL(d.stock.cost)} hint={d.stock.missing_cost ? `${d.stock.missing_cost} item(ns) sem custo` : `${formatNumber(d.stock.units)} peças`} />
-              <Kpi label="Estoque a preço de venda" value={formatBRL(d.stock.sale)} hint={`${formatNumber(d.stock.skus)} SKUs`} />
-            </>) : (
-              <EmptyState compact title="Estoque ainda não cadastrado" description="Os valores de estoque a custo e a venda aparecem quando o módulo Estoque (fase 3) receber os produtos." />
-            )
-          ) : <><NoAccess label="Estoque a preço de custo" /><NoAccess label="Estoque a preço de venda" /></>}
-          {d.campaigns ? (
-            <Card>
-              <CardHeader className="pb-0"><CardTitle className="flex items-center gap-2"><Megaphone className="size-4 text-muted" />Campanhas em andamento</CardTitle></CardHeader>
-              <CardContent className="pt-3">
-                {d.campaigns.length === 0 ? <p className="text-[13px] text-muted">Nenhuma campanha ativa hoje.</p> : (
-                  <ul className="space-y-2">{d.campaigns.map((c) => (
-                    <li key={c.id} className="text-sm">{c.name}<span className="block text-[12px] text-subtle">{formatDate(c.starts_on)}{c.ends_on ? ` a ${formatDate(c.ends_on)}` : ""}</span></li>
-                  ))}</ul>
-                )}
-              </CardContent>
-            </Card>
-          ) : <NoAccess label="Campanhas em andamento" />}
-        </div>
+      <div className="mt-3 sm:mt-4">
+        {kommoReady ? (
+          <Panel title="Leads aguardando resposta" href="/atendimento" source={kommoSrc}>
+            {kommo!.waiting.length ? (
+              <ul className="divide-y divide-border">{kommo!.waiting.slice(0, 5).map((l) => (
+                <li key={l.lead_id} className="flex items-center gap-3 py-2 text-sm">
+                  <div className="min-w-0 flex-1"><p className="truncate">{l.name || `Lead ${l.lead_id}`}</p>
+                    <p className="truncate text-[12px] text-muted">{kommo!.stageName.get(l.status_id ?? 0) ?? ""}{l.price > 0 ? ` · ${formatBRL(l.price)}` : ""}</p></div>
+                  <span className="shrink-0 text-[12px] text-warning">{waitLabel(l.updated_at_k ?? l.created_at_k)}</span>
+                </li>))}</ul>
+            ) : <p className="text-[13px] text-muted">Ninguém esperando resposta.</p>}
+          </Panel>
+        ) : conn ? (
+          <p className="rounded-lg border border-dashed border-border-strong p-3 text-[13px] text-muted">Kommo conectado, aguardando a primeira sincronização.</p>
+        ) : (
+          <ConnectHint what="Conecte o Kommo para ver leads, follow-ups e vendas do WhatsApp aqui" href="/configuracoes/integracoes/kommo">
+            Leva 2 minutos: o endereço da conta e um token de longa duração.
+          </ConnectHint>
+        )}
       </div>
     </div>
   );

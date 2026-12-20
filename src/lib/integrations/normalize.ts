@@ -4,6 +4,7 @@
 export type MetaInsight = { campaign_id?: string; campaign_name?: string; date_start?: string; date_stop?: string; spend?: string; reach?: string; impressions?: string; clicks?: string;
   actions?: { action_type: string; value: string }[]; action_values?: { action_type: string; value: string }[] };
 const PURCHASE = ["omni_purchase", "purchase", "offsite_conversion.fb_pixel_purchase", "onsite_web_purchase"];
+const CONVERSATION = ["onsite_conversion.messaging_conversation_started_7d", "onsite_conversion.total_messaging_connection"];
 const LEAD = ["lead", "onsite_conversion.lead_grouped", "offsite_conversion.fb_pixel_lead"];
 const pickAction = (list: { action_type: string; value: string }[] | undefined, types: string[]) => {
   for (const t of types) { const a = list?.find((x) => x.action_type === t); if (a) return Number(a.value); }
@@ -16,7 +17,8 @@ export function metaInsightRow(i: MetaInsight) {
   return { external_id: i.campaign_id, name: (i.campaign_name || `Campanha ${i.campaign_id}`).slice(0, 160), day: i.date_start, end: i.date_stop ?? i.date_start,
     spend: Math.max(0, Math.round(Number(i.spend ?? 0) * 100) / 100), reach: int(i.reach), impressions: int(i.impressions), clicks: int(i.clicks),
     conversions: purchases === null ? null : Math.round(purchases), leads: (() => { const l = pickAction(i.actions, LEAD); return l === null ? null : Math.round(l); })(),
-    revenue: revenue === null ? null : Math.round(revenue * 100) / 100 };
+    revenue: revenue === null ? null : Math.round(revenue * 100) / 100,
+    conversations: (() => { const c = pickAction(i.actions, CONVERSATION); return c === null ? null : Math.round(c); })() };
 }
 /** Janela incremental: reprocessa 3 dias antes do último dia sincronizado (atribuição muda), no máximo 37 dias na primeira vez. */
 export function metaWindow(lastDay: string | null | undefined, today: string): { since: string; until: string } {

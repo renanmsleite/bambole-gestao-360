@@ -7,6 +7,7 @@ import { toCSV } from "@/lib/csv";
 import { todayISO } from "@/lib/format";
 import { syncOrders } from "@/lib/ecommerce/server";
 import { decryptSecret, encryptSecret, encryptionKey, secretHint } from "./crypto";
+import { kommoBase, leadRow, stageRows, taskRow, type KLead, type KPipeline, type KTask } from "./kommo";
 import { HttpError, nextRetryAt, parseRetryAfter, withRetry } from "./retry";
 import { signPayload } from "./signature";
 import { missingEnv, PROVIDER_BY_ID, type ProviderId } from "./catalog";
@@ -205,6 +206,11 @@ export async function verify(a: Admin, org: string, provider: ProviderId): Promi
         const { data } = await a.from("ecommerce_connections").select("status, store_host").eq("org_id", org).maybeSingle();
         return data?.status === "conectado" ? { ok: true, label: data.store_host ?? "Tray" } : { ok: false, error: "A loja Tray não está conectada. Conecte em E-commerce › Integrações." };
       }
+      case "kommo": {
+        const k = await kommoClient(a, org, cfg);
+        const acc = await k.get<{ name?: string; subdomain?: string }>("/api/v4/account");
+        return { ok: true, label: acc?.name ? `${acc.name} (${acc.subdomain ?? ""}.kommo.com)` : k.base.replace("https://", "") };
+      }
       case "n8n": {
         const key = await getSecret(a, org, provider, "api_key");
         if (key && cfg.base_url) {
@@ -237,6 +243,7 @@ export async function sync(a: Admin, org: string, provider: ProviderId, trigger:
       case "instagram": ({ stats, next } = await syncInstagram(a, org, cursor)); break;
       case "google_calendar": ({ stats, next } = await syncCalendar(a, org, cfg, cursor, c.connected_by)); break;
       case "canva": ({ stats } = await syncCanva(a, org)); break;
+      case "kommo": ({ stats, next } = await syncKommo(a, org, cfg, cursor)); break;
       case "ecommerce": {
         const r = await syncOrders(org, userId);
         if (!r.ok) throw new Error(r.error);
@@ -279,13 +286,69 @@ async function syncMetaAds(a: Admin, org: string, cfg: Record<string, unknown>, 
     if (data) { byExt.set(r.external_id, data.id); created++; }
   }
   const upserts = rows.map((r) => ({ org_id: org, ad_campaign_id: byExt.get(r.external_id)!, period_start: r.day, period_end: r.end, spend: r.spend, reach: r.reach, impressions: r.impressions,
-    clicks: r.clicks, leads: r.leads, conversions: r.conversions, revenue: r.revenue, notes: "Meta Ads (sincronizado)" })).filter((r) => r.ad_campaign_id);
+    clicks: r.clicks, leads: r.leads, conversions: r.conversions, revenue: r.revenue, conversations: r.conversations, notes: "Meta Ads (sincronizado)" })).filter((r) => r.ad_campaign_id);
   for (let i = 0; i < upserts.length; i += 500) {
     const { error } = await a.from("ad_results").upsert(upserts.slice(i, i + 500), { onConflict: "ad_campaign_id,period_start,period_end" });
     if (error) throw new Error(error.message);
   }
   const lastDay = rows.reduce((m, r) => (r.day > m ? r.day : m), (cursor.last_day as string) ?? "");
   return { stats: { periodo: `${w.since} a ${w.until}`, linhas: rows.length, campanhas_novas: created }, next: { last_day: lastDay || w.until } };
+}
+
+// ---------------------------------------------------------------- Kommo (somente leitura)
+async function kommoClient(a: Admin, org: string, cfg: Record<string, unknown>) {
+  const base = kommoBase(String(cfg.subdomain ?? ""));
+  if (!base) throw new Error("Informe o endereço da conta Kommo (ex.: bambole.kommo.com) e salve as configurações.");
+  const tok = await getSecret(a, org, "kommo", "access_token");
+  if (!tok) throw new HttpError(401, "Informe o token de longa duração do Kommo.");
+  const get = <T>(path: string) => api<T | null>(`${base}${path}`, { headers: { authorization: `Bearer ${tok}`, accept: "application/json" } });
+  return { base, get };
+}
+
+type KPage<K extends string, T> = { _embedded?: Record<K, T[]>; _links?: { next?: { href?: string } } } | null;
+async function kommoAll<K extends string, T>(get: (p: string) => Promise<KPage<K, T>>, path: string, key: K, maxPages = 40): Promise<T[]> {
+  const out: T[] = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const r = await get(`${path}${path.includes("?") ? "&" : "?"}limit=250&page=${page}`);
+    const items = r?._embedded?.[key] ?? [];
+    out.push(...items);
+    if (!r?._links?.next?.href || items.length < 250) break;
+  }
+  return out;
+}
+
+async function syncKommo(a: Admin, org: string, cfg: Record<string, unknown>, cursor: Record<string, unknown>) {
+  const { get } = await kommoClient(a, org, cfg);
+  const g = <T>(p: string) => get<T>(p) as Promise<T>;
+  const users = new Map((await kommoAll<"users", { id: number; name: string }>(g, "/api/v4/users", "users", 4)).map((u) => [u.id, u.name]));
+  const pipelines = (await g<KPage<"pipelines", KPipeline>>("/api/v4/leads/pipelines"))?._embedded?.pipelines ?? [];
+  const stages = stageRows(org, pipelines);
+  if (stages.length) {
+    await a.from("kommo_stages").delete().eq("org_id", org).not("status_id", "in", `(${stages.map((s) => s.status_id).join(",")})`);
+    const { error } = await a.from("kommo_stages").upsert(stages, { onConflict: "org_id,status_id" });
+    if (error) throw new Error(error.message);
+  }
+
+  const startedAt = Math.floor(Date.now() / 1000);
+  const from = typeof cursor.leads_from === "number" ? cursor.leads_from - 300 : startedAt - 120 * 86400;
+  const leads = await kommoAll<"leads", KLead>(g, `/api/v4/leads?filter[updated_at][from]=${from}&order[updated_at]=asc`, "leads");
+  const live = leads.filter((l) => !l.is_deleted).map((l) => leadRow(org, l, users));
+  for (let i = 0; i < live.length; i += 500) {
+    const { error } = await a.from("kommo_leads").upsert(live.slice(i, i + 500), { onConflict: "org_id,lead_id" });
+    if (error) throw new Error(error.message);
+  }
+  const deleted = leads.filter((l) => l.is_deleted).map((l) => l.id);
+  if (deleted.length) await a.from("kommo_leads").delete().eq("org_id", org).in("lead_id", deleted);
+
+  const tasks = (await kommoAll<"tasks", KTask>(g, "/api/v4/tasks?filter[is_completed]=0", "tasks", 20)).filter((t) => !t.is_completed).map((t) => taskRow(org, t, users));
+  const syncMark = new Date().toISOString();
+  for (let i = 0; i < tasks.length; i += 500) {
+    const { error } = await a.from("kommo_tasks").upsert(tasks.slice(i, i + 500).map((t) => ({ ...t, synced_at: syncMark })), { onConflict: "org_id,task_id" });
+    if (error) throw new Error(error.message);
+  }
+  await a.from("kommo_tasks").delete().eq("org_id", org).lt("synced_at", syncMark); // concluídas ou apagadas no Kommo
+
+  return { stats: { etapas: stages.length, leads_atualizados: live.length, tarefas_abertas: tasks.length }, next: { leads_from: startedAt } };
 }
 
 async function syncInstagram(a: Admin, org: string, cursor: Record<string, unknown>) {
@@ -484,7 +547,7 @@ export async function runDueSyncs(a: Admin) {
   const { data } = await a.from("integration_connections").select("org_id, provider, status, next_retry_at, auto_sync").eq("auto_sync", true).in("status", ["conectada", "erro"]);
   const out: Record<string, unknown>[] = [];
   for (const c of data ?? []) {
-    if (!["meta_ads", "instagram", "google_calendar", "canva"].includes(c.provider)) continue; // a Tray tem rotina própria no cron
+    if (!["meta_ads", "instagram", "google_calendar", "canva", "kommo"].includes(c.provider)) continue; // a Tray tem rotina própria no cron
     if (c.status === "erro" && (!c.next_retry_at || c.next_retry_at > now)) continue; // sem nova tentativa programada: aguarda ação manual
     const r = await sync(a, c.org_id, c.provider as ProviderId, c.status === "erro" ? "retentativa" : "agendada", null);
     out.push({ org: c.org_id, integracao: c.provider, ok: r.ok, ...(r.ok ? r.stats : { erro: r.error }) });

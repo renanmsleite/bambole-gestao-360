@@ -111,8 +111,8 @@ describe("liquidações de cartão", () => {
 });
 
 describe("catálogo", () => {
-  it("cobre as 13 integrações pedidas, cada uma com finalidade, limitações e modos", () => {
-    expect(PROVIDERS.map((p) => p.id).sort()).toEqual(["adquirentes", "bancos", "canva", "claude", "ecommerce", "erp", "google_calendar", "google_drive", "imagens", "instagram", "meta_ads", "n8n", "whatsapp"]);
+  it("cobre as 14 integrações pedidas, cada uma com finalidade, limitações e modos", () => {
+    expect(PROVIDERS.map((p) => p.id).sort()).toEqual(["adquirentes", "bancos", "canva", "claude", "ecommerce", "erp", "google_calendar", "google_drive", "imagens", "instagram", "kommo", "meta_ads", "n8n", "whatsapp"]);
     for (const p of PROVIDERS) { expect(p.purpose.length).toBeGreaterThan(20); expect(p.limitations.length).toBeGreaterThan(0); expect(p.modes.length).toBeGreaterThan(0); }
     expect(missingEnv(PROVIDER_BY_ID.google_drive, {})).toEqual(["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"]);
     expect(missingEnv(PROVIDER_BY_ID.google_drive, { GOOGLE_CLIENT_ID: "a", GOOGLE_CLIENT_SECRET: "b" })).toEqual([]);

@@ -32,6 +32,8 @@ Plataforma de gestão da Bambolê, loja de moda infantil.
    - **Redirect URLs:** adicione `SUA_URL/auth/callback`
 4. Em *Authentication › Emails*, configure um SMTP próprio (Resend, Brevo, SES…). O SMTP padrão do Supabase tem limite baixo de envios e **os convites de usuários dependem dele**.
 
+> **Atualização v0.23.0:** rode `supabase/migrations/20261220003100_cockpit_kommo.sql` (só acrescenta tabelas e uma coluna). O menu virou o cockpit diário (Hoje, WhatsApp/Kommo, Conteúdo, Tráfego, Estoque crítico); os demais módulos estão em Configurações › Arquivo. Para o WhatsApp/Kommo, conecte o Kommo em Configurações › Integrações (guia em `docs/INTEGRACOES.md`).
+>
 > **Atualização v0.22.0:** rode `supabase/migrations/20261219003000_api_keys.sql`. Nova aba Configurações › IAs e API para conectar Claude, ChatGPT, Muse e n8n por API. Exige `SUPABASE_SERVICE_ROLE_KEY` e `INTEGRATIONS_ENCRYPTION_KEY` (já usadas pelas integrações) e o login por e-mail e senha ativo no Supabase. Guia: `docs/API_IA.md`.
 >
 > **Atualização v0.20.0:** rode `supabase/migrations/20261205002900_influencer_barter_import.sql`.

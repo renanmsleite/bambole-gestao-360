@@ -4,7 +4,7 @@
  */
 import {
   LayoutDashboard, Wallet, ShoppingBag, Megaphone, Users, MessageCircle, Package, Truck, Globe,
-  UserCog, CalendarCheck, Library, Lock, Sparkles, ChartColumn, Settings, Star, type LucideIcon,
+  UserCog, CalendarCheck, Library, Lock, Sparkles, ChartColumn, Settings, Star, Sun, Clapperboard, TrendingUp, PackageX, type LucideIcon,
 } from "lucide-react";
 
 export type ModuleStatus = "ativo" | "parcial" | "planejado";
@@ -69,3 +69,42 @@ export const MODULES: AppModule[] = [
 export function moduleBySlug(slug: string) {
   return MODULES.find((m) => m.slug === slug);
 }
+
+// ---------------------------------------------------------------------------
+// Navegação principal (cockpit diário). O operacional (produto, estoque, pedido e
+// financeiro) mora no ERP Tray; o atendimento no Kommo; a grade de posts na mLabs.
+// Os demais módulos continuam existindo (rotas, dados, API) e ficam em
+// Configurações → Arquivo e na busca (Ctrl+K).
+// ---------------------------------------------------------------------------
+export interface NavItem { slug: string; href: string; label: string; icon: LucideIcon; anyOf: string[] }
+
+export const COCKPIT_NAV: NavItem[] = [
+  { slug: "hoje", href: "/", label: "Hoje", icon: Sun, anyOf: ["central"] },
+  { slug: "atendimento", href: "/atendimento", label: "WhatsApp/Kommo", icon: MessageCircle, anyOf: ["whatsapp", "crm"] },
+  { slug: "conteudo", href: "/conteudo", label: "Conteúdo", icon: Clapperboard, anyOf: ["marketing"] },
+  { slug: "trafego", href: "/trafego", label: "Tráfego", icon: TrendingUp, anyOf: ["marketing"] },
+  { slug: "estoque-critico", href: "/estoque-critico", label: "Estoque crítico", icon: PackageX, anyOf: ["estoque"] },
+];
+export const SETTINGS_NAV: NavItem = { slug: "configuracoes", href: "/configuracoes", label: "Configurações", icon: Settings,
+  anyOf: ["configuracoes", "configuracoes.metas", "configuracoes.usuarios", "configuracoes.auditoria", "integracoes"] };
+
+/** Telas internas que saíram das abas dos módulos (continuam acessíveis pelo endereço e pelo Arquivo). */
+export const HIDDEN_SCREENS: { href: string; label: string; module: string; permission: string; why: string }[] = [
+  { href: "/marketing/concorrencia", label: "Concorrentes detalhados", module: "Marketing Studio", permission: "marketing", why: "Pouco uso no dia a dia" },
+  { href: "/marketing/identidade", label: "Diretrizes de marca e identidade visual", module: "Marketing Studio", permission: "marketing", why: "Referência, não rotina" },
+  { href: "/agenda/anotacoes", label: "Notas soltas (anotações)", module: "Agenda e Tarefas", permission: "agenda", why: "Tarefas cobrem o dia a dia" },
+  { href: "/clientes/segmentos", label: "Segmentos e RFM", module: "Clientes e CRM", permission: "crm", why: "Duplica segmentos do Kommo" },
+  { href: "/whatsapp/templates", label: "Modelos (templates) de WhatsApp", module: "WhatsApp", permission: "whatsapp", why: "Duplica o Kommo" },
+  { href: "/whatsapp/respostas", label: "Respostas e etiquetas de WhatsApp", module: "WhatsApp", permission: "whatsapp", why: "Duplica o Kommo" },
+  { href: "/configuracoes/integracoes/instagram", label: "Métricas diárias do Instagram", module: "Integrações", permission: "integracoes", why: "O que importa está em Conteúdo → O que performou" },
+];
+
+/** Por que cada módulo saiu do menu principal (mostrado em Configurações → Arquivo). */
+export const ARCHIVE_REASON: Record<string, string> = {
+  central: "Substituída pela tela Hoje",
+  financeiro: "Mora no ERP Tray", comercial: "Pedidos e vendas moram no ERP Tray", estoque: "Catálogo e estoque moram na Tray (exceções em Estoque crítico)",
+  compras: "Mora no ERP Tray", ecommerce: "Produtos e pedidos moram na Tray", whatsapp: "Atendimento mora no Kommo (resumo em WhatsApp/Kommo)",
+  relatorios: "Ainda não construído", marketing: "Ferramentas de criação (resumo em Conteúdo e Tráfego)", influencers: "Apoio de marketing",
+  clientes: "Apoio de CRM (o funil mora no Kommo)", agenda: "Tarefas de hoje aparecem na tela Hoje", equipe: "Apoio", biblioteca: "Apoio",
+  socios: "Área restrita dos proprietários", inteligencia: "Assistente e relatórios de IA",
+};
