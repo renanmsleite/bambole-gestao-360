@@ -1,7 +1,9 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { toNumber } from "@/lib/format";
+import { formatBRL, formatDate, toNumber } from "@/lib/format";
 import { average, buildBalance, isRecurring, monthDays, shiftMonth, type BalanceMonth, type BalanceRow, type CostSource } from "@/lib/finance/store";
+import { supplierNavItems } from "@/lib/suppliers";
 
 const check = <T,>(r: { data: T | null; error: { message: string } | null }): T => { if (r.error) throw new Error(r.error.message); return r.data as T; };
 
@@ -104,4 +106,30 @@ export async function recentAverages(org: string, unit: string | null, ym: strin
   const ids = new Set(costSources(groups).filter((x) => isRecurring(x.dre)).flatMap((x) => x.category_ids));
   return { months, sales: average(closed.map((m) => m.net)),
     recurring: average(months.map((m) => cells.filter((c) => c.month === m && ids.has(c.category_id)).reduce((a, c) => a + c.paid, 0))) ?? 0 };
+}
+
+/** Fornecedores do menu, com a cor de cada um (uma consulta por página, mesmo usada em vários lugares). */
+export const supplierNav = cache(async (org: string) => {
+  const db = await createClient();
+  return supplierNavItems(check(await db.from("suppliers").select("id, name, active").eq("org_id", org).order("created_at").order("id")));
+});
+
+export interface SupplierDocument { id: string; file_name: string; category: string | null; storage_path: string; created_at: string; entry: string | null }
+/** Notas, boletos e comprovantes do fornecedor e dos lançamentos dele, do mais recente ao mais antigo. */
+export async function supplierDocuments(org: string, supplier: string, entries: { id: string; label: string }[]): Promise<SupplierDocument[]> {
+  const db = await createClient(), of = new Map(entries.map((e) => [e.id, e.label]));
+  const find = (type: string, ids: string[]) => db.from("attachments").select("id, entity_id, file_name, category, storage_path, created_at")
+    .eq("org_id", org).eq("entity_type", type).in("entity_id", ids);
+  const ids = [...of.keys()], parts = Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, i * 100 + 100));
+  const all = (await Promise.all([find("supplier", [supplier]), ...parts.map((x) => find("financial_entry", x))])).flatMap((r) => check(r));
+  return all.map(({ entity_id, ...d }) => ({ ...d, entry: of.get(entity_id) ?? null })).sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+/** Lançamentos do fornecedor, para ligar um documento a um deles: em aberto primeiro. */
+export async function supplierBills(org: string, supplier: string): Promise<{ id: string; label: string }[]> {
+  const db = await createClient();
+  const rows = check(await db.from("financial_entries").select("id, description, amount, due_date, status").eq("org_id", org).eq("supplier_id", supplier)
+    .eq("kind", "pagar").order("due_date", { ascending: false }).limit(1000));
+  const open = (s: string) => Number(s === "pendente" || s === "parcial");
+  return [...rows].sort((a, b) => open(b.status) - open(a.status)).map((r) => ({ id: r.id, label: `${formatDate(r.due_date)}, ${formatBRL(r.amount)}, ${r.description}` }));
 }

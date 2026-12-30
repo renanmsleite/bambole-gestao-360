@@ -3,9 +3,10 @@ import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { can } from "@/lib/permissions";
 import { formatBRL, formatDate, formatMonthLabel, formatPercent, todayISO } from "@/lib/format";
+import { SupplierIcon } from "@/components/supplier-icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { monthDays, shiftMonth } from "@/lib/finance/store";
-import { defaultPurchaseLine, supplierMonths, supplierTotals } from "@/modules/loja/queries";
+import { defaultPurchaseLine, supplierMonths, supplierNav, supplierTotals } from "@/modules/loja/queries";
 import { Money, PageHeader } from "@/modules/loja/ui/bits";
 import { NewBillButton, SupplierButton } from "@/modules/loja/ui/controls";
 import { Stat } from "@/modules/cockpit/blocks";
@@ -16,8 +17,9 @@ export default async function SuppliersPage() {
   const s = await getSession();
   if (!can(s.permissions, "financeiro")) return <EmptyState title="Sem acesso ao financeiro" />;
   const today = todayISO(), ym = today.slice(0, 7), first = shiftMonth(ym, -11), end = shiftMonth(ym, 11);
-  const [cells, all, line] = await Promise.all([supplierMonths(s.org.id, s.unitId, `${first}-01`, monthDays(end).at(-1)!),
-    supplierTotals(s.org.id, s.unitId, today), defaultPurchaseLine(s.org.id)]);
+  const [cells, all, line, nav] = await Promise.all([supplierMonths(s.org.id, s.unitId, `${first}-01`, monthDays(end).at(-1)!),
+    supplierTotals(s.org.id, s.unitId, today), defaultPurchaseLine(s.org.id), supplierNav(s.org.id)]);
+  const tone = new Map(nav.map((x) => [x.id, x.tone]));
   const list = all.filter((x) => x.active || x.open_count > 0 || x.paid > 0);
   const t = list.reduce((a, x) => ({ paid: a.paid + x.paid, overdue: a.overdue + x.overdue, upcoming: a.upcoming + x.upcoming }), { paid: 0, overdue: 0, upcoming: 0 });
   const open = cells.filter((c) => c.open > 0), openMonths = [...new Set(open.map((c) => c.month))].sort();
@@ -54,8 +56,8 @@ export default async function SuppliersPage() {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {ranked.map((x) => (
             <Link key={x.id} href={`/fornecedores/${x.id}`} className="rounded-lg border border-border bg-surface p-4 transition-colors hover:border-border-strong">
-              <h2 className="font-semibold">{x.name}</h2>
-              <p className="mt-0.5 text-[12px] text-muted">{x.next_due ? `Próximo: ${formatDate(x.next_due)}, ${formatBRL(x.next_amount)}` : x.overdue ? "Sem próximos vencimentos" : "Nenhum boleto em aberto"}</p>
+              <h2 className="flex items-center gap-2.5 font-semibold"><SupplierIcon name={x.name} tone={tone.get(x.id) ?? 0} className="size-9 text-[13px]" />{x.name}</h2>
+              <p className="mt-2 text-[12px] text-muted">{x.next_due ? `Próximo: ${formatDate(x.next_due)}, ${formatBRL(x.next_amount)}` : x.overdue ? "Sem próximos vencimentos" : "Nenhum boleto em aberto"}</p>
               <dl className="mt-3 grid gap-1 text-[13px]">
                 <div className="flex justify-between"><dt className="text-muted">A vencer</dt><dd><Money v={x.upcoming} className="font-medium" /></dd></div>
                 <div className="flex justify-between"><dt className="text-muted">Vencido</dt><dd><Money v={x.overdue} className={x.overdue ? "font-medium text-danger" : ""} /></dd></div>

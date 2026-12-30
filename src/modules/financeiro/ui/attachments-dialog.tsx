@@ -18,7 +18,7 @@ export const MEDIA_TYPES = ["image/svg+xml", "image/gif", "font/ttf", "font/otf"
 export function AttachmentsDialog({ orgId, entryId, canEdit, entityType = "financial_entry", categories, extraTypes = [], maxMb = 10, onChange }: {
   orgId: string; entryId: string; canEdit: boolean; entityType?: EntityType; categories?: [string, string][]; extraTypes?: string[]; maxMb?: number; onChange?: () => void;
 }) {
-  const cats: [string, string][] = categories ?? [["documento", "Documento (boleto, NF)"], ["comprovante", "Comprovante"]];
+  const cats: [string, string][] = categories ?? [["boleto", "Boleto"], ["nota_fiscal", "Nota fiscal"], ["comprovante", "Comprovante"], ["documento", "Outro documento"]];
   const [items, setItems] = React.useState<Awaited<ReturnType<typeof listAttachmentsFor>> | null>(null);
   const [category, setCategory] = React.useState<string>(cats[0]![0]);
   const [busy, setBusy] = React.useState(false);

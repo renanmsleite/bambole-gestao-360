@@ -11,6 +11,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - **Fornecedores:** parcelas em aberto por mês e parte de cada um nas compras.
 - **Conferência** (`/conferencia`): total de planilha lançado como conta, duplicados e saídas sem conta. Só muda algo com confirmação.
 
+### Adicionado (fornecedores)
+- **Um ícone por fornecedor no menu**, abaixo de Fornecedores (a lista pode ser recolhida).
+- **Página do fornecedor completa**: o que venceu, o que vai vencer, o que já foi pago, resumo mês a mês, todos os lançamentos e envio de notas fiscais, boletos e comprovantes, ligados ou não a um lançamento.
+
 ### Corrigido
 - Total do mês lançado num único dia não vira mais "1 dia trabalhado" nem média por dia.
 

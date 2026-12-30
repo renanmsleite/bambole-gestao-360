@@ -71,7 +71,7 @@ export function EntryEditor({ kind, entry, defaults, onDone }: { kind: "pagar" |
     if (!res.ok) { setBusy(false); setErrors(res.fieldErrors ?? {}); toast.error(res.error); return; }
     // Boleto escolhido no cadastro: anexa ao lançamento recém-criado
     const id = !isEdit && "data" in res ? (res.data as { ids: string[] } | undefined)?.ids[0] : undefined;
-    const sent = id && installments === 1 ? await Promise.all(files.map((x) => uploadAttachment(options!.orgId, "financial_entry", id, x, "documento"))) : [];
+    const sent = id && installments === 1 ? await Promise.all(files.map((x) => uploadAttachment(options!.orgId, "financial_entry", id, x, kind === "pagar" ? "boleto" : "documento"))) : [];
     setBusy(false);
     if (sent.some((r) => !r.ok)) toast.error("A conta foi salva, mas o arquivo não foi enviado. Anexe de novo pela ação “Anexos”.");
     else toast.success(files.length && sent.length ? "Conta salva com o boleto anexado." : res.message);

@@ -38,7 +38,7 @@ export function Header({ ctx }: { ctx: ShellContext }) {
       <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
         <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Abrir menu"><Menu /></Button>
         <DialogContent title="Menu" side="right" className="left-0 right-auto max-w-[280px] border-r">
-          <div className="p-4"><div className="mb-5 flex justify-center"><BrandLockup /></div><div className="mb-5"><StoreCard ctx={ctx} /></div><NavList permissions={ctx.permissions} onNavigate={() => setMobileOpen(false)} /></div>
+          <div className="p-4"><div className="mb-5 flex justify-center"><BrandLockup /></div><div className="mb-5"><StoreCard ctx={ctx} /></div><NavList permissions={ctx.permissions} suppliers={ctx.suppliers} onNavigate={() => setMobileOpen(false)} /></div>
         </DialogContent>
       </Dialog>
 
