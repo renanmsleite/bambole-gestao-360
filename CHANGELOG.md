@@ -11,6 +11,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - **Fornecedores:** parcelas em aberto por mês e parte de cada um nas compras.
 - **Conferência** (`/conferencia`): total de planilha lançado como conta, duplicados e saídas sem conta. Só muda algo com confirmação.
 
+### Alterado (visão geral)
+- O cartão "Vence em 7 dias" virou **"A vencer em (mês)"**: total das contas a vencer no mês escolhido, com o do mês seguinte quando não há nada.
+
 ### Adicionado (usuários)
 - **Criar login** em Configurações › Usuários gera uma senha provisória na hora, com troca obrigatória no primeiro acesso. Substitui o convite por e-mail, cujo link não abria a sessão.
 

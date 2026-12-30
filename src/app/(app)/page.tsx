@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { parseEntryFilters, queryEntries } from "@/modules/financeiro/queries";
 import { balanceMonths, financeChecks, salesOfMonth } from "@/modules/loja/queries";
-import { addDays, monthDays, monthParam } from "@/lib/finance/store";
+import { addDays, monthDays, monthParam, shiftMonth } from "@/lib/finance/store";
 import { SalesEvolutionChart } from "@/modules/financeiro/ui/charts";
 import { MonthNav } from "@/modules/loja/ui/bits";
 import { BillAlerts } from "@/modules/loja/ui/alerts";
@@ -51,11 +51,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   if (!can(P, "financeiro")) return <EmptyState title="Sem acesso ao financeiro" description="Peça a um proprietário para liberar o acesso em Configurações › Permissões." />;
   const { mes } = await searchParams, today = todayISO(), current = today.slice(0, 7), asked = mes ? monthParam(mes, today) : null, base = Number((asked ?? current).slice(0, 4));
   const f = parseEntryFilters("pagar", {}), q = (de: string | null, ate: string) => queryEntries(s.org.id, s.unitId, { ...f, ...(de ? { de } : {}), ate });
+  // Contas do mês escolhido (sem escolher, o mês atual): do atual, só de hoje em diante; as vencidas aparecem à parte
+  const billYm = asked ?? current, billFrom = billYm === current ? today : `${billYm}-01`, billTo = monthDays(billYm).at(-1)!, after = shiftMonth(billYm, 1);
   const db = await createClient();
-  const [months, sales, late, now, week, checks, goals] = await Promise.all([
+  const [months, sales, late, now, week, checks, goals, bills, next] = await Promise.all([
     balanceMonths(s.org.id, s.unitId, [base - 2, base - 1, base]), salesOfMonth(s.org.id, s.unitId, current),
     q(null, addDays(today, -1)), q(today, today), q(addDays(today, 1), addDays(today, 7)), financeChecks(s.org.id),
-    db.from("sales_goals").select("month, amount, unit_id").eq("org_id", s.org.id),
+    db.from("sales_goals").select("month, amount, unit_id").eq("org_id", s.org.id), q(billFrom, billTo), q(`${after}-01`, monthDays(after).at(-1)!),
   ]);
   // Sem pedir um mês, mostra o mais recente que já tem vendas
   const ym = asked ?? months.filter((x) => x.month <= current && x.hasSales).at(-1)?.month ?? current;
@@ -67,7 +69,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const goalOf = (month: string) => { const g = (goals.data ?? []).filter((x) => String(x.month).startsWith(month)); return toNumber((g.find((x) => x.unit_id === s.unitId) ?? g.find((x) => !x.unit_id))?.amount ?? 0); };
   const goalYm = goalOf(ym) || asked ? ym : current, goal = goalOf(goalYm), goalMonth = months.find((x) => x.month === goalYm)!, reached = goal && goalMonth.hasSales ? goalMonth.net / goal : null;
   const year = months.filter((x) => x.month.startsWith(ym.slice(0, 4)) && x.month <= ym && x.hasSales), yearResult = year.reduce((a, x) => a + x.result!, 0);
-  const rows = [...late.rows, ...now.rows, ...week.rows], total = late.count + now.count + week.count, dueSum = now.totals.open + week.totals.open, dueN = now.count + week.count;
+  const rows = [...late.rows, ...now.rows, ...week.rows], total = late.count + now.count + week.count, dueSum = now.totals.open + week.totals.open;
   const filled = new Set(sales.map((x) => x.day)), first = sales[0]?.day, missing = first ? monthDays(current).filter((d) => d > first && d < today && !filled.has(d)) : [];
   const attention = [
     late.count > 0 && <Attention key="v" icon={CircleAlert} tone="rose" title={n(late.count, "conta vencida", "contas vencidas")} detail={formatBRL(late.totals.open)} href="/contas/lancamentos?status=vencida" />,
@@ -101,7 +103,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <Kpi icon={ArrowUpRight} tone="rose" label="Saiu" value={m.paid ? formatBRL(m.paid) : null} better="down" delta={m.paid ? vs(m.paid, prev?.paid) : null} hint={m.open ? `Falta pagar ${formatBRL(m.open)}` : closed && prev?.paid ? versus! : "Contas pagas"} href={`/contas?mes=${ym}`} />
         <Kpi icon={ChartColumn} tone="mustard" label={res !== null && res < 0 ? "Prejuízo" : "Lucro"} value={res === null ? null : formatBRL(Math.abs(res))} valueClass={res !== null && res < 0 ? "text-danger" : "text-success"}
           hint={res === null ? "Depende das vendas" : m.net + m.other_in ? `${formatPercent(res / (m.net + m.other_in))} do que entrou` : ""} href="/resultado" />
-        <Kpi icon={CalendarClock} tone="butter" label="Vence em 7 dias" value={dueN ? formatBRL(dueSum) : "Nada"} hint={late.count ? `Mais ${formatBRL(late.totals.open)} já vencidos` : dueN ? n(dueN, "conta", "contas") : "Nenhuma conta"} href={`/contas/lancamentos?ate=${addDays(today, 7)}`} />
+        <Kpi icon={CalendarClock} tone="butter" label={`${billYm < current ? "Em aberto de" : "A vencer em"} ${lower(billYm).split(" ")[0]}`} value={bills.count ? formatBRL(bills.totals.open) : "Nada"}
+          hint={billYm === current && late.count ? `Mais ${formatBRL(late.totals.open)} já vencidos` : bills.count ? n(bills.count, "conta", "contas") : billYm >= current && next.count ? `Em ${lower(after).split(" ")[0]}: ${formatBRL(next.totals.open)}` : "Nenhuma conta"} href={`/contas/lancamentos?de=${billFrom}&ate=${billTo}`} />
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <section className={card} aria-labelledby="pagar">
