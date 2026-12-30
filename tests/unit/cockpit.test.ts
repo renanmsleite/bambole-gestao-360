@@ -65,8 +65,8 @@ describe("estoque crítico", () => {
 });
 
 describe("navegação", () => {
-  it("menu principal: gestor financeiro + influencers + Configurações", () => {
-    expect(MAIN_NAV.map((n) => n.label)).toEqual(["Início", "Vendas do dia", "Contas da loja", "Fornecedores", "Balanço", "Influencers"]);
+  it("menu principal: ERP da loja + Configurações", () => {
+    expect(MAIN_NAV.map((n) => n.label)).toEqual(["Visão geral", "Vendas", "Contas da loja", "Fornecedores", "Resultado", "Influencers", "Tarefas"]);
     expect(SETTINGS_NAV.href).toBe("/configuracoes");
   });
   it("nenhum módulo foi removido do registro (só saiu do menu)", () => {

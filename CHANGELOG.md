@@ -2,6 +2,26 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.25.0] — 30/12/2026 — ERP financeiro: avisos no celular e resultado simples
+
+### Adicionado
+- **Avisos de boletos no celular:** todo dia por volta das 8h, contas vencidas, de hoje e dos próximos 3 dias. Cada pessoa ativa no próprio aparelho pela Visão geral (no iPhone, com o app na tela de início). Também aparece no sino.
+- **Resultado** (`/resultado`): entradas, mercadoria, despesas e lucro por mês, com a parte de cada grupo nas entradas. **Próximos meses** (`/fluxo`): contas lançadas, despesas estimadas e quanto precisa vender por dia.
+- **Vendas mês a mês** (`/vendas/meses`), comparando os mesmos meses do ano anterior.
+- **Fornecedores:** parcelas em aberto por mês e parte de cada um nas compras.
+- **Conferência** (`/conferencia`): total de planilha lançado como conta, duplicados e saídas sem conta. Só muda algo com confirmação.
+
+### Alterado
+- **Novo visual** (direção definida pelo proprietário): Montserrat, paleta da marca, logo oficial, menu em Operação e Gestão, topo com contexto, cartões e tabelas padronizados. Vale para todas as telas.
+- **Visão geral** (`/`): entradas, saídas, resultado e contas a vencer, evolução das vendas, meta do mês, o que pagar e o que precisa de atenção. Tarefas voltou ao menu; Balanço e Próximos meses ficam dentro de Resultado.
+- Balanço usa o total de vendas do mês (categoria Vendas) quando não há dia a dia. Nunca soma os dois: vale o maior.
+
+### Banco
+- `20261230003300_store_erp.sql` (funções) e `20261230003400_bill_alerts.sql` (`push_subscriptions`, `push_keys`, `bill_alerts`).
+
+### Atenção
+- Os avisos exigem `CRON_SECRET` e `INTEGRATIONS_ENCRYPTION_KEY` na Vercel. Sem `CRON_SECRET` nenhuma rotina diária roda.
+
 ## [0.24.0] — 30/12/2026 — Gestor financeiro da loja
 
 ### Alterado

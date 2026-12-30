@@ -83,3 +83,21 @@ export function TwoSeriesBars({ data, a, b, height = 220 }: {
     </ResponsiveContainer>
   );
 }
+
+/** Vendas do período em aqua, com o mesmo mês do ano anterior tracejado. Sem lançamento a linha é interrompida. */
+export function SalesEvolutionChart({ data, height = 230 }: { data: { month: string; atual: number | null; anterior: number | null }[]; height?: number }) {
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <ComposedChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+        <defs><linearGradient id="vendas" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.35} /><stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.02} /></linearGradient></defs>
+        {grid}
+        <XAxis dataKey="month" {...axis} tickFormatter={(v: string) => formatMonthLabel(v)} minTickGap={14} />
+        <YAxis {...axis} width={74} tickFormatter={formatBRLCompact} />
+        <Tooltip cursor={{ stroke: "var(--border-strong)" }} content={({ active, payload, label }) => active && payload?.length ? (
+          <Box title={formatMonthLabel(String(label), "long")} rows={payload.filter((p) => p.value !== null).map((p) => ({ label: p.dataKey === "atual" ? "Vendas" : "Um ano antes", value: formatBRL(p.value), color: p.dataKey === "atual" ? "var(--chart-1)" : "var(--chart-2)" }))} />) : null} />
+        <Area type="monotone" dataKey="atual" stroke="var(--chart-1)" strokeWidth={3} fill="url(#vendas)" connectNulls={false} dot={{ r: 3, strokeWidth: 0, fill: "var(--chart-1)" }} activeDot={{ r: 5 }} />
+        <Line type="monotone" dataKey="anterior" stroke="var(--chart-2)" strokeWidth={2} strokeDasharray="6 5" connectNulls={false} dot={{ r: 2, strokeWidth: 0, fill: "var(--chart-2)" }} />
+      </ComposedChart>
+    </ResponsiveContainer>
+  );
+}

@@ -45,3 +45,23 @@ self.addEventListener("fetch", (event) => {
   }
   // Todo o resto (páginas, ações, API, Supabase): direto da rede, sem cache.
 });
+
+// Avisos (boletos a vencer). O texto vem pronto do servidor e não fica guardado no aparelho.
+self.addEventListener("push", (event) => {
+  let m = {};
+  try { m = event.data ? event.data.json() : {}; } catch { /* mensagem vazia */ }
+  event.waitUntil(self.registration.showNotification(m.title || "Bambolê 360", {
+    body: m.body || "Abra para ver as contas a pagar.", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", tag: "contas", renotify: true, data: { url: m.url || "/" },
+  }));
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/", self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (list) => {
+    const open = list[0];
+    if (!open) return self.clients.openWindow(url.href);
+    await open.focus();
+    return open.navigate(url.href).catch(() => self.clients.openWindow(url.href));
+  }));
+});

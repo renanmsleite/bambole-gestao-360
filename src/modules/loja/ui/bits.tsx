@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { formatBRL, formatMonthLabel } from "@/lib/format";
+import { formatBRL, formatMonthLabel, formatPercent } from "@/lib/format";
 import { shiftMonth } from "@/lib/finance/store";
 import { cn } from "@/lib/utils";
 
 export function PageHeader({ title, description, aside }: { title: string; description?: string; aside?: React.ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div><h1 className="text-xl font-semibold tracking-tight">{title}</h1>{description && <p className="mt-1 text-sm text-muted">{description}</p>}</div>
+      <div><h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">{title}</h1>{description && <p className="mt-1 text-sm text-muted">{description}</p>}</div>
       {aside && <div className="flex flex-wrap items-center gap-2">{aside}</div>}
     </div>
   );
@@ -33,4 +33,10 @@ export const YearNav = ({ path, year }: { path: string; year: number }) => (
 /** Valor em reais; sem lançamento aparece "—", nunca zero. */
 export function Money({ v, className }: { v: number | null; className?: string }) {
   return <span className={cn("whitespace-nowrap tabular", !v && "text-subtle", className)}>{v ? formatBRL(v) : "—"}</span>;
+}
+
+/** Variação percentual com sinal; sem base de comparação aparece "—". */
+export function Change({ v }: { v: number | null }) {
+  if (v === null) return <span className="text-subtle">—</span>;
+  return <span className={cn("whitespace-nowrap tabular", v < 0 ? "text-danger" : "text-success")}>{v > 0 ? "+" : ""}{formatPercent(v)}</span>;
 }

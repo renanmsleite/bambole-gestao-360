@@ -11,7 +11,7 @@ export default async function AgendaLayout({ children }: { children: React.React
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div><h1 className="text-xl font-semibold tracking-tight">Agenda e Tarefas</h1>
+        <div><h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">Agenda e Tarefas</h1>
           <p className="mt-1 text-sm text-muted">Rotina, compromissos, tarefas, projetos e anotações da empresa num só lugar, com a agenda integrada ao financeiro, compras, marketing e comercial.</p></div>
         <QuickCapture />
       </div>

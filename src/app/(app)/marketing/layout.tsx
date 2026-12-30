@@ -10,7 +10,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
   return (
     <div>
       <div className="mb-4">
-        <h1 className="text-xl font-semibold tracking-tight">Bambolê Marketing Studio</h1>
+        <h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">Bambolê Marketing Studio</h1>
         <p className="mt-1 text-sm text-muted">A agência interna da Bambolê: planejamento, campanhas, criação, influenciadoras, Grupo VIP e mídia paga, ligados a vendas, estoque e caixa. Nada é publicado sem aprovação.</p>
       </div>
       <SettingsNav tabs={MARKETING_NAV.map(([href, label]) => ({ href, label }))} root="/marketing" />

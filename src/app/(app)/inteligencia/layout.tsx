@@ -18,7 +18,7 @@ export default async function IntelligenceLayout({ children }: { children: React
   ].filter((t) => t.show);
   return (
     <div>
-      <div className="mb-4"><h1 className="text-xl font-semibold tracking-tight">Inteligência Bambolê</h1>
+      <div className="mb-4"><h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">Inteligência Bambolê</h1>
         <p className="mt-1 text-sm text-muted">Conselho estratégico virtual. Consulta só os dados que o seu perfil pode ver, cita fonte e data, separa fatos de estimativas e não executa pagamentos, compras, publicações ou mensagens.</p></div>
       <SettingsNav tabs={tabs} root="/inteligencia" />
       <div className="mt-6">{children}</div>

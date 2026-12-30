@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { toNumber } from "@/lib/format";
-import { monthDays, type BalanceRow } from "@/lib/finance/store";
+import { average, buildBalance, isRecurring, monthDays, shiftMonth, type BalanceMonth, type BalanceRow, type CostSource } from "@/lib/finance/store";
 
 const check = <T,>(r: { data: T | null; error: { message: string } | null }): T => { if (r.error) throw new Error(r.error.message); return r.data as T; };
 
@@ -20,18 +20,18 @@ export async function salesOfMonth(org: string, unit: string | null, ym: string)
   return [...map.values()];
 }
 
-export interface StoreLine { id: string; name: string; active: boolean }
-export interface StoreGroup { id: string | null; name: string; lines: StoreLine[] }
+export interface StoreLine { id: string; name: string; active: boolean; dre: string }
+export interface StoreGroup { id: string | null; name: string; dre: string; lines: StoreLine[] }
 /** Grupos e linhas das contas. Categorias de saída sem grupo ficam no grupo "Outras" (id nulo). */
 export async function storeGroups(org: string): Promise<StoreGroup[]> {
   const db = await createClient();
   const [g, c] = await Promise.all([
-    db.from("financial_groups").select("id, name").eq("org_id", org).order("position").order("name"),
-    db.from("financial_categories").select("id, name, active, group_id").eq("org_id", org).eq("kind", "pagar").order("position").order("name"),
+    db.from("financial_groups").select("id, name, dre_group").eq("org_id", org).order("position").order("name"),
+    db.from("financial_categories").select("id, name, active, group_id, dre_group").eq("org_id", org).eq("kind", "pagar").order("position").order("name"),
   ]);
   const cats = check(c);
-  const pick = (id: string | null) => cats.filter((x) => x.group_id === id).map(({ id: i, name, active }) => ({ id: i, name, active }));
-  return [...check(g).map((x) => ({ id: x.id as string | null, name: x.name as string, lines: pick(x.id) })), { id: null, name: "Outras", lines: pick(null) }];
+  const pick = (id: string | null) => cats.filter((x) => x.group_id === id).map((x) => ({ id: x.id as string, name: x.name as string, active: x.active as boolean, dre: x.dre_group as string }));
+  return [...check(g).map((x) => ({ id: x.id as string | null, name: x.name as string, dre: x.dre_group as string, lines: pick(x.id) })), { id: null, name: "Outras", dre: "outros", lines: pick(null) }];
 }
 
 export interface AccountCell { category_id: string | null; month: string; paid: number; open: number }
@@ -45,7 +45,7 @@ export async function storeBalance(org: string, unit: string | null, year: numbe
   const db = await createClient();
   const rows = check(await db.rpc("get_store_balance", { p_org: org, p_unit: unit, p_year: year })) as Record<string, unknown>[];
   return rows.map((r) => ({ month: String(r.month).slice(0, 7), card_gross: toNumber(r.card_gross), card_net: toNumber(r.card_net), cash: toNumber(r.cash),
-    days_worked: toNumber(r.days_worked), days_filled: toNumber(r.days_filled), paid: toNumber(r.paid), open: toNumber(r.open) }));
+    days_worked: toNumber(r.days_worked), days_filled: toNumber(r.days_filled), paid: toNumber(r.paid), open: toNumber(r.open), monthly_net: toNumber(r.monthly_net), other_in: toNumber(r.other_in) }));
 }
 
 export interface SupplierTotal { id: string; name: string; phone: string | null; document: string | null; email: string | null; active: boolean;
@@ -67,4 +67,41 @@ export async function defaultPurchaseLine(org: string): Promise<string | undefin
   const { data } = await db.from("financial_categories").select("id").eq("org_id", org).eq("kind", "pagar").eq("dre_group", "custo_mercadoria")
     .eq("active", true).not("group_id", "is", null).order("position").limit(1);
   return data?.[0]?.id;
+}
+
+/** Meses de vários anos em sequência (a evolução de janeiro já considera dezembro do ano anterior). */
+export async function balanceMonths(org: string, unit: string | null, years: number[]): Promise<BalanceMonth[]> {
+  return (await Promise.all(years.map((y) => storeBalance(org, unit, y)))).flatMap((r) => buildBalance(r).months);
+}
+
+/** Fontes de custo do resultado: um item por grupo; o que está fora dos grupos entra pela natureza da própria conta. */
+export function costSources(groups: StoreGroup[]): CostSource[] {
+  const loose = groups.find((g) => g.id === null)?.lines ?? [];
+  return [...groups.filter((g) => g.id).map((g) => ({ name: g.name, dre: g.dre, category_ids: g.lines.map((l) => l.id) })),
+    ...loose.map((l) => ({ name: l.name, dre: l.dre, category_ids: [l.id] })), { name: "Sem conta escolhida", dre: "outros", category_ids: [null] }];
+}
+
+export interface SupplierMonth { supplier_id: string; month: string; paid: number; open: number }
+export async function supplierMonths(org: string, unit: string | null, from: string, to: string): Promise<SupplierMonth[]> {
+  const db = await createClient();
+  return (check(await db.rpc("get_supplier_months", { p_org: org, p_unit: unit, p_from: from, p_to: to })) as Record<string, unknown>[])
+    .map((r) => ({ supplier_id: r.supplier_id as string, month: String(r.month).slice(0, 7), paid: toNumber(r.paid), open: toNumber(r.open) }));
+}
+
+export interface FinanceCheck { id: string; kind: "total" | "duplicado" | "sem_conta"; description: string; category_name: string | null; supplier_name: string | null; amount: number; due_date: string; status: string; others: number }
+export async function financeChecks(org: string): Promise<FinanceCheck[]> {
+  const db = await createClient();
+  return (check(await db.rpc("get_finance_checks", { p_org: org })) as FinanceCheck[]).map((r) => ({ ...r, amount: toNumber(r.amount) }));
+}
+
+/** Médias dos últimos meses fechados com vendas e contas lançadas (até 3), base das previsões. */
+export async function recentAverages(org: string, unit: string | null, ym: string, groups: StoreGroup[]) {
+  const year = Number(ym.slice(0, 4));
+  const closed = (await balanceMonths(org, unit, [year - 1, year])).filter((m) => m.month < ym && m.hasSales && m.paid > 0).slice(-3);
+  if (!closed.length) return { months: [] as string[], sales: null, recurring: 0 };
+  const months = closed.map((m) => m.month);
+  const cells = await storeAccounts(org, unit, `${months[0]}-01`, monthDays(shiftMonth(ym, -1)).at(-1)!);
+  const ids = new Set(costSources(groups).filter((x) => isRecurring(x.dre)).flatMap((x) => x.category_ids));
+  return { months, sales: average(closed.map((m) => m.net)),
+    recurring: average(months.map((m) => cells.filter((c) => c.month === m && ids.has(c.category_id)).reduce((a, c) => a + c.paid, 0))) ?? 0 };
 }

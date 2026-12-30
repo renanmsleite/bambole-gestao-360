@@ -9,7 +9,7 @@ export function SignUpForm() {
   const [state, action] = useActionState(signUp, null);
   return (
     <div>
-      <h1 className="text-xl font-semibold tracking-tight">Criar conta</h1>
+      <h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">Criar conta</h1>
       <p className="mt-1 text-sm text-muted">Use para o primeiro acesso do proprietário. Colaboradores entram por convite.</p>
       <form action={action} className="mt-8 grid gap-4" noValidate>
         <Field label="Nome completo" htmlFor="full_name" error={fieldError(state, "full_name")}>

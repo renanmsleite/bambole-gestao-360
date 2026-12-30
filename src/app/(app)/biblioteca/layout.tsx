@@ -9,7 +9,7 @@ export default async function LibraryLayout({ children }: { children: React.Reac
   if (!can(s.permissions, "biblioteca")) return <EmptyState title="Sem acesso à Biblioteca" description="Peça a um proprietário para liberar o acesso em Configurações › Permissões." />;
   return (
     <div>
-      <div className="mb-4"><h1 className="text-xl font-semibold tracking-tight">Biblioteca Bambolê</h1>
+      <div className="mb-4"><h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">Biblioteca Bambolê</h1>
         <p className="mt-1 text-sm text-muted">Logos, identidade visual, fotos, artes, vídeos, roteiros, copys, catálogos, contratos, notas fiscais, embalagens, etiquetas, manuais e treinamentos — com versões, permissões e histórico.</p></div>
       <SettingsNav tabs={LIB_NAV.map(([href, label]) => ({ href, label }))} root="/biblioteca" />
       <div className="mt-6">{children}</div>

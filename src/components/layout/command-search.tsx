@@ -44,10 +44,10 @@ export function CommandSearch({ permissions }: { permissions: PermissionMap }) {
   return (
     <>
       <button onClick={() => setOpen(true)}
-        className="flex h-9 w-9 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-[13px] text-subtle hover:border-border-strong sm:w-64 md:w-80"
+        className="flex h-9 w-9 items-center gap-2 rounded-md border border-border bg-background px-2.5 text-[13px] text-subtle hover:border-border-strong md:w-56"
         aria-label="Busca global">
         <Search className="size-4 shrink-0" />
-        <span className="hidden sm:inline">Buscar na Bambolê…</span>
+        <span className="hidden md:inline">Buscar…</span>
         <kbd className="ml-auto hidden rounded border border-border px-1.5 font-mono text-[10px] md:inline">Ctrl K</kbd>
       </button>
       <D.Root open={open} onOpenChange={setOpen}>

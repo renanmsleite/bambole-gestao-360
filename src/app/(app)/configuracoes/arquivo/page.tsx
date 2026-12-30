@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { can } from "@/lib/permissions";
-import { ARCHIVE_REASON, HIDDEN_SCREENS, MODULES } from "@/lib/modules";
+import { ARCHIVE_REASON, HIDDEN_SCREENS, MODULES, MAIN_NAV } from "@/lib/modules";
 
 export const metadata: Metadata = { title: "Arquivo" };
 
@@ -10,11 +10,11 @@ export const metadata: Metadata = { title: "Arquivo" };
 export default async function ArquivoPage() {
   const s = await getSession();
   const p = s.permissions;
-  const modules = MODULES.filter((m) => m.slug !== "configuracoes" && m.slug !== "influencers" && can(p, m.permission));
+  const modules = MODULES.filter((m) => m.slug !== "configuracoes" && !MAIN_NAV.some((n) => n.slug === m.slug) && can(p, m.permission));
   const screens = HIDDEN_SCREENS.filter((h) => can(p, h.permission));
   return (
     <div className="max-w-3xl space-y-6">
-      <p className="text-[13px] text-muted">O menu principal ficou só com o gestor financeiro e as influencers. Estes módulos e telas saíram do menu, mas <b>nada foi apagado</b>: os dados continuam no banco, as integrações e a API para IAs seguem funcionando, e tudo abre por aqui, pelo endereço ou pela busca (Ctrl+K).</p>
+      <p className="text-[13px] text-muted">O menu principal ficou só com o ERP da loja. Estes módulos e telas saíram do menu, mas <b>nada foi apagado</b>: os dados continuam no banco, as integrações e a API para IAs seguem funcionando, e tudo abre por aqui, pelo endereço ou pela busca (Ctrl+K).</p>
       <section>
         <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-subtle">Módulos</h2>
         <ul className="divide-y divide-border rounded-lg border border-border bg-surface">

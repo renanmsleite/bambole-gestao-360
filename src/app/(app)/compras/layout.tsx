@@ -16,7 +16,7 @@ export default async function PurchasingLayout({ children }: { children: React.R
   return (
     <div>
       <div className="mb-4">
-        <h1 className="text-xl font-semibold tracking-tight">Compras e Fornecedores</h1>
+        <h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">Compras e Fornecedores</h1>
         <p className="mt-1 text-sm text-muted">Fornecedores, pedidos, coleções e orçamento, integrados ao financeiro. Nenhum pedido é aprovado e nenhum pagamento é feito automaticamente.</p>
       </div>
       <SettingsNav tabs={NAV.map(([href, label]) => ({ href, label }))} root="/compras" />

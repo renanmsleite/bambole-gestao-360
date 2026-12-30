@@ -9,7 +9,7 @@ export default async function EcommerceLayout({ children }: { children: React.Re
   if (!can(s.permissions, "ecommerce")) return <EmptyState title="Sem acesso ao E-commerce" description="Peça a um proprietário para liberar o acesso em Configurações › Permissões." />;
   return (
     <div>
-      <div className="mb-4"><h1 className="text-xl font-semibold tracking-tight">E-commerce</h1>
+      <div className="mb-4"><h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">E-commerce</h1>
         <p className="mt-1 text-sm text-muted">Loja virtual voudebambole.com.br (plataforma Tray): conteúdo dos anúncios, fotos, pedidos, envios, cupons, carrinhos e indicadores.</p></div>
       <SettingsNav tabs={ECOM_NAV.map(([href, label]) => ({ href, label }))} root="/ecommerce" />
       <div className="mt-6">{children}</div>

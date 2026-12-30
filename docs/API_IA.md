@@ -81,6 +81,9 @@ curl -H "Authorization: Bearer $CHAVE" "https://SEU-DOMINIO/api/v1/tabelas/sales
 | Lançar conta já paga | `create_financial_entries` | os mesmos campos com 1 parcela, `"paid": true, "paid_at": "2026-12-10"` |
 | Dar baixa | `register_payment` | `{"p_entry": "…", "p_paid_at": "2027-01-10", "p_amount": 100}` |
 | Vendas do dia | `save_daily_sales` | `{"p_org": "…", "p_rows": [{"day": "2026-12-29", "card_gross": 1000, "card_net": 950, "cash": 200, "worked": true}]}` (repetir o dia corrige) |
+| Vendas só com o total do mês | `create_financial_entries` | `kind: "receber"`, categoria Vendas, `paid: true`, no último dia do mês. Não soma com o dia a dia: vale o maior |
 | Balanço do ano | `get_store_balance` | `{"p_org": "…", "p_unit": null, "p_year": 2026}` |
+| Compras por fornecedor e mês | `get_supplier_months` | `{"p_org": "…", "p_unit": null, "p_from": "2026-01-01", "p_to": "2026-12-31"}` |
+| Conferir o que foi importado | `get_finance_checks` | `{"p_org": "…"}`: total de planilha lançado como conta, duplicados e saídas sem conta |
 
-O sistema não envia avisos para a IA: ela precisa consultar `contas_a_vencer` numa rotina (por exemplo, todo dia às 8h). O arquivo do boleto não é lido pela API; a linha digitável, sim.
+O próprio app avisa no celular (Visão geral › Ativar avisos), mas não envia avisos para a IA: ela precisa consultar `contas_a_vencer` numa rotina (por exemplo, todo dia às 8h). O arquivo do boleto não é lido pela API; a linha digitável, sim.

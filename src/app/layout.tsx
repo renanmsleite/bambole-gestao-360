@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Providers } from "@/components/providers/providers";
 import { PwaRegister } from "@/components/pwa/pwa";
@@ -15,12 +14,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F8F5EF" }, { media: "(prefers-color-scheme: dark)", color: "#14110E" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#FBF6EE" }, { media: "(prefers-color-scheme: dark)", color: "#14110E" }],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="pt-BR" suppressHydrationWarning className={GeistMono.variable}>
       <body className="min-h-dvh font-sans">
         <Providers>{children}</Providers>
         <PwaRegister />

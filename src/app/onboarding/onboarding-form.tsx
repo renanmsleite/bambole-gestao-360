@@ -3,14 +3,14 @@ import { useActionState } from "react";
 import { createOrganization } from "@/modules/auth/onboarding-action";
 import { Field, Input } from "@/components/ui/input";
 import { FormMessage, SubmitButton, fieldError } from "@/components/ui/form-bits";
-import { BrandMark } from "@/components/layout/brand";
+import { BrandLogo } from "@/components/layout/brand";
 
 export function OnboardingForm() {
   const [state, action] = useActionState(createOrganization, null);
   return (
     <div className="w-full max-w-md">
-      <BrandMark className="mb-6 size-10" />
-      <h1 className="text-xl font-semibold tracking-tight">Configuração inicial</h1>
+      <BrandLogo className="mb-6" />
+      <h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">Configuração inicial</h1>
       <p className="mt-1 text-sm text-muted">Você será o proprietário. Nenhum dado de exemplo será criado: a Central começa vazia e se preenche com os lançamentos reais.</p>
       <form action={action} className="mt-8 grid gap-4" noValidate>
         <Field label="Nome da empresa" htmlFor="name" error={fieldError(state, "name")}>

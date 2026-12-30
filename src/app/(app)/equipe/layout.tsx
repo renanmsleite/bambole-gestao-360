@@ -9,7 +9,7 @@ export default async function EquipeLayout({ children }: { children: React.React
   if (!can(s.permissions, "equipe")) return <EmptyState title="Sem acesso à Equipe" description="Peça a um proprietário para liberar o acesso em Configurações › Permissões." />;
   return (
     <div>
-      <div className="mb-4"><h1 className="text-xl font-semibold tracking-tight">Equipe</h1>
+      <div className="mb-4"><h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">Equipe</h1>
         <p className="mt-1 text-sm text-muted">Pessoas, escalas, jornada, desempenho, comissões, treinamentos e rotinas da loja. Dados pessoais e salários ficam visíveis só para quem tem permissão e para a própria pessoa.</p></div>
       <SettingsNav tabs={EQUIPE_NAV.map(([href, label]) => ({ href, label }))} root="/equipe" />
       <div className="mt-6">{children}</div>

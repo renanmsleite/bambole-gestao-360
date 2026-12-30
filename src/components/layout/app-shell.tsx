@@ -18,12 +18,12 @@ export function AppShell({ ctx, children }: { ctx: ShellContext; children: React
   const collapsed = React.useSyncExternalStore(subscribe, readCollapsed, () => false);
   return (
     <div className="flex min-h-dvh">
-      <Sidebar permissions={ctx.permissions} collapsed={collapsed} onToggle={() => writeCollapsed(!collapsed)} />
+      <Sidebar ctx={ctx} collapsed={collapsed} onToggle={() => writeCollapsed(!collapsed)} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <React.Suspense fallback={<div className="h-14 border-b border-border" />}>
+        <React.Suspense fallback={<div className="h-16 border-b border-border" />}>
           <Header ctx={ctx} />
         </React.Suspense>
-        <main id="conteudo" className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main id="conteudo" className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-5 sm:px-6 lg:px-7 lg:py-6">{children}</main>
       </div>
     </div>
   );

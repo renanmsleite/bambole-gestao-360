@@ -6,7 +6,7 @@ export default function SignUpPage() {
   if (!publicSignupEnabled()) {
     return (
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Cadastro fechado</h1>
+        <h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">Cadastro fechado</h1>
         <p className="mt-2 text-sm text-muted">
           O acesso a esta plataforma é feito por convite. Peça ao administrador da empresa para enviar o seu convite.
         </p>

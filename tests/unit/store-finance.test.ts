@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parseBoleto } from "@/lib/finance/boleto";
-import { buildBalance, monthDays, monthParam, shiftMonth, type BalanceRow } from "@/lib/finance/store";
+import { buildBalance, buildForecast, buildResult, monthDays, monthParam, shiftMonth, type BalanceRow } from "@/lib/finance/store";
 
 const T = "2026-12-30";
 const dv = (s: string) => { let t = 0; [...s].reverse().forEach((c, i) => { const n = Number(c) * (i % 2 ? 1 : 2); t += n > 9 ? n - 9 : n; }); return String((10 - (t % 10)) % 10); };
@@ -23,7 +23,7 @@ describe("boleto", () => {
 });
 
 describe("balanço da loja", () => {
-  const row = (month: string, o: Partial<BalanceRow> = {}): BalanceRow => ({ month, card_gross: 0, card_net: 0, cash: 0, days_worked: 0, days_filled: 0, paid: 0, open: 0, ...o });
+  const row = (month: string, o: Partial<BalanceRow> = {}): BalanceRow => ({ month, card_gross: 0, card_net: 0, cash: 0, days_worked: 0, days_filled: 0, paid: 0, open: 0, monthly_net: 0, other_in: 0, ...o });
   const rows = [row("2025-12", { card_gross: 900, card_net: 850, cash: 100, days_worked: 20, days_filled: 20 }),
     ...Array.from({ length: 12 }, (_, i) => row(`2026-${String(i + 1).padStart(2, "0")}`))];
   rows[1] = row("2026-01", { card_gross: 1000, card_net: 940, cash: 200, days_worked: 10, days_filled: 12, paid: 700 });
@@ -48,5 +48,33 @@ describe("balanço da loja", () => {
     expect(shiftMonth("2026-01", -1)).toBe("2025-12");
     expect(monthDays("2028-02")).toHaveLength(29);
     expect(monthParam("2026-13", T)).toBe("2026-12");
+  });
+});
+
+describe("ERP da loja", () => {
+  const row = (month: string, o: Partial<BalanceRow> = {}): BalanceRow => ({ month, card_gross: 0, card_net: 0, cash: 0, days_worked: 0, days_filled: 0, paid: 0, open: 0, monthly_net: 0, other_in: 0, ...o });
+  it("mês lançado pelo total entra no balanço, sem inventar bruto, e nunca soma com o dia a dia", () => {
+    const b = buildBalance([row("2025-12", { monthly_net: 1000 }), row("2026-01", { monthly_net: 1500, paid: 400, other_in: 50 }),
+      row("2026-02", { monthly_net: 900, card_gross: 100, card_net: 95, days_worked: 1, days_filled: 1 }), row("2026-03", { monthly_net: 900, card_gross: 1100, card_net: 1000, days_worked: 20, days_filled: 20 })]);
+    expect(b.months[0]).toMatchObject({ net: 1500, gross: null, consolidated: true, result: 1150, avgNet: null });
+    expect(b.months[0]!.growth).toBeCloseTo(0.5);
+    expect(b.months[1]).toMatchObject({ net: 900, consolidated: true, avgNet: null }); // mês pela metade: vale o total
+    expect(b.months[2]).toMatchObject({ net: 1000, gross: 1100, consolidated: false, avgNet: 50 });
+    expect(b.months[2]!.growth).toBeCloseTo(1000 / 900 - 1); // líquido com líquido
+    expect(b.total).toMatchObject({ net: 3400, gross: null, result: 3050 });
+  });
+  it("resultado: cada conta entra em um bloco e a última linha fecha com o balanço", () => {
+    const src = [["Impostos", "deducao", "i"], ["Produtos", "custo_mercadoria", "p"], ["Fixas", "despesa_fixa", "f"], ["Melhorias", "investimento", "m"], ["Sem conta", "outros", null]]
+      .map(([name, dre, id]) => ({ name: name!, dre: dre!, category_ids: [id as string | null] }));
+    const cells = [["i", 10], ["p", 40], ["f", 20], ["m", 100], [null, 5]].map(([category_id, paid]) => ({ category_id: category_id as string | null, month: "2026-01", paid: paid as number }));
+    const r = buildResult(["2026-01"], [100], [8], src, cells);
+    expect([r.income, r.margin, r.operating, r.final].map((x) => x[0])).toEqual([108, 58, 38, -67]);
+    expect(r.final[0]).toBe(108 - 175);
+  });
+  it("previsão completa só o que falta das despesas recorrentes", () => {
+    const f = buildForecast(["2027-01", "2027-02"], [{ month: "2027-01", open: 300, recurring: true, goods: false }, { month: "2027-01", open: 500, recurring: false, goods: true }, { month: "2027-02", open: 1200, recurring: true, goods: false }], 1000, 2000);
+    expect(f[0]).toMatchObject({ goods: 500, bills: 300, estimated: 700, out: 1500, balance: 500 });
+    expect(f[1]).toMatchObject({ estimated: 0, out: 1200, balance: 800 });
+    expect(buildForecast(["2027-01"], [], 0, null)[0]!.balance).toBeNull();
   });
 });

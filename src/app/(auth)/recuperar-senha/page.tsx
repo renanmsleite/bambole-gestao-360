@@ -9,7 +9,7 @@ export default function ForgotPasswordPage() {
   const [state, action] = useActionState(requestPasswordReset, null);
   return (
     <div>
-      <h1 className="text-xl font-semibold tracking-tight">Recuperar senha</h1>
+      <h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">Recuperar senha</h1>
       <p className="mt-1 text-sm text-muted">Enviaremos um link de redefinição para o seu e-mail.</p>
       <form action={action} className="mt-8 grid gap-4" noValidate>
         <Field label="E-mail" htmlFor="email" error={fieldError(state, "email")}>

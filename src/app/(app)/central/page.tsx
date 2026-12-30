@@ -66,7 +66,7 @@ export default async function CommandCenterPage({ searchParams }: { searchParams
     <div>
       <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Olá, {firstName}</h1>
+          <h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">Olá, {firstName}</h1>
           <p className="text-sm text-muted">
             {formatDate(today)} · {s.unitId ? s.units.find((u) => u.id === s.unitId)?.name : s.units.length > 1 ? "Todas as unidades" : s.units[0]?.name}
             {" · "}Período: {period.preset === "personalizado" ? `${formatDate(period.from)} a ${formatDate(period.to)}` : period.label}

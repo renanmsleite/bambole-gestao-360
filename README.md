@@ -32,6 +32,8 @@ Plataforma de gestão da Bambolê, loja de moda infantil.
    - **Redirect URLs:** adicione `SUA_URL/auth/callback`
 4. Em *Authentication › Emails*, configure um SMTP próprio (Resend, Brevo, SES…). O SMTP padrão do Supabase tem limite baixo de envios e **os convites de usuários dependem dele**.
 
+> **Atualização v0.25.0:** rode `20261230003300_store_erp.sql` e `20261230003400_bill_alerts.sql` e configure `CRON_SECRET` na Vercel (avisos de boletos) antes de publicar.
+
 > **Atualização v0.24.0:** rode `supabase/migrations/20261230003200_store_finance.sql` (só acrescenta) antes de publicar. O menu virou o gestor financeiro da loja; as telas do cockpit estão em Configurações › Arquivo.
 
 > **Atualização v0.23.0:** rode `supabase/migrations/20261220003100_cockpit_kommo.sql` (só acrescenta tabelas e uma coluna). O menu virou o cockpit diário (Hoje, WhatsApp/Kommo, Conteúdo, Tráfego, Estoque crítico); os demais módulos estão em Configurações › Arquivo. Para o WhatsApp/Kommo, conecte o Kommo em Configurações › Integrações (guia em `docs/INTEGRACOES.md`).

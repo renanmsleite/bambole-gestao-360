@@ -28,7 +28,7 @@ export function NotificationsBell({ initialUnread }: { initialUnread: number }) 
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="relative" aria-label={`Notificações${unread ? ` (${unread} não lidas)` : ""}`}>
           <Bell />
-          {unread > 0 && <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-danger text-[9px] font-semibold text-white">{unread > 9 ? "9+" : unread}</span>}
+          {unread > 0 && <span className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-danger text-[9px] font-semibold text-white">{unread > 9 ? "9+" : unread}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[22rem]">

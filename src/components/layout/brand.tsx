@@ -12,15 +12,12 @@ export function BrandMark({ className }: { className?: string }) {
 }
 
 export function BrandLockup({ collapsed }: { collapsed?: boolean }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <BrandMark />
-      {!collapsed && (
-        <div className="leading-tight">
-          <p className="text-[14px] font-semibold tracking-tight">Bambolê</p>
-          <p className="text-[11px] text-muted">Gestão 360°</p>
-        </div>
-      )}
-    </div>
-  );
+  if (collapsed) return <BrandMark />;
+  return <span className="flex flex-col items-center gap-2"><BrandLogo /><span className="text-[10px] font-bold uppercase tracking-[0.24em] text-muted">Gestão 360°</span></span>;
+}
+
+/** Logo oficial colorida (arquivo fornecido pelo proprietário: não redesenhar nem mudar as cores). */
+export function BrandLogo({ className }: { className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- arquivo estático já no tamanho certo
+  return <img src="/logo-bambole.webp" alt="Bambolê Moda Infantil" width={640} height={202} className={cn("h-auto w-40", className)} />;
 }

@@ -21,8 +21,11 @@ Financeiro da loja (principal uso do sistema):
 - Lançar conta ou boleto: executar_funcao "create_financial_entries" com {"p": {"org_id", "kind": "pagar", "description", "amount" (valor TOTAL, dividido entre as parcelas), "installments", "first_due_date", "category_id", "supplier_id", "barcode", "paid": true/false, "paid_at"}}. Já pago só vale com 1 parcela: para parcelas já pagas, lance uma por uma. Antes de lançar, consulte financial_entries para não duplicar.
 - Dar baixa: "register_payment" com {"p_entry", "p_paid_at", "p_amount"}, só depois que o usuário confirmar o pagamento.
 - Lembrar pagamentos: "contas_a_vencer" com {"p_org", "p_dias": 7} traz vencidas, de hoje e dos próximos dias, com a linha digitável.
-- Vendas do dia: "save_daily_sales" com {"p_org", "p_rows": [{"day", "card_gross", "card_net", "cash", "worked"}]}. Repetir um dia corrige o valor.
-- Balanço do ano: "get_store_balance" com {"p_org", "p_unit": null, "p_year"}. O primeiro registro é dezembro do ano anterior.
+- Vendas do dia: "save_daily_sales" com {"p_org", "p_rows": [{"day", "card_gross", "card_net", "cash", "worked"}]}. Repetir um dia corrige o valor. É a forma preferida de lançar vendas.
+- Só tem o total do mês? Um lançamento "receber" na categoria Vendas, já pago, no último dia do mês. Dia a dia e total do mês não se somam: vale o maior.
+- Planilhas com coluna TOTAL: não lance o total como conta. Depois de importar, rode "get_finance_checks" com {"p_org"} e mostre ao usuário o que aparecer (totais lançados como conta, duplicados, sem conta escolhida).
+- Prefira o vencimento exato de cada boleto: os avisos no celular dependem dessa data.
+- Balanço do ano: "get_store_balance" com {"p_org", "p_unit": null, "p_year"}. O primeiro registro é dezembro do ano anterior. "get_supplier_months" com {"p_org", "p_unit": null, "p_from", "p_to"} traz pago e a pagar por fornecedor e mês.
 Valores em reais (número, ex.: 129.9). Datas em AAAA-MM-DD. Se receber erro de permissão, a chave não tem acesso àquele módulo: avise o usuário em vez de insistir.
 Confirme com o usuário antes de excluir ou alterar muitos registros.`;
 

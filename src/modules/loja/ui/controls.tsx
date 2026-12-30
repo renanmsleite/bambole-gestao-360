@@ -6,10 +6,11 @@ import { Copy, Paperclip, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/input";
+import { ConfirmAction } from "@/components/ui/confirm";
 import { EntryEditor, type EntryDefaults } from "@/modules/financeiro/ui/entry-editor";
 import { PaymentDialog } from "@/modules/financeiro/ui/payment-dialog";
 import { AttachmentsDialog } from "@/modules/financeiro/ui/attachments-dialog";
-import { saveNamed } from "@/modules/financeiro/actions";
+import { cancelTitle, saveNamed } from "@/modules/financeiro/actions";
 import type { EntryViewRow } from "@/modules/financeiro/queries";
 import { formatBRL, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -131,5 +132,14 @@ export function PayList({ rows, orgId, canPay, canEdit, canReverse }: { rows: En
         )}
       </Dialog>
     </>
+  );
+}
+
+export function CancelCheckButton({ id, name, amount, reason }: { id: string; name: string; amount: number; reason: string }) {
+  const router = useRouter();
+  return (
+    <ConfirmAction title="Cancelar este lançamento?" description={`${name}, ${formatBRL(amount)}. Ele sai das contas a pagar e continua guardado no histórico como cancelado.`} confirmLabel="Cancelar lançamento"
+      onConfirm={async () => { const r = await cancelTitle(id, reason); if (r.ok) { toast.success(r.message); router.refresh(); } else toast.error(r.error); }}
+      trigger={<Button size="sm" variant="outline">Cancelar lançamento</Button>} />
   );
 }

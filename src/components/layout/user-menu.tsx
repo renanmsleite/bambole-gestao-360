@@ -9,21 +9,22 @@ import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparat
 import { signOut } from "@/modules/auth/actions";
 import { setCurrentOrg } from "@/modules/shell/actions";
 import { ROLE_LABELS, can } from "@/lib/permissions";
-import { initials } from "@/lib/utils";
+import { cn, initials } from "@/lib/utils";
 import type { ShellContext } from "./types";
 
-export function UserMenu({ ctx }: { ctx: ShellContext }) {
+export function UserMenu({ ctx, full }: { ctx: ShellContext; full?: boolean }) {
   const { theme, setTheme } = useTheme();
   const [, start] = useTransition();
   const app = useInstallApp();
   return (<>
     {app.help}
     <Dropdown>
-      <DropdownTrigger className="ml-1 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Perfil do usuário">
-        <Avatar.Root className="flex size-8 items-center justify-center overflow-hidden rounded-full bg-accent text-[12px] font-semibold text-accent-foreground">
+      <DropdownTrigger className={cn("outline-none focus-visible:ring-2 focus-visible:ring-ring", full ? "flex min-w-0 flex-1 items-center gap-2.5 rounded-md p-1 text-left hover:bg-surface-2" : "rounded-full")} aria-label="Perfil do usuário">
+        <Avatar.Root className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-cream text-[12px] font-semibold text-accent-foreground">
           {ctx.user.avatarUrl && <Avatar.Image src={ctx.user.avatarUrl} alt="" className="size-full object-cover" />}
           <Avatar.Fallback>{initials(ctx.user.name)}</Avatar.Fallback>
         </Avatar.Root>
+        {full && <span className="min-w-0 leading-snug"><b className="block truncate text-[13px]">{ctx.user.name}</b><span className="block truncate text-[12px] text-muted">{ROLE_LABELS[ctx.role]}</span></span>}
       </DropdownTrigger>
       <DropdownContent className="w-64">
         <div className="px-2.5 py-2">

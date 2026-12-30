@@ -13,7 +13,7 @@ export default async function FinanceLayout({ children }: { children: React.Reac
   return (
     <div>
       <div className="mb-4">
-        <h1 className="text-xl font-semibold tracking-tight">Financeiro</h1>
+        <h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">Financeiro</h1>
         <p className="mt-1 text-sm text-muted">Caixa, contas, cartões, dívidas e resultado com dados reais.</p>
       </div>
       <SettingsNav tabs={tabs} root="/financeiro" />

@@ -13,8 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "any",
     lang: "pt-BR",
     dir: "ltr",
-    background_color: "#F8F5EF",
-    theme_color: "#695044",
+    background_color: "#FBF6EE",
+    theme_color: "#FFFDF9",
     categories: ["business", "productivity"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
@@ -22,7 +22,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Vendas do dia", url: "/vendas", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Vendas", url: "/vendas", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Contas da loja", url: "/contas", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Fornecedores", url: "/fornecedores", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],

@@ -15,7 +15,7 @@ export default async function InfluencersLayout({ children }: { children: React.
   return (
     <div>
       <div className="mb-4">
-        <h1 className="text-xl font-semibold tracking-tight">Influencers</h1>
+        <h1 className="text-[22px] font-bold tracking-tight sm:text-[25px]">Influencers</h1>
         <p className="mt-1 text-sm text-muted">Pacotes mensais, divulgações, retiradas de permuta e saldo de cada influencer.</p>
       </div>
       <SettingsNav tabs={TABS} root="/influencers" />
