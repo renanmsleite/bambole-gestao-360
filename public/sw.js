@@ -2,10 +2,10 @@
 // Regra de privacidade: NÃO guarda páginas nem dados da empresa no aparelho. Só guarda
 // a tela "sem conexão", os ícones e os arquivos estáticos versionados do Next.js
 // (/_next/static, que têm hash no nome e não contêm dados).
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `bambole-${VERSION}`;
 const OFFLINE = "/offline.html";
-const PRECACHE = [OFFLINE, "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = [OFFLINE, "/icons/bambole-192.png", "/icons/bambole-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -51,7 +51,7 @@ self.addEventListener("push", (event) => {
   let m = {};
   try { m = event.data ? event.data.json() : {}; } catch { /* mensagem vazia */ }
   event.waitUntil(self.registration.showNotification(m.title || "Bambolê 360", {
-    body: m.body || "Abra para ver as contas a pagar.", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", tag: "contas", renotify: true, data: { url: m.url || "/" },
+    body: m.body || "Abra para ver as contas a pagar.", icon: "/icons/bambole-192.png", badge: "/icons/badge-96.png", tag: "contas", renotify: true, data: { url: m.url || "/" },
   }));
 });
 self.addEventListener("notificationclick", (event) => {

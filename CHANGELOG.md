@@ -15,6 +15,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Total do mês lançado num único dia não vira mais "1 dia trabalhado" nem média por dia.
 
 ### Alterado
+- **Novo ícone** do aplicativo, da aba do navegador e dos avisos: o "B" da logo oficial.
 - **Novo visual** (direção definida pelo proprietário): Montserrat, paleta da marca, logo oficial, menu em Operação e Gestão, topo com contexto, cartões e tabelas padronizados. Vale para todas as telas.
 - **Visão geral** (`/`): entradas, saídas, resultado e contas a vencer, evolução das vendas, meta do mês, o que pagar e o que precisa de atenção. Tarefas voltou ao menu; Balanço e Próximos meses ficam dentro de Resultado.
 - Balanço usa o total de vendas do mês (categoria Vendas) quando não há dia a dia. Nunca soma os dois: vale o maior.

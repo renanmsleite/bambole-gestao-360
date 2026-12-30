@@ -1,14 +1,9 @@
 import { cn } from "@/lib/utils";
 
-/** Marca: aro (bambolê) com arco em mostarda — 360°. */
+/** Ícone: o "B" da logo oficial sobre amarelo-manteiga. */
 export function BrandMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 64" className={cn("size-8 shrink-0", className)} aria-hidden>
-      <rect width="64" height="64" rx="14" fill="#695044" />
-      <circle cx="32" cy="32" r="17" fill="none" stroke="#F4E5AC" strokeWidth="5" />
-      <circle cx="32" cy="32" r="17" fill="none" stroke="#D2A748" strokeWidth="5" strokeDasharray="27 80" strokeLinecap="round" transform="rotate(-90 32 32)" />
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element -- arquivo estático já no tamanho certo
+  return <img src="/icons/bambole-192.png" alt="" width={36} height={36} className={cn("size-9 shrink-0", className)} />;
 }
 
 export function BrandLockup({ collapsed }: { collapsed?: boolean }) {
