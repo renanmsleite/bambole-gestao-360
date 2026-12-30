@@ -30,7 +30,7 @@ Plataforma de gestão da Bambolê, loja de moda infantil.
 3. Em *Authentication › URL Configuration*:
    - **Site URL:** a URL da aplicação (ex.: `https://gestao.voudebambole.com.br` ou `http://localhost:3000`)
    - **Redirect URLs:** adicione `SUA_URL/auth/callback`
-4. Em *Authentication › Emails*, configure um SMTP próprio (Resend, Brevo, SES…). O SMTP padrão do Supabase tem limite baixo de envios e **os convites de usuários dependem dele**.
+4. Em *Authentication › Emails*, configure um SMTP próprio (Resend, Brevo, SES…). O SMTP padrão do Supabase tem limite baixo de envios e a recuperação de senha depende dele. Criar login em Configurações › Usuários não usa e-mail.
 
 > **Atualização v0.25.0:** rode `20261230003300_store_erp.sql` e `20261230003400_bill_alerts.sql` e configure `CRON_SECRET` na Vercel (avisos de boletos) antes de publicar.
 

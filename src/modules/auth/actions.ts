@@ -55,7 +55,9 @@ export async function updatePassword(_: ActionResult | null, form: FormData): Pr
     .safeParse(Object.fromEntries(form));
   if (!parsed.success) return fromZod(parsed.error);
   const supabase = await createClient();
-  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password, data: { must_change_password: false } });
+  if (error?.code === "same_password") return { ok: false, error: "Escolha uma senha diferente da atual." };
+  if (error?.code === "weak_password") return { ok: false, error: "Senha fraca. Misture letras maiúsculas, minúsculas e números." };
   if (error) return { ok: false, error: "O link expirou. Solicite uma nova redefinição." };
   redirect("/");
 }

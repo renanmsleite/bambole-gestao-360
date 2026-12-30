@@ -11,6 +11,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - **Fornecedores:** parcelas em aberto por mês e parte de cada um nas compras.
 - **Conferência** (`/conferencia`): total de planilha lançado como conta, duplicados e saídas sem conta. Só muda algo com confirmação.
 
+### Adicionado (usuários)
+- **Criar login** em Configurações › Usuários gera uma senha provisória na hora, com troca obrigatória no primeiro acesso. Substitui o convite por e-mail, cujo link não abria a sessão.
+
 ### Adicionado (controles à parte)
 - **Controles de vendas à parte** no menu: caderno de vendas de alguém da equipe, com dia a dia e mês a mês. Não entra em vendas, balanço nem resultado, e tem permissão própria (`controles`). Banco: `20261230003600_sales_notebooks.sql`.
 

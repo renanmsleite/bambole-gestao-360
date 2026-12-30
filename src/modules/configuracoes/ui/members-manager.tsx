@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { toast } from "sonner";
-import { KeyRound, UserPlus } from "lucide-react";
+import { Copy, KeyRound, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -9,7 +9,7 @@ import { Field, Input, NativeSelect } from "@/components/ui/input";
 import { SubmitButton, fieldError } from "@/components/ui/form-bits";
 import { ConfirmAction } from "@/components/ui/confirm";
 import { DataTable } from "@/components/ui/data-table";
-import { inviteMember, updateMember, setMemberOverride } from "@/modules/configuracoes/actions";
+import { createMember, updateMember, setMemberOverride } from "@/modules/configuracoes/actions";
 import { ACTIONS, ACTION_LABELS, ROLES, ROLE_LABELS, type AppRole, type PermAction } from "@/lib/permissions";
 import { ActionForm } from "./action-form";
 
@@ -21,6 +21,11 @@ export function MembersManager({ members, units, me, myRole, catalog, overrides,
   catalog: { key: string; label: string; module: string }[]; overrides: Override[]; canCreate: boolean; canEdit: boolean;
 }) {
   const [inviteOpen, setInviteOpen] = React.useState(false);
+  const [created, setCreated] = React.useState<{ email: string; password: string } | null>(null);
+  const copy = async (c: { email: string; password: string }) => {
+    try { await navigator.clipboard.writeText(`Bambolê Gestão 360\n${location.origin}\nE-mail: ${c.email}\nSenha provisória: ${c.password}\nNo primeiro acesso você escolhe a sua senha.`); toast.success("Dados de acesso copiados."); }
+    catch { toast.error("Não foi possível copiar. Anote a senha."); }
+  };
   const [exceptionsFor, setExceptionsFor] = React.useState<Member | null>(null);
   const assignable = ROLES.filter((r) => r !== "proprietario" || myRole === "proprietario");
   const run = async (p: Promise<{ ok: boolean; message?: string; error?: string }>) => { const r = await p; if (r.ok) toast.success(r.message); else toast.error(r.error); };
@@ -28,7 +33,7 @@ export function MembersManager({ members, units, me, myRole, catalog, overrides,
   return (
     <>
       <DataTable rows={members} rowKey={(r) => r.id} exportName="usuarios" searchPlaceholder="Pesquisar por nome ou e-mail…"
-        toolbar={canCreate ? <Button size="sm" onClick={() => setInviteOpen(true)}><UserPlus />Convidar usuário</Button> : undefined}
+        toolbar={canCreate ? <Button size="sm" onClick={() => setInviteOpen(true)}><UserPlus />Criar login</Button> : undefined}
         columns={[
           { key: "name", header: "Usuário", value: (r) => `${r.name} ${r.email}`, sortable: true, cell: (r) => (
             <div><p className="font-medium">{r.name}{r.user_id === me && <span className="ml-1.5 text-[12px] text-subtle">(você)</span>}</p><p className="text-[12px] text-muted">{r.email}</p></div>) },
@@ -56,8 +61,9 @@ export function MembersManager({ members, units, me, myRole, catalog, overrides,
         ]} />
 
       <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
-        <DialogContent title="Convidar usuário" description="A pessoa recebe um e-mail para definir a senha.">
-          <ActionForm action={inviteMember} className="grid gap-4 p-5" onSuccess={() => setInviteOpen(false)}>
+        <DialogContent title="Criar login" description="O sistema gera uma senha provisória. A pessoa escolhe a dela no primeiro acesso.">
+          <ActionForm className="grid gap-4 p-5" onSuccess={() => setInviteOpen(false)}
+            action={async (_, fd) => { const r = await createMember(fd); if (!r.ok) return r; setCreated(r.data ?? null); return { ok: true, message: r.message }; }}>
             {(st) => (<>
               <Field label="Nome" htmlFor="i-name" error={fieldError(st, "full_name")}><Input id="i-name" name="full_name" autoFocus /></Field>
               <Field label="E-mail" htmlFor="i-email" error={fieldError(st, "email")}><Input id="i-email" name="email" type="email" /></Field>
@@ -68,10 +74,25 @@ export function MembersManager({ members, units, me, myRole, catalog, overrides,
               {units.length > 1 && (
                 <Field label="Unidade" htmlFor="i-unit" hint="Restringe o acesso a uma loja."><NativeSelect id="i-unit" name="unit_id" defaultValue=""><option value="">Todas</option>{units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</NativeSelect></Field>
               )}
-              <div className="flex justify-end"><SubmitButton>Enviar convite</SubmitButton></div>
+              <div className="flex justify-end"><SubmitButton>Criar login</SubmitButton></div>
             </>)}
           </ActionForm>
         </DialogContent>
+      </Dialog>
+
+      <Dialog open={created !== null} onOpenChange={(o) => !o && setCreated(null)}>
+        {created && (
+          <DialogContent title="Login criado" description="Anote ou copie agora: a senha provisória não aparece de novo.">
+            <div className="grid gap-4 p-5">
+              <dl className="grid gap-3 rounded-lg border border-border bg-surface-2/60 p-4 text-sm">
+                <div><dt className="text-[12px] text-muted">E-mail</dt><dd className="break-all font-medium">{created.email}</dd></div>
+                <div><dt className="text-[12px] text-muted">Senha provisória</dt><dd className="select-all font-mono text-lg font-bold tracking-wide">{created.password}</dd></div>
+              </dl>
+              <p className="text-[13px] text-muted">Envie só para essa pessoa. No primeiro acesso ela escolhe a própria senha.</p>
+              <div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setCreated(null)}>Fechar</Button><Button onClick={() => copy(created)}><Copy />Copiar dados de acesso</Button></div>
+            </div>
+          </DialogContent>
+        )}
       </Dialog>
 
       <Dialog open={exceptionsFor !== null} onOpenChange={(o) => !o && setExceptionsFor(null)}>

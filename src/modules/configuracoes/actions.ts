@@ -7,7 +7,7 @@ import { getSession } from "@/lib/session";
 import { fromDbError, fromZod, type ActionResult } from "@/lib/actions";
 import { goalSchema } from "@/lib/schemas";
 import { parseBRL } from "@/lib/format";
-import { publicEnv } from "@/lib/env";
+import { temporaryPassword } from "@/lib/password";
 import { ROLES, ACTIONS } from "@/lib/permissions";
 
 const done = (msg: string, path = "/configuracoes"): ActionResult => { revalidatePath(path, "layout"); return { ok: true, message: msg }; };
@@ -121,7 +121,8 @@ export async function saveAccount(_: ActionResult | null, form: FormData): Promi
 }
 
 // ------------------------------------------------------------------ Usuários
-export async function inviteMember(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+/** Cria o login da pessoa com uma senha provisória, mostrada uma única vez. A troca é obrigatória no primeiro acesso. */
+export async function createMember(form: FormData): Promise<ActionResult<{ email: string; password: string } | null>> {
   const parsed = z.object({
     email: z.email("E-mail inválido.").trim().toLowerCase(),
     full_name: z.string().trim().min(2, "Informe o nome.").max(120),
@@ -130,37 +131,31 @@ export async function inviteMember(_: ActionResult | null, form: FormData): Prom
     job_title: optText(80),
   }).safeParse(Object.fromEntries(form));
   if (!parsed.success) return fromZod(parsed.error);
-  const s = await getSession();
-  const supabase = await createClient();
+  const d = parsed.data, s = await getSession(), supabase = await createClient();
 
   // 1) Autorização do solicitante (no banco, não na interface)
   const { data: allowed } = await supabase.rpc("has_perm", { p_org: s.org.id, p_key: "configuracoes.usuarios", p_action: "create" });
-  if (!allowed) return { ok: false, error: "Você não tem permissão para convidar usuários." };
-  if (parsed.data.role === "proprietario" && s.role !== "proprietario") return { ok: false, error: "Apenas proprietários podem convidar proprietários." };
-
+  if (!allowed) return { ok: false, error: "Você não tem permissão para criar usuários." };
+  if (d.role === "proprietario" && s.role !== "proprietario") return { ok: false, error: "Apenas proprietários podem criar proprietários." };
   const admin = createAdminClient();
-  if (!admin) return { ok: false, error: "Convites exigem SUPABASE_SERVICE_ROLE_KEY configurada no servidor. Veja o README." };
+  if (!admin) return { ok: false, error: "Criar usuários exige SUPABASE_SERVICE_ROLE_KEY configurada no servidor. Veja o README." };
 
-  // 2) Cria/convida o usuário no Supabase Auth
-  let userId: string | null = null;
-  const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(parsed.data.email, {
-    data: { full_name: parsed.data.full_name },
-    redirectTo: `${publicEnv.siteUrl}/auth/callback?next=/auth/redefinir-senha`,
-  });
-  if (invited?.user) userId = invited.user.id;
-  else if (inviteError) {
-    // Já cadastrado: localiza pelo perfil
-    const { data: existing } = await admin.from("profiles").select("id").eq("email", parsed.data.email).maybeSingle();
-    if (!existing) return { ok: false, error: "Não foi possível enviar o convite. Verifique o e-mail e as configurações de SMTP do Supabase." };
-    userId = existing.id;
+  // 2) Conta já existente só é vinculada: a senha dela nunca muda aqui
+  const { data: existing } = await admin.from("profiles").select("id").eq("email", d.email).maybeSingle();
+  const password = temporaryPassword();
+  let userId = existing?.id as string | undefined;
+  if (!userId) {
+    const { data: created, error } = await admin.auth.admin.createUser({ email: d.email, password, email_confirm: true,
+      user_metadata: { full_name: d.full_name, must_change_password: true } });
+    if (error || !created.user) { console.error("[usuarios] createUser", error?.code); return { ok: false, error: "Não foi possível criar o login. Confira o e-mail e tente de novo." }; }
+    userId = created.user.id;
   }
 
   // 3) Vínculo criado com o cliente do usuário: RLS e regras de proprietário valem
-  const { error } = await supabase.rpc("add_member", {
-    p_org: s.org.id, p_user: userId, p_role: parsed.data.role, p_unit: parsed.data.unit_id, p_job_title: parsed.data.job_title,
-  });
-  if (error) return fromDbError(error);
-  return done(invited?.user ? "Convite enviado por e-mail." : "Usuário já cadastrado foi vinculado à empresa.");
+  const { error } = await supabase.rpc("add_member", { p_org: s.org.id, p_user: userId, p_role: d.role, p_unit: d.unit_id, p_job_title: d.job_title });
+  if (error) { if (!existing) await admin.auth.admin.deleteUser(userId); return fromDbError(error); }
+  revalidatePath("/configuracoes", "layout");
+  return existing ? { ok: true, message: "Essa pessoa já tinha login e foi vinculada à empresa.", data: null } : { ok: true, message: "Login criado.", data: { email: d.email, password } };
 }
 
 export async function updateMember(id: string, patch: { role?: string; unit_id?: string | null; active?: boolean; job_title?: string | null }): Promise<ActionResult> {

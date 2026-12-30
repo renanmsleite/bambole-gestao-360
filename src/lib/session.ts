@@ -24,6 +24,8 @@ export const getSession = cache(async (): Promise<SessionContext> => {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  // Login criado com senha provisória: nada abre antes da troca
+  if (user.user_metadata?.must_change_password === true) redirect("/auth/redefinir-senha");
 
   const { data: memberships, error } = await supabase
     .from("memberships")
