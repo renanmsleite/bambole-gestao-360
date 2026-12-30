@@ -5,8 +5,8 @@ import { FileText, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/input";
 import { ConfirmAction } from "@/components/ui/confirm";
-import { createClient } from "@/lib/supabase/client";
-import { attachmentSignedUrl, listAttachmentsFor, registerAttachmentFor, removeAttachment, type EntityType } from "@/modules/shared/attachments";
+import { uploadAttachment } from "@/modules/shared/upload";
+import { attachmentSignedUrl, listAttachmentsFor, removeAttachment, type EntityType } from "@/modules/shared/attachments";
 import { formatDateTime } from "@/lib/format";
 
 const MAX = 10 * 1024 * 1024;
@@ -31,11 +31,7 @@ export function AttachmentsDialog({ orgId, entryId, canEdit, entityType = "finan
     if (file.size > Math.min(maxMb, 20) * 1024 * 1024 || (maxMb === 10 && file.size > MAX)) return toast.error(`Arquivo maior que ${Math.min(maxMb, 20)} MB.`);
     if (!ALLOWED.includes(file.type) && !extraTypes.includes(file.type) && !(fontByName && extraTypes.length)) return toast.error(extraTypes.length ? "Formato não aceito." : "Envie PDF, imagem ou XML de nota fiscal.");
     setBusy(true);
-    const safe = file.name.normalize("NFD").replace(/[^\w.-]+/g, "_").slice(-80);
-    const path = `${orgId}/${entityType}/${entryId}/${crypto.randomUUID()}-${safe}`;
-    const { error } = await createClient().storage.from("attachments").upload(path, file, { contentType: file.type || "application/octet-stream" });
-    if (error) { setBusy(false); return toast.error("Falha no envio do arquivo."); }
-    const r = await registerAttachmentFor({ entity_type: entityType, entity_id: entryId, storage_path: path, file_name: file.name, mime_type: file.type || "application/octet-stream", size_bytes: file.size, category });
+    const r = await uploadAttachment(orgId, entityType, entryId, file, category);
     setBusy(false);
     if (r.ok) { toast.success(r.message); load(); onChange?.(); } else toast.error(r.error);
   }

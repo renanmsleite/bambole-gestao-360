@@ -43,7 +43,8 @@ export async function queryEntries(orgId: string, unitId: string | null, f: Entr
   const supabase = await createClient();
   const from = (f.page - 1) * PAGE_SIZE;
   const list = applyFilters(supabase.from("v_financial_entries").select(COLS, { count: "exact" }), orgId, unitId, f)
-    .order("due_date", { ascending: f.status === "paga" ? false : true }).order("created_at").range(from, from + PAGE_SIZE - 1);
+    // Em "todos", o que falta pagar vem primeiro e depois os pagos, do mais recente ao mais antigo
+    .order(f.status === "todos" ? "paid_at" : "due_date", f.status === "todos" ? { ascending: false, nullsFirst: true } : { ascending: f.status !== "paga" }).order("due_date").order("created_at").range(from, from + PAGE_SIZE - 1);
   const totals = applyFilters(supabase.from("v_financial_entries").select("amount, open_amount, updated_amount, paid_amount, fee_amount, total_paid, display_status"), orgId, unitId, f).limit(10000);
   const [{ data, count, error }, { data: tot }] = await Promise.all([list, totals]);
   if (error) throw new Error(error.message);

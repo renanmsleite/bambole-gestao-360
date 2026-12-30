@@ -3,20 +3,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { COCKPIT_NAV, MODULES, SETTINGS_NAV, type NavItem } from "@/lib/modules";
+import { MAIN_NAV, MODULES, SETTINGS_NAV, type NavItem } from "@/lib/modules";
 import { can, type PermissionMap } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { BrandLockup } from "./brand";
 
-/** Menu principal: as 5 telas do cockpit + Configurações (os demais módulos ficam em Configurações → Arquivo). */
+/** Menu principal: gestor financeiro + Configurações (os demais módulos ficam em Configurações → Arquivo). */
 export function mainNav(permissions: PermissionMap): NavItem[] {
-  return [...COCKPIT_NAV, SETTINGS_NAV].filter((n) => n.anyOf.some((k) => can(permissions, k, "view")));
+  return [...MAIN_NAV, SETTINGS_NAV].filter((n) => n.anyOf.some((k) => can(permissions, k, "view")));
 }
 
-/** Para a busca (Ctrl+K): telas do cockpit + todos os módulos que a pessoa pode abrir, inclusive os arquivados. */
+/** Para a busca (Ctrl+K): telas do menu + todos os módulos que a pessoa pode abrir, inclusive os arquivados. */
 export function visibleModules(permissions: PermissionMap): NavItem[] {
-  const main = COCKPIT_NAV.filter((n) => n.anyOf.some((k) => can(permissions, k, "view")));
-  const rest = MODULES.filter((m) => m.slug !== "central" && can(permissions, m.permission, "view"))
+  const main = MAIN_NAV.filter((n) => n.anyOf.some((k) => can(permissions, k, "view")));
+  const rest = MODULES.filter((m) => m.slug !== "central" && m.slug !== "influencers" && can(permissions, m.permission, "view"))
     .map((m) => ({ slug: m.slug, href: m.href, label: m.label, icon: m.icon, anyOf: [m.permission] }));
   return [...main, ...rest];
 }
@@ -61,7 +61,7 @@ export function Sidebar({ permissions, collapsed, onToggle }: { permissions: Per
     <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-200 lg:flex",
       collapsed ? "w-[68px]" : "w-64")}>
       <div className={cn("flex h-14 items-center border-b border-border", collapsed ? "justify-center" : "justify-between px-4")}>
-        <Link href="/" aria-label="Hoje"><BrandLockup collapsed={collapsed} /></Link>
+        <Link href="/" aria-label="Início"><BrandLockup collapsed={collapsed} /></Link>
         {!collapsed && (
           <button onClick={onToggle} className="rounded-md p-1.5 text-subtle hover:bg-surface-2 hover:text-foreground" aria-label="Recolher menu">
             <PanelLeftClose className="size-4" />

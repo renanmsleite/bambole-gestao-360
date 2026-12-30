@@ -52,6 +52,8 @@ organizations ─┬─< units ─────────────┐
 - **sales** — `subtotal`, `discount`, `total` (coluna gerada), `payment_method`, `installments`, `status` (`concluida`/`cancelada`).
 - **sale_items** — `brand_id`, `quantity`, `unit_price`, `unit_cost` (opcional, para CMV), `total` gerado.
 - **financial_accounts** — caixas e bancos com `opening_balance`.
+- **financial_groups** — grupos das contas da loja (ordem e `dre_group`). Cada linha é uma `financial_categories` com `group_id` e `position`.
+- **daily_sales** — fechamento diário por unidade: maquininhas bruto e líquido, dinheiro e se a loja abriu. Base do Balanço (`get_store_balance`).
 - **financial_categories** — com `dre_group` (receita, custo_mercadoria, despesa_operacional, despesa_financeira, investimento, retirada_socios, outros).
 - **financial_entries** — contas a pagar/receber: `amount`, `fee_amount`, `due_date`, `competence_date`, `status`, `paid_at` (restrição: pago ⇔ `paid_at` preenchido), `sale_id`.
 - **campaigns**, **tasks** (notifica o responsável por trigger), **sales_goals** (único por empresa+unidade+mês), **notifications**, **attachments**.

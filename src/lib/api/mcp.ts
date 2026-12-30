@@ -16,6 +16,13 @@ Como trabalhar:
 3. "consultar" lê registros com filtros no formato do PostgREST (ex.: {"status": "eq.aberta"}).
 4. Para gravar, use "inserir", "atualizar" ou "excluir". Inclua org_id ao inserir (é preenchido sozinho quando a tabela tem essa coluna).
 5. Relatórios e rotinas prontas ficam em funções do banco: "listar_funcoes" e "executar_funcao".
+Financeiro da loja (principal uso do sistema):
+- Contas da loja: financial_groups são os grupos (Despesas fixas, Colaboradores…) e cada linha é uma financial_categories com group_id. Consulte-as antes de lançar.
+- Lançar conta ou boleto: executar_funcao "create_financial_entries" com {"p": {"org_id", "kind": "pagar", "description", "amount" (valor TOTAL, dividido entre as parcelas), "installments", "first_due_date", "category_id", "supplier_id", "barcode", "paid": true/false, "paid_at"}}. Já pago só vale com 1 parcela: para parcelas já pagas, lance uma por uma. Antes de lançar, consulte financial_entries para não duplicar.
+- Dar baixa: "register_payment" com {"p_entry", "p_paid_at", "p_amount"}, só depois que o usuário confirmar o pagamento.
+- Lembrar pagamentos: "contas_a_vencer" com {"p_org", "p_dias": 7} traz vencidas, de hoje e dos próximos dias, com a linha digitável.
+- Vendas do dia: "save_daily_sales" com {"p_org", "p_rows": [{"day", "card_gross", "card_net", "cash", "worked"}]}. Repetir um dia corrige o valor.
+- Balanço do ano: "get_store_balance" com {"p_org", "p_unit": null, "p_year"}. O primeiro registro é dezembro do ano anterior.
 Valores em reais (número, ex.: 129.9). Datas em AAAA-MM-DD. Se receber erro de permissão, a chave não tem acesso àquele módulo: avise o usuário em vez de insistir.
 Confirme com o usuário antes de excluir ou alterar muitos registros.`;
 

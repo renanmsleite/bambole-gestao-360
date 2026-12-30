@@ -4,7 +4,7 @@
  */
 import {
   LayoutDashboard, Wallet, ShoppingBag, Megaphone, Users, MessageCircle, Package, Truck, Globe,
-  UserCog, CalendarCheck, Library, Lock, Sparkles, ChartColumn, Settings, Star, Sun, Clapperboard, TrendingUp, PackageX, type LucideIcon,
+  UserCog, CalendarCheck, Library, Lock, Sparkles, ChartColumn, Settings, Star, House, Receipt, Scale, type LucideIcon,
 } from "lucide-react";
 
 export type ModuleStatus = "ativo" | "parcial" | "planejado";
@@ -71,25 +71,29 @@ export function moduleBySlug(slug: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Navegação principal (cockpit diário). O operacional (produto, estoque, pedido e
-// financeiro) mora no ERP Tray; o atendimento no Kommo; a grade de posts na mLabs.
-// Os demais módulos continuam existindo (rotas, dados, API) e ficam em
-// Configurações → Arquivo e na busca (Ctrl+K).
+// Navegação principal: gestor financeiro da loja. Os demais módulos continuam existindo
+// (rotas, dados, API) e ficam em Configurações → Arquivo e na busca (Ctrl+K).
 // ---------------------------------------------------------------------------
 export interface NavItem { slug: string; href: string; label: string; icon: LucideIcon; anyOf: string[] }
 
-export const COCKPIT_NAV: NavItem[] = [
-  { slug: "hoje", href: "/", label: "Hoje", icon: Sun, anyOf: ["central"] },
-  { slug: "atendimento", href: "/atendimento", label: "WhatsApp/Kommo", icon: MessageCircle, anyOf: ["whatsapp", "crm"] },
-  { slug: "conteudo", href: "/conteudo", label: "Conteúdo", icon: Clapperboard, anyOf: ["marketing"] },
-  { slug: "trafego", href: "/trafego", label: "Tráfego", icon: TrendingUp, anyOf: ["marketing"] },
-  { slug: "estoque-critico", href: "/estoque-critico", label: "Estoque crítico", icon: PackageX, anyOf: ["estoque"] },
+export const MAIN_NAV: NavItem[] = [
+  { slug: "inicio", href: "/", label: "Início", icon: House, anyOf: ["financeiro"] },
+  { slug: "vendas", href: "/vendas", label: "Vendas do dia", icon: ShoppingBag, anyOf: ["financeiro"] },
+  { slug: "contas", href: "/contas", label: "Contas da loja", icon: Receipt, anyOf: ["financeiro"] },
+  { slug: "fornecedores", href: "/fornecedores", label: "Fornecedores", icon: Truck, anyOf: ["financeiro"] },
+  { slug: "balanco", href: "/balanco", label: "Balanço", icon: Scale, anyOf: ["financeiro"] },
+  { slug: "influencers", href: "/influencers", label: "Influencers", icon: Star, anyOf: ["marketing"] },
 ];
 export const SETTINGS_NAV: NavItem = { slug: "configuracoes", href: "/configuracoes", label: "Configurações", icon: Settings,
   anyOf: ["configuracoes", "configuracoes.metas", "configuracoes.usuarios", "configuracoes.auditoria", "integracoes"] };
 
 /** Telas internas que saíram das abas dos módulos (continuam acessíveis pelo endereço e pelo Arquivo). */
 export const HIDDEN_SCREENS: { href: string; label: string; module: string; permission: string; why: string }[] = [
+  { href: "/hoje", label: "Hoje (resumo do dia anterior)", module: "Cockpit", permission: "central", why: "Substituída pelo Início financeiro" },
+  { href: "/atendimento", label: "WhatsApp/Kommo", module: "Cockpit", permission: "whatsapp", why: "Atendimento fica no Kommo" },
+  { href: "/conteudo", label: "Conteúdo", module: "Cockpit", permission: "marketing", why: "Fora do gestor financeiro" },
+  { href: "/trafego", label: "Tráfego", module: "Cockpit", permission: "marketing", why: "Fora do gestor financeiro" },
+  { href: "/estoque-critico", label: "Estoque crítico", module: "Cockpit", permission: "estoque", why: "Fora do gestor financeiro" },
   { href: "/marketing/concorrencia", label: "Concorrentes detalhados", module: "Marketing Studio", permission: "marketing", why: "Pouco uso no dia a dia" },
   { href: "/marketing/identidade", label: "Diretrizes de marca e identidade visual", module: "Marketing Studio", permission: "marketing", why: "Referência, não rotina" },
   { href: "/agenda/anotacoes", label: "Notas soltas (anotações)", module: "Agenda e Tarefas", permission: "agenda", why: "Tarefas cobrem o dia a dia" },
@@ -101,10 +105,10 @@ export const HIDDEN_SCREENS: { href: string; label: string; module: string; perm
 
 /** Por que cada módulo saiu do menu principal (mostrado em Configurações → Arquivo). */
 export const ARCHIVE_REASON: Record<string, string> = {
-  central: "Substituída pela tela Hoje",
-  financeiro: "Mora no ERP Tray", comercial: "Pedidos e vendas moram no ERP Tray", estoque: "Catálogo e estoque moram na Tray (exceções em Estoque crítico)",
-  compras: "Mora no ERP Tray", ecommerce: "Produtos e pedidos moram na Tray", whatsapp: "Atendimento mora no Kommo (resumo em WhatsApp/Kommo)",
-  relatorios: "Ainda não construído", marketing: "Ferramentas de criação (resumo em Conteúdo e Tráfego)", influencers: "Apoio de marketing",
-  clientes: "Apoio de CRM (o funil mora no Kommo)", agenda: "Tarefas de hoje aparecem na tela Hoje", equipe: "Apoio", biblioteca: "Apoio",
+  central: "Substituída pelo Início financeiro",
+  financeiro: "Telas avançadas (DRE, conciliação, dívidas). Não usam as Vendas do dia", comercial: "Pedidos e vendas moram no ERP Tray", estoque: "Catálogo e estoque moram na Tray",
+  compras: "Pedidos de coleção (boletos ficam em Fornecedores)", ecommerce: "Produtos e pedidos moram na Tray", whatsapp: "Atendimento mora no Kommo ",
+  relatorios: "Ainda não construído", marketing: "Ferramentas de criação",
+  clientes: "Apoio de CRM (o funil mora no Kommo)", agenda: "Apoio", equipe: "Apoio", biblioteca: "Apoio",
   socios: "Área restrita dos proprietários", inteligencia: "Assistente e relatórios de IA",
 };

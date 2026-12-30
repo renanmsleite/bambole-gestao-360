@@ -12,7 +12,7 @@ import {
   type PreviewRow, type StatementRow, type TitleRow,
 } from "@/lib/finance/import";
 
-const refresh = () => { revalidatePath("/financeiro", "layout"); revalidatePath("/"); };
+const refresh = () => revalidatePath("/", "layout");
 const uuidOrNull = z.union([z.literal(""), z.uuid()]).optional().nullable().transform((v) => v || null);
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida.");
 const money = (msg = "Valor inválido.") => z.union([z.string(), z.number()]).transform((v, ctx) => {
@@ -25,8 +25,9 @@ const pm = z.enum(PAYMENT_METHODS.map((p) => p[0]) as [PaymentMethod, ...Payment
 
 // ------------------------------------------------------------------ Opções de formulário
 export interface FinanceOptions {
+  orgId: string;
   units: { id: string; name: string }[];
-  categories: { id: string; name: string; kind: "pagar" | "receber"; dre_group: string }[];
+  categories: { id: string; name: string; kind: "pagar" | "receber"; dre_group: string; group: string | null }[];
   suppliers: { id: string; name: string }[];
   costCenters: { id: string; name: string }[];
   accounts: { id: string; name: string }[];
@@ -38,13 +39,18 @@ export async function getFinanceOptions(): Promise<FinanceOptions> {
   const supabase = await createClient();
   const org = s.org.id;
   const [c, sp, cc, a, aq] = await Promise.all([
-    supabase.from("financial_categories").select("id, name, kind, dre_group").eq("org_id", org).eq("active", true).order("name"),
+    supabase.from("financial_categories").select("id, name, kind, dre_group, financial_groups(name, position)").eq("org_id", org).eq("active", true).order("position").order("name"),
     supabase.from("suppliers").select("id, name").eq("org_id", org).eq("active", true).order("name"),
     supabase.from("cost_centers").select("id, name").eq("org_id", org).eq("active", true).order("name"),
     supabase.from("financial_accounts").select("id, name").eq("org_id", org).eq("active", true).order("name"),
     supabase.from("card_acquirers").select("id, name").eq("org_id", org).eq("active", true).order("name"),
   ]);
-  return { units: s.units, categories: (c.data ?? []) as FinanceOptions["categories"], suppliers: sp.data ?? [], costCenters: cc.data ?? [],
+  // Contas da loja primeiro, na ordem dos grupos; categorias sem grupo no fim
+  const categories = (c.data ?? []).map(({ financial_groups: g, ...rest }) => {
+    const grp = (Array.isArray(g) ? g[0] : g) as { name: string; position: number } | null;
+    return { ...rest, group: grp?.name ?? null, pos: grp?.position ?? 1e6 };
+  }).sort((a, b) => a.pos - b.pos) as FinanceOptions["categories"];
+  return { orgId: org, units: s.units, categories, suppliers: sp.data ?? [], costCenters: cc.data ?? [],
     accounts: a.data ?? [], acquirers: aq.data ?? [], currentUnitId: s.unitId };
 }
 

@@ -16,7 +16,7 @@ import { PAYMENT_METHODS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import type { EntryViewRow } from "@/modules/financeiro/queries";
 import { StatusBadge, STATUS_LABEL } from "./status";
-import { EntryEditor } from "./entry-editor";
+import { EntryEditor, type EntryDefaults } from "./entry-editor";
 import { PaymentDialog } from "./payment-dialog";
 import { AttachmentsDialog } from "./attachments-dialog";
 import { ImportDialog } from "./import-dialog";
@@ -28,7 +28,8 @@ export interface EntriesViewProps {
   kind: "pagar" | "receber"; orgId: string; rows: EntryViewRow[]; count: number; page: number; pageSize: number;
   totals: { amount: number; open: number; updated: number; paid: number; overdue: number };
   categories: { id: string; name: string }[]; suppliers: { id: string; name: string }[];
-  cardMode?: boolean;
+  /** Página de um fornecedor: sem a coluna e os totais que já estão no topo; mostra pagos e em aberto. */
+  supplierMode?: boolean; cardMode?: boolean; defaults?: EntryDefaults;
   perms: { create: boolean; edit: boolean; delete: boolean; export: boolean; import: boolean; renegotiate: boolean };
 }
 
@@ -61,12 +62,12 @@ export function EntriesView(p: EntriesViewProps) {
 
   return (
     <div>
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {!p.supplierMode && <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label={isPay ? "Em aberto (filtro)" : "A receber (filtro)"} value={formatBRL(p.totals.open)} hint={`${p.count} título(s)`} />
         <Kpi label="Valor atualizado" value={formatBRL(p.totals.updated)} hint="com multa e juros estimados" tone={p.totals.updated > p.totals.open + 0.005 ? "danger" : undefined} />
         <Kpi label="Vencidos" value={formatBRL(p.totals.overdue)} tone={p.totals.overdue > 0 ? "danger" : undefined} />
         <Kpi label={isPay ? "Já pago (filtro)" : "Já recebido (filtro)"} value={formatBRL(p.totals.paid)} />
-      </div>
+      </div>}
 
       <div className="mb-3 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
@@ -74,7 +75,7 @@ export function EntriesView(p: EntriesViewProps) {
             <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-subtle" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Descrição, fornecedor, documento…" className="w-64 pl-8" aria-label="Pesquisar" />
           </form>
-          <NativeSelect className="w-44" value={sp.get("status") ?? "em_aberto"} onChange={(e) => setParam("status", e.target.value)} aria-label="Status">
+          <NativeSelect className="w-44" value={sp.get("status") ?? (p.supplierMode ? "todos" : "em_aberto")} onChange={(e) => setParam("status", e.target.value)} aria-label="Status">
             <option value="em_aberto">Em aberto</option>
             {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{isPay ? v.label : v.label.replace("Paga", "Recebida").replace("Parcialmente paga", "Parcialmente recebida")}</option>)}
             <option value="todos">Todos</option>
@@ -82,7 +83,7 @@ export function EntriesView(p: EntriesViewProps) {
           <Input type="date" className="w-40" value={sp.get("de") ?? ""} onChange={(e) => setParam("de", e.target.value || null)} aria-label="Vencimento de" />
           <Input type="date" className="w-40" value={sp.get("ate") ?? ""} onChange={(e) => setParam("ate", e.target.value || null)} aria-label="Vencimento até" />
           <NativeSelect className="w-48" value={sp.get("categoria") ?? ""} onChange={(e) => setParam("categoria", e.target.value || null)} aria-label="Categoria">
-            <option value="">Todas as categorias</option>{p.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            <option value="">Todas as contas</option>{p.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </NativeSelect>
           {isPay && p.suppliers.length > 0 && (
             <NativeSelect className="w-48" value={sp.get("fornecedor") ?? ""} onChange={(e) => setParam("fornecedor", e.target.value || null)} aria-label="Fornecedor">
@@ -104,27 +105,27 @@ export function EntriesView(p: EntriesViewProps) {
             </Dropdown>
           )}
           {p.perms.import && <Button variant="outline" size="sm" onClick={() => setDialog({ type: "import" })}><FileUp />Importar</Button>}
-          {p.perms.create && !p.cardMode && <Button size="sm" onClick={() => setDialog({ type: "new" })}><Plus />{isPay ? "Nova conta a pagar" : "Nova conta a receber"}</Button>}
+          {p.perms.create && !p.cardMode && <Button size="sm" onClick={() => setDialog({ type: "new" })}><Plus />{p.supplierMode ? "Novo boleto" : isPay ? "Nova conta a pagar" : "Nova conta a receber"}</Button>}
         </div>
       </div>
 
       {p.rows.length === 0 ? (
         <EmptyState title="Nenhum título encontrado" description={sp.toString() ? "Ajuste os filtros." : isPay ? "Cadastre a primeira conta a pagar ou importe uma planilha." : "Vendas a prazo e no cartão aparecem aqui automaticamente."} />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="relative overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-sm">
             <thead className="bg-surface-2/60 text-left text-[12px] text-muted">
               <tr>
                 {isPay && p.perms.renegotiate && <th className="w-8 px-3 py-2.5"><span className="sr-only">Selecionar</span></th>}
                 <th className="px-3 py-2.5 font-medium">Vencimento</th>
                 <th className="px-3 py-2.5 font-medium">Descrição</th>
-                <th className="px-3 py-2.5 font-medium">{isPay ? "Fornecedor" : "Origem"}</th>
-                <th className="px-3 py-2.5 font-medium">Categoria</th>
+                {!p.supplierMode && <th className="px-3 py-2.5 font-medium">{isPay ? "Fornecedor" : "Origem"}</th>}
+                <th className="px-3 py-2.5 font-medium">{isPay ? "Conta" : "Categoria"}</th>
                 {p.cardMode && <th className="px-3 py-2.5 text-right font-medium">Bruto</th>}
                 {p.cardMode && <th className="px-3 py-2.5 text-right font-medium">Taxa</th>}
-                <th className="px-3 py-2.5 text-right font-medium">{p.cardMode ? "Líquido" : "Original"}</th>
+                <th className="px-3 py-2.5 text-right font-medium">{p.cardMode ? "Líquido" : p.supplierMode ? "Valor" : "Original"}</th>
                 <th className="px-3 py-2.5 text-right font-medium">Em aberto</th>
-                <th className="px-3 py-2.5 text-right font-medium">Atualizado</th>
+                {!p.supplierMode && <th className="px-3 py-2.5 text-right font-medium">Atualizado</th>}
                 <th className="px-3 py-2.5 font-medium">{isPay ? "Pagamento" : p.cardMode ? "Recebido" : "Recebimento"}</th>
                 <th className="px-3 py-2.5 font-medium">Status</th>
                 <th className="px-3 py-2.5"><span className="sr-only">Ações</span></th>
@@ -152,17 +153,17 @@ export function EntriesView(p: EntriesViewProps) {
                           r.debt_id && "Dívida", r.renegotiation_id && "Renegociação", r.attachments_count > 0 && `${r.attachments_count} anexo(s)`].filter(Boolean).join(" · ")}
                       </p>
                     </td>
-                    <td className="max-w-48 truncate px-3 py-2.5 text-muted">
+                    {!p.supplierMode && <td className="max-w-48 truncate px-3 py-2.5 text-muted">
                       {isPay ? (r.supplier_name ?? r.counterparty ?? "—")
                         : r.sale_id ? <>{p.cardMode && r.acquirer_name ? `${r.acquirer_name} · ` : ""}{p.cardMode && r.card_brand ? `${r.card_brand.toUpperCase()} · ` : ""}Venda {r.sale_date ? formatDate(r.sale_date) : ""}<span className="block text-[11px]">{METHOD[r.payment_method ?? ""] ?? ""}{r.installment_total ? ` ${r.installment_number}/${r.installment_total}` : ""}</span></>
                         : (r.counterparty ?? "—")}
-                    </td>
+                    </td>}
                     <td className="max-w-40 truncate px-3 py-2.5 text-muted">{r.category_name ?? "—"}</td>
                     {p.cardMode && <td className="px-3 py-2.5 text-right tabular">{formatBRL(r.gross_amount)}</td>}
                     {p.cardMode && <td className="px-3 py-2.5 text-right tabular text-muted">{formatBRL(r.fee_amount)}</td>}
                     <td className="px-3 py-2.5 text-right tabular">{formatBRL(r.amount)}</td>
                     <td className="px-3 py-2.5 text-right font-medium tabular">{open ? formatBRL(r.open_amount) : "—"}</td>
-                    <td className={cn("px-3 py-2.5 text-right tabular", r.updated_amount > r.open_amount + 0.005 && "text-danger")}>{open ? formatBRL(r.updated_amount) : "—"}</td>
+                    {!p.supplierMode && <td className={cn("px-3 py-2.5 text-right tabular", r.updated_amount > r.open_amount + 0.005 && "text-danger")}>{open ? formatBRL(r.updated_amount) : "—"}</td>}
                     <td className="whitespace-nowrap px-3 py-2.5 text-[12px] text-muted">
                       {r.paid_at ? <>{formatDate(r.paid_at)}{p.cardMode && <span className={cn("block tabular", Math.abs(Number(r.total_paid) - Number(r.amount)) > 0.005 ? "text-danger" : "")}>{formatBRL(r.total_paid)}{Math.abs(Number(r.total_paid) - Number(r.amount)) > 0.005 ? ` (dif. ${formatBRL(Number(r.total_paid) - Number(r.amount))})` : ""}</span>}</>
                         : r.paid_amount > 0 ? `${formatBRL(r.paid_amount)} pago` : "—"}
@@ -202,10 +203,10 @@ export function EntriesView(p: EntriesViewProps) {
           </div>
         </div>
       )}
-      {isPay && <p className="mt-3 text-[12px] text-subtle">Valor atualizado = saldo em aberto + multa e juros de mora estimados pelos percentuais do título. Parcelas de dívidas e renegociações são geridas em <Link href="/financeiro/endividamento" className="underline">Endividamento</Link>.</p>}
+      {isPay && pathname.startsWith("/financeiro") && <p className="mt-3 text-[12px] text-subtle">Valor atualizado = saldo em aberto + multa e juros de mora estimados pelos percentuais do título. Parcelas de dívidas e renegociações são geridas em <Link href="/financeiro/endividamento" className="underline">Endividamento</Link>.</p>}
 
       <Dialog open={dialog !== null} onOpenChange={(o) => !o && close()}>
-        {dialog?.type === "new" && <DialogContent title={isPay ? "Nova conta a pagar" : "Nova conta a receber"} className="max-w-2xl"><EntryEditor kind={p.kind} onDone={close} /></DialogContent>}
+        {dialog?.type === "new" && <DialogContent title={isPay ? "Nova conta a pagar" : "Nova conta a receber"} className="max-w-2xl"><EntryEditor kind={p.kind} defaults={p.defaults} onDone={close} /></DialogContent>}
         {dialog?.type === "edit" && (
           <DialogContent title="Editar lançamento" className="max-w-2xl">
             <EntryEditor kind={p.kind} onDone={close} entry={{ ...dialog.row, amount: Number(dialog.row.amount), fine_pct: Number(dialog.row.fine_pct), interest_month_pct: Number(dialog.row.interest_month_pct) }} />

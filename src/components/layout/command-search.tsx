@@ -8,7 +8,10 @@ import { globalSearch, type SearchHit } from "@/modules/shell/actions";
 import { visibleModules } from "./sidebar";
 import type { PermissionMap } from "@/lib/permissions";
 
-const KIND_LABEL: Record<string, string> = { cliente: "Clientes", tarefa: "Tarefas", financeiro: "Financeiro", campanha: "Campanhas", marca: "Marcas" };
+const KIND_LABEL: Record<string, string> = { cliente: "Clientes", tarefa: "Tarefas", financeiro: "Financeiro", campanha: "Campanhas", marca: "Marcas", fornecedor: "Fornecedores" };
+
+/** Resultados do financeiro abrem nas telas do menu. */
+const target = (h: string) => h.replace("/financeiro/contas-a-pagar?", "/contas/lancamentos?status=todos&").replace(/^\/compras\/fornecedores\//, "/fornecedores/");
 
 export function CommandSearch({ permissions }: { permissions: PermissionMap }) {
   const router = useRouter();
@@ -56,7 +59,7 @@ export function CommandSearch({ permissions }: { permissions: PermissionMap }) {
             <Command shouldFilter={false} label="Busca global">
               <div className="flex items-center gap-2 border-b border-border px-4">
                 <Search className="size-4 text-subtle" />
-                <Command.Input value={query} onValueChange={setQuery} placeholder="Busque clientes, tarefas, lançamentos, módulos…"
+                <Command.Input value={query} onValueChange={setQuery} placeholder="Busque contas, boletos, fornecedores…"
                   className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-subtle" />
               </div>
               <Command.List className="max-h-[60vh] overflow-y-auto p-2">
@@ -67,7 +70,7 @@ export function CommandSearch({ permissions }: { permissions: PermissionMap }) {
                 {Object.entries(grouped).map(([kind, items]) => (
                   <Command.Group key={kind} heading={KIND_LABEL[kind] ?? kind} className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-subtle">
                     {items.map((h) => (
-                      <Command.Item key={h.kind + h.id + h.title} value={h.kind + h.id} onSelect={() => go(h.href)}
+                      <Command.Item key={h.kind + h.id + h.title} value={h.kind + h.id} onSelect={() => go(target(h.href))}
                         className="flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm data-[selected=true]:bg-surface-2">
                         <span className="truncate">{h.title}</span>
                         <span className="ml-3 shrink-0 text-[12px] text-muted">{h.subtitle}</span>

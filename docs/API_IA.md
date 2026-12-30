@@ -71,3 +71,16 @@ curl -H "Authorization: Bearer $CHAVE" "https://SEU-DOMINIO/api/v1/tabelas/sales
 - Respostas muito grandes no conector são cortadas em ~200 mil caracteres: peça colunas e filtros.
 - O servidor guarda a sessão do usuário de integração cifrada e a renova sozinho; a primeira chamada após um tempo parado pode levar um segundo a mais.
 - Os dados enviados a uma IA saem do sistema e seguem as regras dessa empresa (Anthropic, OpenAI etc.). Dê a cada IA só os módulos de que ela precisa.
+
+## Financeiro da loja: lançar e lembrar pagamentos
+
+| Para | Função | Argumentos |
+|---|---|---|
+| Lembrar pagamentos | `contas_a_vencer` | `{"p_org": "…", "p_dias": 7}`: vencidas, de hoje e dos próximos dias, com linha digitável e se há boleto anexado |
+| Lançar conta ou boleto | `create_financial_entries` | `{"p": {"org_id": "…", "kind": "pagar", "description": "…", "amount": 300, "installments": 3, "first_due_date": "2027-01-10", "category_id": "…", "supplier_id": "…", "barcode": "…"}}` (`amount` é o total) |
+| Lançar conta já paga | `create_financial_entries` | os mesmos campos com 1 parcela, `"paid": true, "paid_at": "2026-12-10"` |
+| Dar baixa | `register_payment` | `{"p_entry": "…", "p_paid_at": "2027-01-10", "p_amount": 100}` |
+| Vendas do dia | `save_daily_sales` | `{"p_org": "…", "p_rows": [{"day": "2026-12-29", "card_gross": 1000, "card_net": 950, "cash": 200, "worked": true}]}` (repetir o dia corrige) |
+| Balanço do ano | `get_store_balance` | `{"p_org": "…", "p_unit": null, "p_year": 2026}` |
+
+O sistema não envia avisos para a IA: ela precisa consultar `contas_a_vencer` numa rotina (por exemplo, todo dia às 8h). O arquivo do boleto não é lido pela API; a linha digitável, sim.

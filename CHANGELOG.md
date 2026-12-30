@@ -2,6 +2,25 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [0.24.0] — 30/12/2026 — Gestor financeiro da loja
+
+### Alterado
+- **Menu:** Início, Vendas do dia, Contas da loja, Fornecedores, Balanço, Influencers + Configurações. Hoje (agora em `/hoje`), WhatsApp/Kommo, Conteúdo, Tráfego e Estoque crítico foram para **Configurações › Arquivo**, sem apagar nada.
+- Cadastro rápido (+): só Conta ou boleto e Vendas do dia. Seletor de período só aparece nas telas antigas que o usam.
+- Lançamentos: conta escolhida por grupo, campos raros em "Mais opções", linha digitável preenche valor e vencimento, arquivo do boleto já no cadastro (parcela única). Em "Todos", o que falta pagar vem primeiro.
+
+### Adicionado
+- **Início** (`/`): entradas líquidas, saídas pagas e lucro do mês, contas vencidas, próximos 7 e 30 dias com pagamento, cópia da linha digitável e boleto; aviso de dias sem vendas lançadas.
+- **Vendas do dia** (`/vendas`), **Contas da loja** (`/contas`, por mês, ano e lançamentos), **Fornecedores** (`/fornecedores`) e **Balanço** (`/balanco`).
+- Regras: pago conta no mês do pagamento; a pagar, no mês do vencimento. Lucro = (maquininhas líquido + dinheiro) − saídas pagas. Mês sem vendas não vira prejuízo.
+- Funções para IAs: `save_daily_sales`, `get_store_balance`, `contas_a_vencer` (guia em `docs/API_IA.md`).
+
+### Banco
+- `20261230003200_store_finance.sql`: só acrescenta (`financial_groups`, `daily_sales`, colunas `group_id` e `position` em `financial_categories` e as funções acima).
+
+### Atenção
+- O DRE e as telas antigas do Financeiro não usam as Vendas do dia.
+
 ## [0.23.0] — 20/12/2026 — Cockpit diário
 
 A Gestão 360° virou apoio de marketing, CRM/WhatsApp e tarefas. O operacional (produto, variação, estoque, pedido e financeiro) mora no ERP Tray; o atendimento no Kommo; a grade de posts na mLabs. A Gestão mostra o resumo e o que precisa de ação.

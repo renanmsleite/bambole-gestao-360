@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { isAdLead, kommoBase, leadRow, stageRows, taskRow, waitingStageIds, KOMMO_WON } from "@/lib/integrations/kommo";
 import { metaInsightRow } from "@/lib/integrations/normalize";
 import { isEndingSoon, isStale, staleFullGrid, type StockVariant } from "@/modules/cockpit/stock";
-import { COCKPIT_NAV, HIDDEN_SCREENS, MODULES, SETTINGS_NAV } from "@/lib/modules";
+import { MAIN_NAV, HIDDEN_SCREENS, MODULES, SETTINGS_NAV } from "@/lib/modules";
 import { MARKETING_NAV } from "@/modules/marketing/ui/nav";
 import { CRM_NAV } from "@/modules/crm/nav";
 import { AGENDA_NAV } from "@/modules/agenda/nav";
@@ -64,9 +64,9 @@ describe("estoque crítico", () => {
   });
 });
 
-describe("navegação do cockpit", () => {
-  it("menu principal com no máximo 5 telas + Configurações", () => {
-    expect(COCKPIT_NAV.map((n) => n.label)).toEqual(["Hoje", "WhatsApp/Kommo", "Conteúdo", "Tráfego", "Estoque crítico"]);
+describe("navegação", () => {
+  it("menu principal: gestor financeiro + influencers + Configurações", () => {
+    expect(MAIN_NAV.map((n) => n.label)).toEqual(["Início", "Vendas do dia", "Contas da loja", "Fornecedores", "Balanço", "Influencers"]);
     expect(SETTINGS_NAV.href).toBe("/configuracoes");
   });
   it("nenhum módulo foi removido do registro (só saiu do menu)", () => {
@@ -75,6 +75,7 @@ describe("navegação do cockpit", () => {
   });
   it("telas ocultas saíram das abas e estão listadas no Arquivo", () => {
     const tabs = [...MARKETING_NAV, ...CRM_NAV, ...AGENDA_NAV, ...WA_NAV].map(([href]) => href as string);
+    for (const h of ["/hoje", "/atendimento", "/conteudo", "/trafego", "/estoque-critico"]) expect(HIDDEN_SCREENS.some((s) => s.href === h)).toBe(true);
     for (const h of ["/marketing/concorrencia", "/marketing/identidade", "/clientes/segmentos", "/agenda/anotacoes", "/whatsapp/templates", "/whatsapp/respostas"]) {
       expect(tabs).not.toContain(h);
       expect(HIDDEN_SCREENS.some((s) => s.href === h)).toBe(true);

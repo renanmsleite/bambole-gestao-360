@@ -88,7 +88,7 @@ export function filtersToSearch(filters: Record<string, unknown> | undefined, se
 // ---------------------------------------------------------------- Agrupamento de tabelas por módulo
 const GROUPS: [RegExp, string][] = [
   [/^(organizations|units|profiles|memberships|permission_catalog|role_permissions|member_permissions|platform_settings|audit_logs)$/, "Empresa, unidades e acessos"],
-  [/^(financial_|account_transfers|debts|renegotiations|card_|bank_statement|cost_centers|import_batches)/, "Financeiro"],
+  [/^(financial_|daily_sales|account_transfers|debts|renegotiations|card_|bank_statement|cost_centers|import_batches)/, "Financeiro"],
   [/^(sales|sale_|sales_|sellers|seller_|commercial_|commission_|store_traffic|shifts|sales_reps)/, "Comercial e vendas"],
   [/^(customers|customer_|crm_|loyalty_)/, "Clientes, CRM e fidelidade"],
   [/^(products|product_|stock_|deliver)/, "Produtos e estoque"],

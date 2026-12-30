@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { usePathname } from "next/navigation";
 import { Menu, Sparkles } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -15,8 +16,12 @@ import { UnitSelect } from "./unit-select";
 import { AiPanel } from "@/components/ai/ai-panel";
 import type { ShellContext } from "./types";
 
+/** As telas do gestor financeiro têm navegação própria de mês e ano. */
+const USES_PERIOD = /^\/(?!$|vendas|contas|fornecedores|balanco|influencers|configuracoes)/;
+
 export function Header({ ctx }: { ctx: ShellContext }) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const pathname = usePathname();
   const [aiOpen, setAiOpen] = React.useState(false);
   return (
     <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur sm:px-5">
@@ -30,7 +35,7 @@ export function Header({ ctx }: { ctx: ShellContext }) {
       <CommandSearch permissions={ctx.permissions} />
       <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
         <UnitSelect units={ctx.units} unitId={ctx.unitId} locked={ctx.unitLocked} />
-        <PeriodSelect />
+        {USES_PERIOD.test(pathname) && <PeriodSelect />}
         <QuickCreate permissions={ctx.permissions} />
         {can(ctx.permissions, "ia") && (
           <Button variant="ghost" size="icon" onClick={() => setAiOpen(true)} aria-label="Inteligência Bambolê" title="Inteligência Bambolê">

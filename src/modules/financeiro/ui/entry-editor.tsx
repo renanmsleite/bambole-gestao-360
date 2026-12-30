@@ -7,8 +7,9 @@ import { Field, Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createTitles, getFinanceOptions, updateTitle, type FinanceOptions } from "@/modules/financeiro/actions";
 import { PAYMENT_METHODS } from "@/lib/schemas";
-import { formatBRL, parseBRL, todayISO } from "@/lib/format";
-import { DRE_GROUP_LABEL } from "./status";
+import { formatBRL, formatDate, parseBRL, todayISO } from "@/lib/format";
+import { parseBoleto } from "@/lib/finance/boleto";
+import { uploadAttachment } from "@/modules/shared/upload";
 
 export interface EditableEntry {
   id: string; kind: "pagar" | "receber"; description: string; supplier_id: string | null; counterparty: string | null;
@@ -27,7 +28,10 @@ export function useFinanceOptions(open: boolean) {
   return { options, error };
 }
 
-export function EntryEditor({ kind, entry, onDone }: { kind: "pagar" | "receber"; entry?: EditableEntry; onDone: () => void }) {
+export interface EntryDefaults { supplier_id?: string; category_id?: string; description?: string; due_date?: string }
+const MAX_FILE = 10 * 1024 * 1024;
+
+export function EntryEditor({ kind, entry, defaults, onDone }: { kind: "pagar" | "receber"; entry?: EditableEntry; defaults?: EntryDefaults; onDone: () => void }) {
   const router = useRouter();
   const { options, error } = useFinanceOptions(true);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
@@ -35,24 +39,42 @@ export function EntryEditor({ kind, entry, onDone }: { kind: "pagar" | "receber"
   const [amount, setAmount] = React.useState(entry ? String(entry.amount).replace(".", ",") : "");
   const [installments, setInstallments] = React.useState(1);
   const [paid, setPaid] = React.useState(false);
+  const [due, setDue] = React.useState(entry?.due_date ?? defaults?.due_date ?? todayISO());
+  const [barcode, setBarcode] = React.useState(entry?.barcode ?? "");
+  const [files, setFiles] = React.useState<File[]>([]);
+  const digits = barcode.replace(/\D/g, "");
+  const boleto = digits.length >= 44 ? parseBoleto(barcode, todayISO()) : null;
+  const onBarcode = (v: string) => {
+    setBarcode(v);
+    if (isEdit) return;
+    const b = parseBoleto(v, todayISO());
+    if (b?.amount) setAmount(b.amount.toFixed(2).replace(".", ","));
+    if (b?.dueDate) setDue(b.dueDate);
+  };
   const isEdit = Boolean(entry);
   const label = kind === "pagar" ? "Fornecedor / favorecido" : "Cliente / pagador";
 
   if (error) return <p className="p-5 text-sm text-danger">{error}</p>;
   if (!options) return <div className="space-y-3 p-5"><Skeleton className="h-9" /><Skeleton className="h-9" /><Skeleton className="h-28" /></div>;
   const cats = options.categories.filter((c) => c.kind === kind);
+  const groups = [...new Set(cats.map((c) => c.group))];
   const total = parseBRL(amount) ?? 0;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    if (files.some((x) => x.size > MAX_FILE)) { toast.error("Cada arquivo pode ter até 10 MB."); return; }
     setBusy(true);
     const res = isEdit
       ? await updateTitle({ ...f, id: entry!.id, amount, due_date: f.first_due_date!, competence_date: f.competence_date || f.first_due_date! } as never)
       : await createTitles({ ...f, kind, amount, installments, paid, paid_at: paid ? f.paid_at : "" } as never);
+    if (!res.ok) { setBusy(false); setErrors(res.fieldErrors ?? {}); toast.error(res.error); return; }
+    // Boleto escolhido no cadastro: anexa ao lançamento recém-criado
+    const id = !isEdit && "data" in res ? (res.data as { ids: string[] } | undefined)?.ids[0] : undefined;
+    const sent = id && installments === 1 ? await Promise.all(files.map((x) => uploadAttachment(options!.orgId, "financial_entry", id, x, "documento"))) : [];
     setBusy(false);
-    if (!res.ok) { setErrors(res.fieldErrors ?? {}); toast.error(res.error); return; }
-    toast.success(res.message);
+    if (sent.some((r) => !r.ok)) toast.error("A conta foi salva, mas o arquivo não foi enviado. Anexe de novo pela ação “Anexos”.");
+    else toast.success(files.length && sent.length ? "Conta salva com o boleto anexado." : res.message);
     router.refresh();
     onDone();
   }
@@ -60,28 +82,37 @@ export function EntryEditor({ kind, entry, onDone }: { kind: "pagar" | "receber"
   return (
     <form onSubmit={onSubmit} className="grid gap-4 p-5" noValidate>
       <Field label="Descrição" htmlFor="description" error={errors.description}>
-        <Input id="description" name="description" defaultValue={entry?.description.replace(/ \(\d+\/\d+\)$/, "") ?? ""} autoFocus
+        <Input id="description" name="description" defaultValue={entry?.description.replace(/ \(\d+\/\d+\)$/, "") ?? defaults?.description ?? ""} autoFocus
           placeholder={kind === "pagar" ? "Boleto coleção verão, aluguel, energia…" : "Crediário, serviço, outros recebimentos…"} />
       </Field>
+      {(isEdit || installments === 1) && (
+        <Field label="Linha digitável do boleto (opcional)" htmlFor="barcode"
+          error={digits.length >= 47 && !boleto ? "Não reconheci este código. Confira os números." : undefined}
+          hint={isEdit ? undefined : boleto ? `Boleto lido${boleto.amount ? `: ${formatBRL(boleto.amount)}` : ""}${boleto.dueDate ? `, vence em ${formatDate(boleto.dueDate)}` : ". Informe o vencimento"}.` : "Cole aqui e o valor e o vencimento são preenchidos."}>
+          <Input id="barcode" name="barcode" value={barcode} onChange={(e) => onBarcode(e.target.value)} inputMode="numeric" maxLength={60} />
+        </Field>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={label} htmlFor="supplier_id" hint={kind === "pagar" && options.suppliers.length === 0 ? "Cadastre fornecedores em Despesas." : undefined}>
+        <Field label={label} htmlFor="supplier_id" hint={kind === "pagar" && options.suppliers.length === 0 ? "Cadastre fornecedores na tela Fornecedores." : undefined}>
           {kind === "pagar" && options.suppliers.length > 0 ? (
-            <NativeSelect id="supplier_id" name="supplier_id" defaultValue={entry?.supplier_id ?? ""}>
+            <NativeSelect id="supplier_id" name="supplier_id" defaultValue={entry?.supplier_id ?? defaults?.supplier_id ?? ""}>
               <option value="">—</option>{options.suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </NativeSelect>
           ) : <Input id="counterparty" name="counterparty" defaultValue={entry?.counterparty ?? ""} />}
         </Field>
-        <Field label="Categoria" htmlFor="category_id" hint="Define a linha do DRE.">
-          <NativeSelect id="category_id" name="category_id" defaultValue={entry?.category_id ?? ""}>
-            <option value="">Sem categoria</option>
-            {cats.map((c) => <option key={c.id} value={c.id}>{c.name} · {DRE_GROUP_LABEL[c.dre_group] ?? c.dre_group}</option>)}
+        <Field label="Conta da loja" htmlFor="category_id" hint="Em qual linha das contas este valor entra.">
+          <NativeSelect id="category_id" name="category_id" defaultValue={entry?.category_id ?? defaults?.category_id ?? ""}>
+            <option value="">Escolha…</option>
+            {groups.map((g) => (
+              <optgroup key={g ?? "-"} label={g ?? "Outras"}>{cats.filter((c) => c.group === g).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>
+            ))}
           </NativeSelect>
         </Field>
         <Field label={isEdit ? "Valor original (R$)" : "Valor total (R$)"} htmlFor="amount" error={errors.amount}>
           <Input id="amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" />
         </Field>
         <Field label={isEdit ? "Vencimento" : "1º vencimento"} htmlFor="first_due_date" error={errors.first_due_date ?? errors.due_date}>
-          <Input id="first_due_date" name="first_due_date" type="date" defaultValue={entry?.due_date ?? todayISO()} />
+          <Input id="first_due_date" name="first_due_date" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
         </Field>
         {!isEdit && (<>
           <Field label="Parcelas" htmlFor="installments" hint={installments > 1 && total > 0 ? `${installments}x de ${formatBRL(total / installments)}` : undefined}>
@@ -94,6 +125,16 @@ export function EntryEditor({ kind, entry, onDone }: { kind: "pagar" | "receber"
             </NativeSelect>
           </Field>
         </>)}
+      </div>
+      {!isEdit && kind === "pagar" && (installments === 1 ? (
+        <Field label="Arquivo do boleto ou nota (opcional)" htmlFor="boleto_file" hint="PDF, foto ou XML, até 10 MB.">
+          <input id="boleto_file" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xml" onChange={(e) => setFiles([...(e.target.files ?? [])])}
+            className="text-[13px] file:mr-3 file:h-9 file:rounded-md file:border file:border-solid file:border-border-strong file:bg-surface file:px-3 file:text-[13px]" />
+        </Field>
+      ) : <p className="text-[12px] text-muted">Depois de salvar, anexe o boleto de cada parcela pela ação “Anexos” na lista.</p>)}
+      <details className="rounded-md border border-border p-3" open={isEdit}>
+      <summary className="cursor-pointer text-[13px] font-medium text-muted">Mais opções</summary>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2">
         <Field label="Data de emissão" htmlFor="issue_date"><Input id="issue_date" name="issue_date" type="date" defaultValue={entry?.issue_date ?? ""} /></Field>
         <Field label="Competência" htmlFor="competence_date" hint={installments > 1 ? "Em parcelas: cada uma no mês do seu vencimento, salvo se escolher competência única." : "Mês a que pertence. Padrão: vencimento."}>
           <Input id="competence_date" name="competence_date" type="date" defaultValue={entry?.competence_date ?? ""} />
@@ -106,7 +147,6 @@ export function EntryEditor({ kind, entry, onDone }: { kind: "pagar" | "receber"
           </Field>
         )}
         <Field label="Documento / NF" htmlFor="document_number"><Input id="document_number" name="document_number" defaultValue={entry?.document_number ?? ""} /></Field>
-        <Field label="Código de barras / linha digitável" htmlFor="barcode"><Input id="barcode" name="barcode" defaultValue={entry?.barcode ?? ""} inputMode="numeric" /></Field>
         <Field label="Multa por atraso (%)" htmlFor="fine_pct" hint="Usada no valor atualizado.">
           <Input id="fine_pct" name="fine_pct" inputMode="decimal" defaultValue={entry ? String(entry.fine_pct).replace(".", ",") : "0"} />
         </Field>
@@ -136,6 +176,7 @@ export function EntryEditor({ kind, entry, onDone }: { kind: "pagar" | "receber"
           </Field>
         )}
       </div>
+      </details>
       <Field label="Observações" htmlFor="notes"><Textarea id="notes" name="notes" rows={2} defaultValue={entry?.notes ?? ""} /></Field>
       {!isEdit && installments === 1 && (
         <div className="flex flex-wrap items-center gap-3 rounded-md border border-border p-3">
@@ -144,7 +185,6 @@ export function EntryEditor({ kind, entry, onDone }: { kind: "pagar" | "receber"
           {paid && <Input name="paid_at" type="date" defaultValue={todayISO()} className="w-44" aria-label="Data do pagamento" />}
         </div>
       )}
-      <p className="text-[12px] text-muted">Documento e comprovante podem ser anexados depois de salvar, pela ação “Anexos” na lista.</p>
       <div className="flex justify-end gap-2 border-t border-border pt-4">
         <Button type="button" variant="outline" onClick={onDone}>Cancelar</Button>
         <Button type="submit" loading={busy}>{isEdit ? "Salvar alterações" : installments > 1 ? `Criar ${installments} parcelas` : "Salvar"}</Button>
