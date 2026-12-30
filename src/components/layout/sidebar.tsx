@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, PanelLeftClose, PanelLeftOpen, Store } from "lucide-react";
+import { ChevronDown, NotebookPen, PanelLeftClose, PanelLeftOpen, Store } from "lucide-react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { MAIN_NAV, MODULES, SETTINGS_NAV, type NavItem } from "@/lib/modules";
 import { can, type PermissionMap } from "@/lib/permissions";
@@ -67,7 +67,11 @@ function SupplierLinks({ suppliers, collapsed, onNavigate }: { suppliers: Suppli
   );
 }
 
-export function NavList({ permissions, suppliers = [], collapsed, onNavigate }: { permissions: PermissionMap; suppliers?: SupplierNavItem[]; collapsed?: boolean; onNavigate?: () => void }) {
+const NAV_ITEM = "group relative flex min-h-[42px] items-center gap-3 rounded-[10px] px-3 text-[13px] transition-colors";
+const NAV_ACTIVE = "bg-cream font-bold text-accent-foreground before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-mustard";
+const NAV_IDLE = "text-foreground/85 hover:bg-surface-2";
+
+export function NavList({ permissions, suppliers = [], notebooks = [], collapsed, onNavigate }: { permissions: PermissionMap; suppliers?: SupplierNavItem[]; notebooks?: { id: string; name: string }[]; collapsed?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname(), items = mainNav(permissions);
   const open = React.useSyncExternalStore(subscribe, readOpen, () => true);
   return (
@@ -82,8 +86,8 @@ export function NavList({ permissions, suppliers = [], collapsed, onNavigate }: 
             const link = (
               <Link key={m.slug} href={m.href} onClick={onNavigate} aria-current={active ? "page" : undefined} aria-label={collapsed ? m.label : undefined}
                 className={cn(
-                  "group relative flex min-h-[42px] items-center gap-3 rounded-[10px] px-3 text-[13px] transition-colors",
-                  active ? "bg-cream font-bold text-accent-foreground before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-mustard" : "text-foreground/85 hover:bg-surface-2",
+                  NAV_ITEM,
+                  active ? NAV_ACTIVE : NAV_IDLE,
                   collapsed && "justify-center px-0", children && !collapsed && "pr-11",
                 )}>
                 <m.icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
@@ -106,6 +110,21 @@ export function NavList({ permissions, suppliers = [], collapsed, onNavigate }: 
           })}
         </div>
       ))}
+      {notebooks.length > 0 && (
+        <div className="grid grid-cols-1 gap-0.5">
+          {!collapsed && <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Controles à parte</p>}
+          {notebooks.map((x) => {
+            const href = `/controles/${x.id}`, active = pathname === href;
+            const link = (
+              <Link href={href} onClick={onNavigate} aria-current={active ? "page" : undefined} aria-label={collapsed ? x.name : undefined}
+                className={cn(NAV_ITEM, active ? NAV_ACTIVE : NAV_IDLE, collapsed && "justify-center px-0")}>
+                <NotebookPen className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />{!collapsed && <span className="truncate" title={x.name}>{x.name}</span>}
+              </Link>
+            );
+            return <React.Fragment key={x.id}>{collapsed ? <Tip label={x.name}>{link}</Tip> : link}</React.Fragment>;
+          })}
+        </div>
+      )}
     </nav>
   );
 }
@@ -127,7 +146,7 @@ export function Sidebar({ ctx, collapsed, onToggle }: { ctx: ShellContext; colla
       <div className={cn("flex justify-center", collapsed ? "pb-5 pt-4" : "px-7 pb-5 pt-6")}><Link href="/" aria-label="Visão geral"><BrandLockup collapsed={collapsed} /></Link></div>
       <div className={cn("flex-1 overflow-y-auto pb-4", collapsed ? "px-3" : "px-4")}>
         {!collapsed && <div className="mb-6"><StoreCard ctx={ctx} /></div>}
-        <NavList permissions={ctx.permissions} suppliers={ctx.suppliers} collapsed={collapsed} />
+        <NavList permissions={ctx.permissions} suppliers={ctx.suppliers} notebooks={ctx.notebooks} collapsed={collapsed} />
       </div>
       <div className={cn("flex items-center gap-1 border-t border-border py-3", collapsed ? "flex-col" : "px-4")}>
         <UserMenu ctx={ctx} full={!collapsed} />

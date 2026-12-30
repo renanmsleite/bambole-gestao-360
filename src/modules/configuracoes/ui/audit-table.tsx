@@ -13,7 +13,7 @@ type Log = { id: string; table_name: string; record_id: string | null; action: s
 const TABLES: Record<string, string> = {
   organizations: "Empresa", units: "Unidade", memberships: "Usuário", role_permissions: "Permissão de perfil", member_permissions: "Exceção de permissão",
   sales_channels: "Canal", brands: "Marca", customers: "Cliente", products: "Produto", stock_levels: "Estoque", sales: "Venda", sale_items: "Item de venda",
-  financial_accounts: "Conta financeira", financial_categories: "Categoria", financial_groups: "Grupo de contas", daily_sales: "Vendas do dia", financial_entries: "Lançamento financeiro", campaigns: "Campanha",
+  financial_accounts: "Conta financeira", financial_categories: "Categoria", financial_groups: "Grupo de contas", daily_sales: "Vendas do dia", sales_notebooks: "Controle à parte", sales_notebook_days: "Dia do controle à parte", financial_entries: "Lançamento financeiro", campaigns: "Campanha",
   tasks: "Tarefa", sales_goals: "Meta", attachments: "Anexo",
 };
 const ACTION: Record<string, { label: string; v: "success" | "info" | "danger" }> = {

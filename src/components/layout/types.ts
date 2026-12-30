@@ -13,4 +13,6 @@ export interface ShellContext {
   unreadNotifications: number;
   /** Fornecedores ativos, só para quem vê o financeiro. */
   suppliers: SupplierNavItem[];
+  /** Controles de vendas à parte, só para quem tem essa permissão. */
+  notebooks: { id: string; name: string }[];
 }

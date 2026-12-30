@@ -18,15 +18,16 @@ import { AiPanel } from "@/components/ai/ai-panel";
 import type { ShellContext } from "./types";
 
 /** As telas do gestor financeiro têm navegação própria de mês e ano. */
-const USES_PERIOD = /^\/(?!$|vendas|contas|fornecedores|balanco|fluxo|resultado|conferencia|influencers|configuracoes)/;
+const USES_PERIOD = /^\/(?!$|vendas|contas|fornecedores|balanco|fluxo|resultado|conferencia|influencers|controles|configuracoes)/;
 
 /** Onde a pessoa está: grupo do menu e tela. */
-function Crumb({ pathname }: { pathname: string }) {
+function Crumb({ pathname, notebooks }: { pathname: string; notebooks: ShellContext["notebooks"] }) {
   const at = (x: { href: string; also?: string[] }) => (x.href === "/" ? pathname === "/" : [x.href, ...(x.also ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`)));
   const nav = [...MAIN_NAV, SETTINGS_NAV].find(at), other = nav ? null : MODULES.find((m) => m.href !== "/" && at(m));
-  const label = nav?.label ?? other?.label;
+  const book = notebooks.find((x) => pathname === `/controles/${x.id}`);
+  const label = book?.name ?? nav?.label ?? other?.label;
   if (!label) return null;
-  return <p className="flex min-w-0 items-center gap-2 text-[13px] text-muted"><span className="hidden sm:inline">{nav?.section ?? "Arquivo"}</span><ChevronRight className="hidden size-3.5 shrink-0 sm:block" aria-hidden /><b className="truncate text-foreground">{label}</b></p>;
+  return <p className="flex min-w-0 items-center gap-2 text-[13px] text-muted"><span className="hidden sm:inline">{book ? "Controles à parte" : nav?.section ?? "Arquivo"}</span><ChevronRight className="hidden size-3.5 shrink-0 sm:block" aria-hidden /><b className="truncate text-foreground">{label}</b></p>;
 }
 
 export function Header({ ctx }: { ctx: ShellContext }) {
@@ -38,11 +39,11 @@ export function Header({ ctx }: { ctx: ShellContext }) {
       <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
         <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Abrir menu"><Menu /></Button>
         <DialogContent title="Menu" side="right" className="left-0 right-auto max-w-[280px] border-r">
-          <div className="p-4"><div className="mb-5 flex justify-center"><BrandLockup /></div><div className="mb-5"><StoreCard ctx={ctx} /></div><NavList permissions={ctx.permissions} suppliers={ctx.suppliers} onNavigate={() => setMobileOpen(false)} /></div>
+          <div className="p-4"><div className="mb-5 flex justify-center"><BrandLockup /></div><div className="mb-5"><StoreCard ctx={ctx} /></div><NavList permissions={ctx.permissions} suppliers={ctx.suppliers} notebooks={ctx.notebooks} onNavigate={() => setMobileOpen(false)} /></div>
         </DialogContent>
       </Dialog>
 
-      <Crumb pathname={pathname} />
+      <Crumb pathname={pathname} notebooks={ctx.notebooks} />
       <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-1.5">
         <CommandSearch permissions={ctx.permissions} />
         <UnitSelect units={ctx.units} unitId={ctx.unitId} locked={ctx.unitLocked} />

@@ -23,6 +23,8 @@ Financeiro da loja (principal uso do sistema):
 - Dar baixa: "register_payment" com {"p_entry", "p_paid_at", "p_amount"}, só depois que o usuário confirmar o pagamento.
 - Lembrar pagamentos: "contas_a_vencer" com {"p_org", "p_dias": 7} traz vencidas, de hoje e dos próximos dias, com a linha digitável.
 - Vendas do dia: "save_daily_sales" com {"p_org", "p_rows": [{"day", "card_gross", "card_net", "cash", "worked"}]}. Repetir um dia corrige o valor. É a forma preferida de lançar vendas. Nunca lance o total do mês num único dia; se um mês já estiver assim, ao enviar o dia a dia corrija também esse dia com o valor real dele, senão soma em dobro.
+- Caderno de vendas de alguém da equipe NÃO é venda oficial: não use save_daily_sales. Ache o controle em sales_notebooks (pelo nome) e grave com "save_notebook_days" {"p_notebook", "p_rows": [{"day", "amount"}]}. Esses valores não entram no balanço nem no resultado.
+- Mês ainda aberto: não lance o total de vendas até o usuário dizer que fechou.
 - Só tem o total do mês? Um lançamento "receber" na categoria Vendas, já pago, no último dia do mês. Dia a dia e total do mês não se somam: vale o maior.
 - Planilhas com coluna TOTAL: não lance o total como conta. Depois de importar, rode "get_finance_checks" com {"p_org"} e mostre ao usuário o que aparecer (totais lançados como conta, duplicados, sem conta escolhida).
 - Prefira o vencimento exato de cada boleto: os avisos no celular dependem dessa data.
