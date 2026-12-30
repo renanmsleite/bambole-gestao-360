@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
 
-/** Ícone: o "B" da logo oficial sobre amarelo-manteiga. */
+/** Ícone: o B dourado da marca sobre amarelo-manteiga. */
 export function BrandMark({ className }: { className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- arquivo estático já no tamanho certo
-  return <img src="/icons/bambole-192.png" alt="" width={36} height={36} className={cn("size-9 shrink-0", className)} />;
+  return <img src="/icons/bambole-mini-96.png" alt="" width={36} height={36} className={cn("size-9 shrink-0", className)} />;
 }
 
 export function BrandLockup({ collapsed }: { collapsed?: boolean }) {
