@@ -29,11 +29,14 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
       {month.consolidated && (
         <p className="mb-4 rounded-lg border border-border bg-surface px-4 py-2.5 text-[13px]">Este mês tem o <b>total de {formatBRL(month.net)}</b> líquido já lançado, e é ele que vale no balanço. O dia a dia passa a valer quando a soma chegar a esse valor.</p>
       )}
+      {month.singleDay && (
+        <p className="mb-4 rounded-lg border border-border bg-surface px-4 py-2.5 text-[13px]">O <b>total do mês</b> foi lançado num único dia ({sales[0]?.day.slice(8)}). Para lançar o dia a dia, exclua antes esse lançamento, senão as vendas somam em dobro.</p>
+      )}
       <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         <Stat label="Total bruto" value={formatBRL(t.g + t.c)} empty={none} />
         <Stat label="Total líquido" value={formatBRL(t.n + t.c)} empty={none} tone="success" hint={`Taxas: ${formatBRL(t.g - t.n)}`} />
-        <Stat label="Dias trabalhados" value={t.w} empty={none} />
-        <Stat label="Média líquida por dia" value={formatBRL(t.w ? (t.n + t.c) / t.w : 0)} empty={t.w ? null : "Sem dado"} hint={t.w ? `Bruta ${formatBRL((t.g + t.c) / t.w)}` : undefined} />
+        <Stat label="Dias trabalhados" value={t.w} empty={month.singleDay ? "Sem dado" : none} />
+        <Stat label="Média líquida por dia" value={formatBRL(t.w ? (t.n + t.c) / t.w : 0)} empty={t.w && !month.singleDay ? null : "Sem dado"} hint={t.w && !month.singleDay ? `Bruta ${formatBRL((t.g + t.c) / t.w)}` : undefined} />
       </div>
       <div className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">

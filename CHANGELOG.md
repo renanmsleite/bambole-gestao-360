@@ -11,6 +11,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - **Fornecedores:** parcelas em aberto por mês e parte de cada um nas compras.
 - **Conferência** (`/conferencia`): total de planilha lançado como conta, duplicados e saídas sem conta. Só muda algo com confirmação.
 
+### Corrigido
+- Total do mês lançado num único dia não vira mais "1 dia trabalhado" nem média por dia.
+
 ### Alterado
 - **Novo visual** (direção definida pelo proprietário): Montserrat, paleta da marca, logo oficial, menu em Operação e Gestão, topo com contexto, cartões e tabelas padronizados. Vale para todas as telas.
 - **Visão geral** (`/`): entradas, saídas, resultado e contas a vencer, evolução das vendas, meta do mês, o que pagar e o que precisa de atenção. Tarefas voltou ao menu; Balanço e Próximos meses ficam dentro de Resultado.

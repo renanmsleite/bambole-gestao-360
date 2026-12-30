@@ -8,6 +8,8 @@ export interface BalanceMonth extends BalanceRow {
   hasSales: boolean;
   /** As vendas do mês vieram do total consolidado: não há bruto, dinheiro nem dias. */
   consolidated: boolean;
+  /** O total do mês foi lançado como se fosse um único dia: há bruto e dinheiro, mas não dias nem média por dia. */
+  singleDay: boolean;
   gross: number | null; net: number; avgGross: number | null; avgNet: number | null;
   /** Variação das vendas sobre o mês anterior (0.1 = +10%); null sem base de comparação. */
   growth: number | null;
@@ -18,10 +20,11 @@ export interface BalanceMonth extends BalanceRow {
 /** Dia a dia e total do mês nunca se somam: vale o maior (um mês lançado pela metade não derruba o total já fechado). */
 function salesOf(r: BalanceRow) {
   const daily = r.card_net + r.cash, consolidated = r.monthly_net > daily + 0.005;
-  return { hasSales: r.days_filled > 0 || r.monthly_net > 0, consolidated, net: consolidated ? r.monthly_net : daily, gross: consolidated ? null : r.card_gross + r.cash };
+  const singleDay = r.days_filled === 1 && r.monthly_net > 0 && Math.abs(r.monthly_net - daily) <= 0.005;
+  return { hasSales: r.days_filled > 0 || r.monthly_net > 0, consolidated, singleDay, net: consolidated ? r.monthly_net : daily, gross: consolidated ? null : r.card_gross + r.cash };
 }
 const derive = (r: BalanceRow, prev: BalanceRow | null): BalanceMonth => {
-  const s = salesOf(r), p = prev ? salesOf(prev) : null, days = s.consolidated ? 0 : r.days_worked;
+  const s = salesOf(r), p = prev ? salesOf(prev) : null, days = s.consolidated || s.singleDay ? 0 : r.days_worked;
   // Compara bruto com bruto; se um dos meses só tem o líquido, compara líquido com líquido
   const [now, before] = p?.hasSales ? (s.gross !== null && p.gross !== null ? [s.gross, p.gross] : [s.net, p.net]) : [0, 0];
   return { ...r, ...s, avgGross: days && s.gross !== null ? s.gross / days : null, avgNet: days ? s.net / days : null,
@@ -32,12 +35,12 @@ const derive = (r: BalanceRow, prev: BalanceRow | null): BalanceMonth => {
 export function buildBalance(rows: BalanceRow[]) {
   const months = rows.slice(1).map((r, i) => derive(r, rows[i]!));
   const sum = (k: Exclude<keyof BalanceRow, "month">) => rows.slice(1).reduce((a, r) => a + r[k], 0);
-  const net = months.reduce((a, m) => a + m.net, 0), hasSales = months.some((m) => m.hasSales), consolidated = months.some((m) => m.consolidated);
+  const net = months.reduce((a, m) => a + m.net, 0), hasSales = months.some((m) => m.hasSales), consolidated = months.some((m) => m.consolidated), singleDay = months.some((m) => m.singleDay);
   const base = { month: "total", card_gross: sum("card_gross"), card_net: sum("card_net"), cash: sum("cash"), days_worked: sum("days_worked"), days_filled: sum("days_filled"),
     paid: sum("paid"), open: sum("open"), monthly_net: sum("monthly_net"), other_in: sum("other_in") };
   const gross = consolidated ? null : base.card_gross + base.cash;
-  const total: BalanceMonth = { ...base, hasSales, consolidated, net, gross, growth: null, result: hasSales ? net + base.other_in - base.paid : null,
-    avgGross: gross !== null && base.days_worked ? gross / base.days_worked : null, avgNet: !consolidated && base.days_worked ? net / base.days_worked : null };
+  const total: BalanceMonth = { ...base, hasSales, consolidated, singleDay, net, gross, growth: null, result: hasSales ? net + base.other_in - base.paid : null,
+    avgGross: gross !== null && !singleDay && base.days_worked ? gross / base.days_worked : null, avgNet: !consolidated && !singleDay && base.days_worked ? net / base.days_worked : null };
   /** Meses com só um dos lados lançado: o resultado do ano fica incompleto. */
   const missingSales = months.filter((m) => !m.hasSales && m.paid > 0).map((m) => m.month);
   const missingCosts = months.filter((m) => m.hasSales && m.paid === 0).map((m) => m.month);

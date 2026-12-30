@@ -53,6 +53,11 @@ describe("balanço da loja", () => {
 
 describe("ERP da loja", () => {
   const row = (month: string, o: Partial<BalanceRow> = {}): BalanceRow => ({ month, card_gross: 0, card_net: 0, cash: 0, days_worked: 0, days_filled: 0, paid: 0, open: 0, monthly_net: 0, other_in: 0, ...o });
+  it("total do mês lançado num único dia mantém o valor, mas não vira dia trabalhado", () => {
+    const b = buildBalance([row("2025-12"), row("2026-01", { monthly_net: 1500, card_gross: 1500, card_net: 1400, cash: 100, days_worked: 1, days_filled: 1, paid: 400 })]);
+    expect(b.months[0]).toMatchObject({ net: 1500, gross: 1600, consolidated: false, singleDay: true, avgNet: null, avgGross: null, result: 1100 });
+    expect(b.total).toMatchObject({ net: 1500, singleDay: true, avgNet: null, avgGross: null });
+  });
   it("mês lançado pelo total entra no balanço, sem inventar bruto, e nunca soma com o dia a dia", () => {
     const b = buildBalance([row("2025-12", { monthly_net: 1000 }), row("2026-01", { monthly_net: 1500, paid: 400, other_in: 50 }),
       row("2026-02", { monthly_net: 900, card_gross: 100, card_net: 95, days_worked: 1, days_filled: 1 }), row("2026-03", { monthly_net: 900, card_gross: 1100, card_net: 1000, days_worked: 20, days_filled: 20 })]);

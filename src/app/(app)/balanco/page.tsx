@@ -22,7 +22,7 @@ const daily = (k: "card_gross" | "card_net" | "cash" | "days_worked") => (m: Bal
 const TOP: Row[] = [
   { label: "Vendas brutas maquininhas", get: daily("card_gross") }, { label: "Vendas líquidas maquininhas", get: daily("card_net") }, { label: "Dinheiro", get: daily("cash") },
   { label: "Total bruto", get: sales("gross"), cls: "font-semibold" }, { label: "Total líquido", get: sales("net"), cls: "font-semibold" },
-  { label: "Dias trabalhados", get: daily("days_worked"), kind: "int" }, { label: "Média por dia, bruto", get: (m) => m.avgGross }, { label: "Média por dia, líquida", get: (m) => m.avgNet },
+  { label: "Dias trabalhados", get: (m) => (m.singleDay ? null : daily("days_worked")(m)), kind: "int" }, { label: "Média por dia, bruto", get: (m) => m.avgGross }, { label: "Média por dia, líquida", get: (m) => m.avgNet },
   { label: "Evolução sobre o mês anterior", get: (m) => m.growth, kind: "pct" },
 ];
 const BOTTOM: Row[] = [
@@ -64,7 +64,7 @@ export default async function BalancePage({ searchParams }: { searchParams: Prom
           <tbody className="divide-y divide-border border-t-4 border-surface-2 bg-surface">{body(BOTTOM)}</tbody>
         </table>
       </ScrollNow>
-      <p className="mt-3 text-[12px] text-subtle">{String(year) === current.slice(0, 4) && "* Mês em andamento. "}Maquininhas somam crédito, débito e Pix. {b.total.consolidated && "Nos meses lançados pelo total, só existe o valor líquido; bruto, dinheiro e dias aparecem quando as vendas entram dia a dia. "}Saídas contam no mês em que foram pagas; veja o que falta pagar em <Link href="/contas" className="underline">Contas da loja</Link>.</p>
+      <p className="mt-3 text-[12px] text-subtle">{String(year) === current.slice(0, 4) && "* Mês em andamento. "}Maquininhas somam crédito, débito e Pix. {b.total.consolidated && "Nos meses lançados pelo total, só existe o valor líquido; bruto, dinheiro e dias aparecem quando as vendas entram dia a dia. "}{b.total.singleDay && "Meses lançados num único dia, com o total do mês, não têm dias trabalhados nem média por dia. "}Saídas contam no mês em que foram pagas; veja o que falta pagar em <Link href="/contas" className="underline">Contas da loja</Link>.</p>
     </div>
   );
 }
