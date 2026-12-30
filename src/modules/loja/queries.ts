@@ -50,12 +50,12 @@ export async function storeBalance(org: string, unit: string | null, year: numbe
     days_worked: toNumber(r.days_worked), days_filled: toNumber(r.days_filled), paid: toNumber(r.paid), open: toNumber(r.open), monthly_net: toNumber(r.monthly_net), other_in: toNumber(r.other_in) }));
 }
 
-export interface SupplierTotal { id: string; name: string; phone: string | null; document: string | null; email: string | null; active: boolean;
+export interface SupplierTotal { id: string; name: string; phone: string | null; document: string | null; email: string | null; active: boolean; menu_order: number | null;
   paid: number; overdue: number; upcoming: number; open_count: number; next_due: string | null; next_amount: number }
 export async function supplierTotals(org: string, unit: string | null, today: string): Promise<SupplierTotal[]> {
   const db = await createClient();
   const [s, t] = await Promise.all([
-    db.from("suppliers").select("id, name, phone, document, email, active").eq("org_id", org).order("name"),
+    db.from("suppliers").select("id, name, phone, document, email, active, menu_order").eq("org_id", org).order("name"),
     db.rpc("get_supplier_totals", { p_org: org, p_unit: unit, p_today: today }),
   ]);
   const m = new Map((check(t) as Record<string, unknown>[]).map((r) => [r.supplier_id as string, r]));
@@ -111,7 +111,7 @@ export async function recentAverages(org: string, unit: string | null, ym: strin
 /** Fornecedores do menu, com a cor de cada um (uma consulta por página, mesmo usada em vários lugares). */
 export const supplierNav = cache(async (org: string) => {
   const db = await createClient();
-  return supplierNavItems(check(await db.from("suppliers").select("id, name, active").eq("org_id", org).order("created_at").order("id")));
+  return supplierNavItems(check(await db.from("suppliers").select("id, name, active, menu_order").eq("org_id", org).order("created_at").order("id")));
 });
 
 export interface SupplierDocument { id: string; file_name: string; category: string | null; storage_path: string; created_at: string; entry: string | null }

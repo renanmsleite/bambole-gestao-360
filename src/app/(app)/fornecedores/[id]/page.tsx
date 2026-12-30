@@ -31,6 +31,8 @@ export default async function SupplierPage({ params, searchParams }: { params: P
   const [list, open, paid, line, groups, cells, nav, bills] = await Promise.all([
     queryEntries(s.org.id, s.unitId, f), queryEntries(s.org.id, s.unitId, base), queryEntries(s.org.id, s.unitId, { ...base, status: "paga" }),
     defaultPurchaseLine(s.org.id), storeGroups(s.org.id), supplierMonths(s.org.id, s.unitId, `${first}-01`, monthDays(end).at(-1)!), supplierNav(s.org.id), supplierBills(s.org.id, id)]);
+  // A mesma conta do último lançamento dele (brinquedos, roupa…); sem histórico, a de mercadorias
+  const account = (open.rows[0] ?? paid.rows[0])?.category_id ?? line;
   const docs = await supplierDocuments(s.org.id, id, bills);
   const create = can(P, "financeiro", "create"), edit = can(P, "financeiro", "edit"), del = can(P, "financeiro", "delete");
   const mine = cells.filter((c) => c.supplier_id === id), at = (m: string) => mine.find((c) => c.month === m);
@@ -59,7 +61,7 @@ export default async function SupplierPage({ params, searchParams }: { params: P
           <div className="flex flex-wrap gap-2">
             {edit && <SupplierButton supplier={x} />}
             {create && <SendDocumentButton {...send} />}
-            {create && <NewBillButton label="Novo boleto" title={`Novo boleto de ${x.name}`} defaults={{ supplier_id: id, category_id: line, description: `Boleto ${x.name}` }} />}
+            {create && <NewBillButton label="Novo boleto" title={`Novo boleto de ${x.name}`} defaults={{ supplier_id: id, category_id: account, description: `Boleto ${x.name}` }} />}
           </div>
         </div>
       </div>
@@ -88,7 +90,7 @@ export default async function SupplierPage({ params, searchParams }: { params: P
             <Link key={k} href={go(k)} scroll={false} aria-current={f.status === k ? "true" : undefined} className={cn("rounded-full border px-3 py-1.5 text-[12px] font-semibold", f.status === k ? "border-transparent bg-accent text-accent-foreground" : "border-border bg-surface text-muted hover:text-foreground")}>{l}</Link>))}</nav>
         </div>
         <EntriesView kind="pagar" supplierMode orgId={s.org.id} rows={list.rows} count={list.count} page={f.page} pageSize={PAGE_SIZE} totals={list.totals} suppliers={[]} categories={groups.flatMap((g) => g.lines).filter((l) => l.active)}
-          defaults={{ supplier_id: id, category_id: line, description: `Boleto ${x.name}` }}
+          defaults={{ supplier_id: id, category_id: account, description: `Boleto ${x.name}` }}
           perms={{ create, edit, delete: del, export: false, import: false, renegotiate: false }} />
       </section>
     </div>

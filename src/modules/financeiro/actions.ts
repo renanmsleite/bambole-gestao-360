@@ -265,15 +265,17 @@ export async function transfer(input: { from: string; to: string; amount: string
   return { ok: true, message: "Transferência registrada." };
 }
 
-export async function saveNamed(table: "suppliers" | "cost_centers", input: { id?: string; name: string; document?: string; phone?: string; email?: string }): Promise<ActionResult> {
+export async function saveNamed(table: "suppliers" | "cost_centers", input: { id?: string; name: string; document?: string; phone?: string; email?: string; menu_order?: string }): Promise<ActionResult> {
   const t = z.enum(["suppliers", "cost_centers"]).parse(table);
   const parsed = z.object({ id: z.uuid().optional(), name: z.string().trim().min(2, "Informe o nome.").max(160),
-    document: z.string().trim().max(20).optional(), phone: z.string().trim().max(30).optional(), email: z.string().trim().max(120).optional() }).safeParse(input);
+    document: z.string().trim().max(20).optional(), phone: z.string().trim().max(30).optional(), email: z.string().trim().max(120).optional(),
+    menu_order: z.string().trim().regex(/^([1-9]\d{0,2})?$/, "Use um número de 1 a 999.").optional() }).safeParse(input);
   if (!parsed.success) return fromZod(parsed.error);
   const s = await getSession();
   const supabase = await createClient();
   const { id, ...d } = parsed.data;
-  const payload = t === "suppliers" ? { name: d.name, document: d.document || null, phone: d.phone || null, email: d.email || null } : { name: d.name };
+  const payload = t === "suppliers" ? { name: d.name, document: d.document || null, phone: d.phone || null, email: d.email || null,
+    ...(d.menu_order !== undefined && { menu_order: Number(d.menu_order) || null }) } : { name: d.name };
   const { error } = id ? await supabase.from(t).update(payload).eq("id", id) : await supabase.from(t).insert({ ...payload, org_id: s.org.id });
   if (error) return fromDbError(error);
   refresh();

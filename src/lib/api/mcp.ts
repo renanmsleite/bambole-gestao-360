@@ -19,6 +19,7 @@ Como trabalhar:
 Financeiro da loja (principal uso do sistema):
 - Contas da loja: financial_groups são os grupos (Despesas fixas, Colaboradores…) e cada linha é uma financial_categories com group_id. Consulte-as antes de lançar.
 - Lançar conta ou boleto: executar_funcao "create_financial_entries" com {"p": {"org_id", "kind": "pagar", "description", "amount" (valor TOTAL, dividido entre as parcelas), "installments", "first_due_date", "category_id", "supplier_id", "barcode", "paid": true/false, "paid_at"}}. Já pago só vale com 1 parcela: para parcelas já pagas, lance uma por uma. Antes de lançar, consulte financial_entries para não duplicar.
+- Fornecedores: consulte suppliers antes de lançar e use o que já existe. Fornecedor com active = false não é mais usado: lance no "Outros", com o nome da marca na descrição, e não reative nem recrie.
 - Dar baixa: "register_payment" com {"p_entry", "p_paid_at", "p_amount"}, só depois que o usuário confirmar o pagamento.
 - Lembrar pagamentos: "contas_a_vencer" com {"p_org", "p_dias": 7} traz vencidas, de hoje e dos próximos dias, com a linha digitável.
 - Vendas do dia: "save_daily_sales" com {"p_org", "p_rows": [{"day", "card_gross", "card_net", "cash", "worked"}]}. Repetir um dia corrige o valor. É a forma preferida de lançar vendas. Nunca lance o total do mês num único dia; se um mês já estiver assim, ao enviar o dia a dia corrija também esse dia com o valor real dele, senão soma em dobro.

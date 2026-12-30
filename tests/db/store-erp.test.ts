@@ -29,6 +29,12 @@ describe("ERP da loja", () => {
     expect([fev.monthly_net, fev.other_in, fev.card_net, fev.days_filled].map(Number)).toEqual([5000, 70, 0, 0]);
   });
 
+  it("posição do fornecedor no menu: só a própria loja muda, de 1 a 999", async () => {
+    expect((await q(owner, `update suppliers set menu_order = 2 where id = $1 returning menu_order`, [sup]))[0]!.menu_order).toBe(2);
+    expect(await q(other, `update suppliers set menu_order = 1 where id = $1 returning id`, [sup])).toHaveLength(0);
+    await expect(q(owner, `update suppliers set menu_order = 0 where id = $1`, [sup])).rejects.toThrow();
+  });
+
   it("compras por fornecedor e mês", async () => {
     await entry({ supplier_id: sup, category_id: rent, amount: 300, installments: 3, first_due_date: "2027-01-10", description: "Pedido" });
     const rows = await q(owner, `select * from get_supplier_months($1, null, '2027-01-01', '2027-02-28')`, [org]);

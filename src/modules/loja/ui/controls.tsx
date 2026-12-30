@@ -61,7 +61,7 @@ export function LineButton({ groupId, groupName, line }: { groupId: string | nul
   );
 }
 
-export function SupplierButton({ supplier }: { supplier?: Pick<SupplierTotal, "id" | "name" | "phone" | "document" | "email"> }) {
+export function SupplierButton({ supplier }: { supplier?: Pick<SupplierTotal, "id" | "name" | "phone" | "document" | "email" | "menu_order"> }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
@@ -69,9 +69,9 @@ export function SupplierButton({ supplier }: { supplier?: Pick<SupplierTotal, "i
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setBusy(true);
-    const r = await saveNamed("suppliers", { id: supplier?.id, name: f.name ?? "", document: f.document, phone: f.phone, email: f.email });
+    const r = await saveNamed("suppliers", { id: supplier?.id, name: f.name ?? "", document: f.document, phone: f.phone, email: f.email, menu_order: f.menu_order });
     setBusy(false);
-    if (!r.ok) return void toast.error(r.fieldErrors?.name ?? r.error);
+    if (!r.ok) return void toast.error(r.fieldErrors?.name ?? r.fieldErrors?.menu_order ?? r.error);
     toast.success(supplier ? "Fornecedor atualizado." : "Fornecedor criado."); router.refresh(); setOpen(false);
   }
   return (
@@ -85,7 +85,10 @@ export function SupplierButton({ supplier }: { supplier?: Pick<SupplierTotal, "i
               <Field label="CNPJ" htmlFor="sup-doc"><Input id="sup-doc" name="document" defaultValue={supplier?.document ?? ""} maxLength={20} /></Field>
               <Field label="Telefone" htmlFor="sup-phone"><Input id="sup-phone" name="phone" defaultValue={supplier?.phone ?? ""} maxLength={30} /></Field>
             </div>
-            <Field label="E-mail" htmlFor="sup-mail"><Input id="sup-mail" name="email" type="email" defaultValue={supplier?.email ?? ""} /></Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="E-mail" htmlFor="sup-mail"><Input id="sup-mail" name="email" type="email" defaultValue={supplier?.email ?? ""} /></Field>
+              <Field label="Posição no menu" htmlFor="sup-order"><Input id="sup-order" name="menu_order" type="number" min={1} max={999} defaultValue={supplier?.menu_order ?? ""} placeholder="1 é o primeiro" /></Field>
+            </div>
             <div className="flex justify-end"><Button type="submit" loading={busy}>Salvar</Button></div>
           </form>
         </DialogContent>
